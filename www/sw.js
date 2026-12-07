@@ -1,5 +1,5 @@
-const CACHE = "bible-v5";
-const SHELL = ["./", "index.html", "notes.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"];
+const CACHE = "bible-v6";
+const SHELL = ["./", "index.html", "notes.js", "study/sea.js", "study/song.js", "study/worry.js", "study/health.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {

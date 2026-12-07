@@ -130,6 +130,14 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
 .vd .nav2{display:flex;gap:10px;margin-top:24px}
 .vd .nav2 button{flex:1;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600;font-size:14px}
 .vd .nav2 button:disabled{opacity:.35}
+.grp{font:600 15px Inter,sans-serif;color:var(--soft);margin:18px 0 10px}
+.grp:first-child{margin-top:4px}
+.vd .wd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.vd .wd b{display:block;font:600 15px Inter,sans-serif;color:var(--ink);margin-bottom:3px}
+.vd .wd span{font:400 15px/1.55 Literata,Georgia,serif;color:var(--soft)}
+.vd .prayer{background:var(--card);border-left:3px solid var(--acc);border-radius:8px;padding:14px 16px;font-style:italic}
+.vd .toc{display:flex;gap:6px;overflow-x:auto;margin:0 0 6px;padding-bottom:4px}
+.vd .toc button{flex:none;font-size:13px;font-weight:600;padding:8px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);min-height:36px}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 </style>
@@ -223,11 +231,15 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
 <div class="toast" id="toast"></div>
 
 <script src="notes.js"></script>
+<script src="study/sea.js"></script>
+<script src="study/song.js"></script>
+<script src="study/worry.js"></script>
+<script src="study/health.js"></script>
 <script>
 {
 const B=[["GEN","Genesis",50],["EXO","Exodus",40],["LEV","Leviticus",27],["NUM","Numbers",36],["DEU","Deuteronomy",34],["JOS","Joshua",24],["JDG","Judges",21],["RUT","Ruth",4],["1SA","1 Samuel",31],["2SA","2 Samuel",24],["1KI","1 Kings",22],["2KI","2 Kings",25],["1CH","1 Chronicles",29],["2CH","2 Chronicles",36],["EZR","Ezra",10],["NEH","Nehemiah",13],["EST","Esther",10],["JOB","Job",42],["PSA","Psalms",150],["PRO","Proverbs",31],["ECC","Ecclesiastes",12],["SNG","Song of Solomon",8],["ISA","Isaiah",66],["JER","Jeremiah",52],["LAM","Lamentations",5],["EZK","Ezekiel",48],["DAN","Daniel",12],["HOS","Hosea",14],["JOL","Joel",3],["AMO","Amos",9],["OBA","Obadiah",1],["JON","Jonah",4],["MIC","Micah",7],["NAM","Nahum",3],["HAB","Habakkuk",3],["ZEP","Zephaniah",3],["HAG","Haggai",2],["ZEC","Zechariah",14],["MAL","Malachi",4],
 ["MAT","Matthew",28],["MRK","Mark",16],["LUK","Luke",24],["JHN","John",21],["ACT","Acts",28],["ROM","Romans",16],["1CO","1 Corinthians",16],["2CO","2 Corinthians",13],["GAL","Galatians",6],["EPH","Ephesians",6],["PHP","Philippians",4],["COL","Colossians",4],["1TH","1 Thessalonians",5],["2TH","2 Thessalonians",3],["1TI","1 Timothy",6],["2TI","2 Timothy",4],["TIT","Titus",3],["PHM","Philemon",1],["HEB","Hebrews",13],["JAS","James",5],["1PE","1 Peter",5],["2PE","2 Peter",3],["1JN","1 John",5],["2JN","2 John",1],["3JN","3 John",1],["JUD","Jude",1],["REV","Revelation",22]];
-const VOTD=["JHN 3:16","PSA 23:1","PHP 4:13","JER 29:11","ROM 8:28","PRO 3:5","ISA 40:31","MAT 11:28","JOS 1:9","PSA 46:1","ROM 12:2","GAL 5:22","2TI 1:7","MAT 6:33","PSA 119:105","1CO 13:4","ISA 41:10","HEB 11:1","JHN 14:6","PSA 27:1","MIC 6:8","LAM 3:22","1JN 4:19","EPH 2:8","PSA 37:4","MAT 5:9","JHN 16:33","ROM 15:13","COL 3:23","PSA 34:18","PRO 16:3"];
+const VOTD=["PSA 93:4","PSA 95:5","JOB 38:11","PSA 104:24","PSA 139:9","PSA 40:3","ZEP 3:17","1TI 6:17","PSA 42:8","PSA 118:24","PSA 16:11","JHN 15:11","JHN 3:16","PSA 23:1","PHP 4:13","JER 29:11","ROM 8:28","PRO 3:5","ISA 40:31","MAT 11:28","JOS 1:9","PSA 46:1","ROM 12:2","GAL 5:22","2TI 1:7","MAT 6:33","PSA 119:105","1CO 13:4","ISA 41:10","HEB 11:1","JHN 14:6","PSA 27:1","MIC 6:8","LAM 3:22","1JN 4:19","EPH 2:8","PSA 37:4","MAT 5:9","JHN 16:33","ROM 15:13","COL 3:23","PSA 34:18","PRO 16:3"];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem("bible."+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem("bible."+k,JSON.stringify(v))}catch{}}};
@@ -318,12 +330,13 @@ function showSaved(){
 }
 async function showHome(){
   const last=`${bk(S.b)[1]} ${S.c}`;
-  $("#homeBody").innerHTML=`<button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
+  $("#homeBody").innerHTML=`<button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
   <button class="item" data-q="PSA 23"><b>Psalm 23</b><p>The Lord is my shepherd</p></button>
   <button class="item" data-q="MAT 5"><b>Matthew 5</b><p>The Sermon on the Mount</p></button>
   <button class="item" data-q="1CO 13"><b>1 Corinthians 13</b><p>The love chapter</p></button>
   <button class="item" data-q="GEN 1"><b>Genesis 1</b><p>In the beginning</p></button>`;
   $("#cont").onclick=closeSheets;
+  $("#surfCard").onclick=showHelp;
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5);
@@ -351,8 +364,14 @@ const IC={
  money:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/>',
  future:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
  saved:'<path d="M12 3v18M6 8h12"/>',
+ sea:'<path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M7 11c0-4 3-6 6-6 2 0 3 1 3 2.5 0 1.2-1 2-2.2 2-1.3 0-2-.8-2-2"/>',
+ song:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
  faith:'<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>'};
 const TOPICS=[
+ {id:"sea",g:"surf",t:"The sea is His",s:"God's creation, the waves and the joy He gives",
+  v:["Psalm 93:4","Psalm 95:4-5","Job 38:8-11","Psalm 104:24-26","Psalm 107:23-30","Psalm 42:7","Psalm 139:9-10","Mark 4:39-41","1 Timothy 6:17","Psalm 118:24"]},
+ {id:"song",g:"surf",t:"A new song in my heart",s:"The joy and song only God can give",
+  v:["Psalm 40:1-3","Zephaniah 3:17","Psalm 42:8","Psalm 28:7","Psalm 32:7","Isaiah 12:2","Psalm 16:11","John 15:11","Acts 16:25"]},
  {id:"worry",t:"Worry and anxiety",s:"When your mind won't settle",
   v:["Philippians 4:6-7","1 Peter 5:7","Matthew 6:34","Psalm 55:22","Matthew 11:28-30","John 14:27","Isaiah 26:3","Psalm 94:19"]},
  {id:"health",t:"Health and illness",s:"For sickness, pain and weakness",
@@ -374,7 +393,9 @@ async function getPassage(ref,tr){
 function refToLoc(ref){const r=parseRef(ref.split("-")[0]);return r}
 function showHelp(){
   $("#hpTitle").textContent="Help";
-  $("#hpBody").innerHTML=`<p class="lead">Verses for what you're going through.</p><div class="tps">${TOPICS.map((x,i)=>`<button class="tp" data-i="${i}"><i><svg viewBox="0 0 24 24">${IC[x.id]}</svg></i><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></button>`).join("")}</div>`;
+  const card=(x,i)=>`<button class="tp" data-i="${i}"><i><svg viewBox="0 0 24 24">${IC[x.id]}</svg></i><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></button>`;
+  $("#hpBody").innerHTML=`<h3 class="grp">The Surfer's Bible</h3><div class="tps">${TOPICS.map((x,i)=>x.g==="surf"?card(x,i):"").join("")}</div><h3 class="grp">When you're going through it</h3><div class="tps">${TOPICS.map((x,i)=>x.g?"":card(x,i)).join("")}</div>`;
+  if(0)$("#hpBody").innerHTML=`<div class="tps">${TOPICS.map((x,i)=>`<button class="tp" data-i="${i}"><i><svg viewBox="0 0 24 24">${IC[x.id]}</svg></i><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></button>`).join("")}</div>`;
   $$("#hpBody [data-i]").forEach(b=>b.onclick=()=>showTopic(TOPICS[+b.dataset.i]));
   openSheet("helpSheet");
 }
@@ -393,17 +414,28 @@ async function showTopic(tp){
     catch{if(p)p.textContent="Couldn't load this verse. Check your connection."}
   }
 }
+function studyHTML(r,n){
+  const d=(window.STUDY||{})[r];
+  if(!d)return n?`<h3>What God is saying</h3><p>${esc(n.a)}</p><h3>Across the Bible and from Jesus</h3><p>${esc(n.b)}</p><p class="note">Explanation written from an evangelical perspective.</p>`:"";
+  const sec=[["s","The setting"],["w","Key words"],["g","What God is saying to you"],["j","What Jesus says"],["p","What born-again pastors teach"],["l","Living it out"],["pr","A prayer"]];
+  return `<div class="toc">${sec.map(([k,t])=>`<button data-go="sec-${k}">${t}</button>`).join("")}</div>`+sec.map(([k,t])=>{
+    let body;
+    if(k==="w")body=d.w.map(([a,b])=>`<div class="wd"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
+    else if(k==="pr")body=`<p class="prayer">${esc(d.pr)}</p>`;
+    else body=`<p>${esc(d[k])}</p>`;
+    return `<h3 id="sec-${k}">${t}</h3>${body}`}).join("")+`<p class="note">Written from a born-again, evangelical perspective. Original-language notes are simplified for everyday reading.</p>`;
+}
 async function showVerse(tp,i){
   ++topicRun;const r=tp.v[i],n=(window.NOTES||{})[r];
   $("#hpTitle").textContent=tp.t;
   $("#hpBody").innerHTML=`<div class="vd"><button class="back" id="vdBack">‹ ${esc(tp.t)}</button>
   <blockquote id="vdTxt">${TX[S.tr+r]?esc(TX[S.tr+r]):"Loading…"}</blockquote><div class="rf">${esc(r)} · ${TRN[S.tr]}</div>
   <div class="acts"><button id="vdSave">Save</button><button id="vdShare">Share</button><button id="vdImg">Image</button><button id="vdRead">Read</button></div>
-  ${n?`<h3>What God is saying</h3><p>${esc(n.a)}</p><h3>Across the Bible and from Jesus</h3><p>${esc(n.b)}</p>`:""}
-  <p class="note">Explanation written from an evangelical perspective, drawing on how evangelical pastors and scholars commonly read this passage.</p>
+  ${studyHTML(r,n)}
   <div class="nav2"><button id="vdPrev" ${i>0?"":"disabled"}>‹ Previous verse</button><button id="vdNext" ${i<tp.v.length-1?"":"disabled"}>Next verse ›</button></div></div>`;
   $("#helpSheet").scrollTop=0;
   $("#vdBack").onclick=()=>showTopic(tp);
+  $$("#hpBody [data-go]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
   $("#vdPrev").onclick=()=>showVerse(tp,i-1);$("#vdNext").onclick=()=>showVerse(tp,i+1);
   const l=refToLoc(r);
   $("#vdRead").onclick=()=>{if(l){closeSheets();load(l.b,l.c,l.v)}};
