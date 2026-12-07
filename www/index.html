@@ -277,6 +277,9 @@ body.sheet-open .fab{display:none}
     <button data-th="paper" style="background:#f6f1e7" aria-label="Paper"></button>
     <button data-th="white" style="background:#fff" aria-label="White"></button>
     <button data-th="dark" style="background:#15130f" aria-label="Dark"></button></div></div>
+  <div class="row"><label>App version</label><span id="verTxt"></span></div>
+  <button class="big" id="updBtn">Check for updates</button>
+  <p class="note" id="updStatus"></p>
   <p class="note">Bible text loads live from bible-api.com. Every translation here is public domain. Chapters you've read are saved on your phone so they open again without signal.</p>
 </section>
 
@@ -352,6 +355,7 @@ body.sheet-open .fab{display:none}
 <script src="study/faith.js"></script>
 <script src="study/graham-extra.js"></script>
 <script>
+try{window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorUpdater&&window.Capacitor.Plugins.CapacitorUpdater.notifyAppReady()}catch(e){}
 {
 const B=[["GEN","Genesis",50],["EXO","Exodus",40],["LEV","Leviticus",27],["NUM","Numbers",36],["DEU","Deuteronomy",34],["JOS","Joshua",24],["JDG","Judges",21],["RUT","Ruth",4],["1SA","1 Samuel",31],["2SA","2 Samuel",24],["1KI","1 Kings",22],["2KI","2 Kings",25],["1CH","1 Chronicles",29],["2CH","2 Chronicles",36],["EZR","Ezra",10],["NEH","Nehemiah",13],["EST","Esther",10],["JOB","Job",42],["PSA","Psalms",150],["PRO","Proverbs",31],["ECC","Ecclesiastes",12],["SNG","Song of Solomon",8],["ISA","Isaiah",66],["JER","Jeremiah",52],["LAM","Lamentations",5],["EZK","Ezekiel",48],["DAN","Daniel",12],["HOS","Hosea",14],["JOL","Joel",3],["AMO","Amos",9],["OBA","Obadiah",1],["JON","Jonah",4],["MIC","Micah",7],["NAM","Nahum",3],["HAB","Habakkuk",3],["ZEP","Zephaniah",3],["HAG","Haggai",2],["ZEC","Zechariah",14],["MAL","Malachi",4],
 ["MAT","Matthew",28],["MRK","Mark",16],["LUK","Luke",24],["JHN","John",21],["ACT","Acts",28],["ROM","Romans",16],["1CO","1 Corinthians",16],["2CO","2 Corinthians",13],["GAL","Galatians",6],["EPH","Ephesians",6],["PHP","Philippians",4],["COL","Colossians",4],["1TH","1 Thessalonians",5],["2TH","2 Thessalonians",3],["1TI","1 Timothy",6],["2TI","2 Timothy",4],["TIT","Titus",3],["PHM","Philemon",1],["HEB","Hebrews",13],["JAS","James",5],["1PE","1 Peter",5],["2PE","2 Peter",3],["1JN","1 John",5],["2JN","2 John",1],["3JN","3 John",1],["JUD","Jude",1],["REV","Revelation",22]];
@@ -769,20 +773,33 @@ if(NATIVE){
   const U=window.Capacitor.Plugins.CapacitorUpdater;
   if(U){
     try{U.notifyAppReady()}catch{}
-    (async()=>{
+    let checking=false,lastCheck=0;
+    window.checkUpdate=async(manual)=>{
+      if(checking)return;if(!manual&&Date.now()-lastCheck<60000)return;
+      checking=true;lastCheck=Date.now();
+      const st=$("#updStatus");const say=t=>{if(st)st.textContent=t;if(manual)toast(t)};
       try{
+        if(manual)say("Checking for updates…");
         const r=await fetch("https://api.github.com/repos/ekulsurfireland2023-svg/Bible-App/releases/tags/latest",{cache:"no-store"});
-        if(!r.ok)return;const j=await r.json();
+        if(!r.ok)throw new Error("GitHub said "+r.status);
+        const j=await r.json();
         const n=Number(((j.name||"").match(/build (\d+)/)||[])[1]||0);
         const zip=(j.assets||[]).find(a=>a.name==="web.zip");
-        if(!zip||!n||n<=APP_BUILD)return;
-        toast("Updating the app…");
+        if(!zip||!n)throw new Error("No update package found");
+        if(n<=APP_BUILD){if(manual)say(`You're up to date (version ${APP_BUILD})`);checking=false;return}
+        toast(`Updating to version ${n}…`);if(st)st.textContent=`Downloading version ${n}…`;
         const b=await U.download({url:zip.browser_download_url,version:String(n)});
         await U.set({id:b.id});
-      }catch(e){}
-    })();
+      }catch(e){if(manual||st)say("Update failed: "+(e&&e.message||e))}
+      checking=false;
+    };
+    checkUpdate(false);
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate(false)});
+    try{window.Capacitor.Plugins.App&&window.Capacitor.Plugins.App.addListener("resume",()=>checkUpdate(false))}catch{}
   }
 }else if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+$("#verTxt").textContent=APP_BUILD?("Version "+APP_BUILD):"Web version";
+$("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else toast("Updates come through automatically on the web version")};
 applyLook();load(S.b,S.c);showHome();
 }
 </script>
