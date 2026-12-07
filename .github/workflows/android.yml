@@ -38,6 +38,9 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+          sed -i 's/compileSdkVersion = 34/compileSdkVersion = 35/' android/variables.gradle
+          echo "android.suppressUnsupportedCompileSdk=35" >> android/gradle.properties
+          grep compileSdk android/variables.gradle
 
       - name: App icon
         continue-on-error: true
