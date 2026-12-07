@@ -286,6 +286,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
     <button data-th="dark" style="background:#15130f" aria-label="Dark"></button></div></div>
   <div class="row"><label for="rateIn">Reading speed</label><div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end"><input type="range" id="rateIn" min="0.4" max="1.2" step="0.05" style="width:55%;accent-color:var(--gold)"><span id="rateVal" style="min-width:42px;text-align:right"></span></div></div>
   <button class="big" id="rateTest" style="margin-top:6px;background:var(--card);color:var(--gold);border:1px solid var(--line)">Test the voice</button>
+  <div class="row"><label>Music style</label><div class="seg" id="musStyleSeg" style="margin:0;max-width:60%;flex:1"><button data-ms="dreamy">Dreamy</button><button data-ms="sleepy">Sleepy</button></div></div>
   <div class="row"><label for="musVol">Music volume</label><input type="range" id="musVol" min="0.02" max="0.5" step="0.02" style="width:55%;accent-color:var(--gold)"></div>
   <div class="row"><label for="musRead">Music with read aloud</label><input type="checkbox" id="musRead" style="width:26px;height:26px;accent-color:var(--gold)"></div>
   <div class="row"><label>App version</label><span id="verTxt"></span></div>
@@ -432,7 +433,7 @@ function musInit(){
   for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
   rev.buffer=ir;const wet=c.createGain();wet.gain.value=.55;const dry=c.createGain();dry.gain.value=.7;
   const bus=c.createGain();bus.connect(dry);bus.connect(rev);rev.connect(wet);dry.connect(warm);wet.connect(warm);warm.connect(master);master.connect(c.destination);
-  MUS.bus=bus;MUS.master=master;return true;
+  MUS.bus=bus;MUS.master=master;MUS.wet=wet;MUS.warm=warm;return true;
 }
 function pad(t,m,dur){const c=MUS.ctx;const g=c.createGain();const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=900;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+2.2);g.gain.setValueAtTime(.05,t+dur-2.5);g.gain.linearRampToValueAtTime(0,t+dur+.5);
@@ -445,19 +446,31 @@ function guitar(t,m,vel){const c=MUS.ctx,sr=c.sampleRate,N=Math.round(sr/mhz(m))
   for(let i=0;i<N;i++)d[i]=(Math.random()*2-1)*.5;for(let i=N;i<len;i++)d[i]=(d[i-N]+d[i-N+1])*.4985;
   const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=.22*vel;const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=2400;s.connect(f);f.connect(g);g.connect(MUS.bus);s.start(t)}
 function bass(t,m){const c=MUS.ctx;const o=c.createOscillator();o.type="sine";o.frequency.value=mhz(m-12);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.4);g.gain.exponentialRampToValueAtTime(.001,t+6);o.connect(g);g.connect(MUS.bus);o.start(t);o.stop(t+6.2)}
+const musStyle=()=>ls.get("musStyle","dreamy");
+const barLen=()=>musStyle()==="sleepy"?10:6.4;
+function scheduleSleepy(t){
+  const BAR=10,ch=CHORDS[MUS.bar%CHORDS.length];MUS.bar++;
+  bass(t,ch[0]);ch.slice(1,4).forEach(n=>pad(t,n,BAR+1.5));
+  const tones=[ch[1]+12,ch[2]+12,ch[3]+12,ch[4]];
+  const count=1+Math.floor(Math.random()*3);
+  for(let i=0;i<count;i++){const at=1+i*3+Math.random()*1.5;piano(t+at,tones[Math.floor(Math.random()*tones.length)],.28+Math.random()*.18)}
+  if(Math.random()<.25)guitar(t+5+Math.random()*2,ch[2]+12,.3);
+}
 function scheduleBar(t){
+  if(musStyle()==="sleepy")return scheduleSleepy(t);
   const BAR=6.4,ch=CHORDS[MUS.bar%CHORDS.length];MUS.bar++;
   bass(t,ch[0]);ch.slice(1,4).forEach(n=>pad(t,n,BAR));
   const up=ch.slice(1).map(n=>n+12);const beats=[0,.8,1.6,2.4,3.2,4.0,4.8,5.6];
   beats.forEach((b,i)=>{if(Math.random()<(i%2?.38:.62))piano(t+b+Math.random()*.06,up[Math.floor(Math.random()*up.length)]+(Math.random()<.15?12:0),.5+Math.random()*.4)});
   if(MUS.bar%2===0){guitar(t+.05,ch[0]+12,.8);guitar(t+.18,ch[2]+12,.6);guitar(t+.31,ch[3]+12,.55)}else if(Math.random()<.6)guitar(t+3.2,ch[1]+12,.5);
 }
-function musTick(){const c=MUS.ctx;while(MUS.next<c.currentTime+7){scheduleBar(MUS.next);MUS.next+=6.4}}
+function musTick(){const c=MUS.ctx;while(MUS.next<c.currentTime+11){scheduleBar(MUS.next);MUS.next+=barLen()}}
 function musVolume(){return ls.get("musVol",.18)}
 function setMusicIcon(){const b=$("#musicBtn");if(b){b.style.color=MUS.on?"var(--gold)":"";b.style.filter=MUS.on?"drop-shadow(0 0 8px var(--glow))":""}}
 function startMusic(auto){
   if(MUS.on)return;if(!musInit()){toast("Music isn't supported on this device");return}
   const c=MUS.ctx;c.resume&&c.resume();MUS.on=true;MUS.auto=!!auto;
+  const sl=musStyle()==="sleepy";MUS.warm.frequency.setValueAtTime(sl?1700:3800,c.currentTime);MUS.wet.gain.setValueAtTime(sl?.8:.55,c.currentTime);
   MUS.next=c.currentTime+.1;MUS.master.gain.cancelScheduledValues(c.currentTime);MUS.master.gain.setValueAtTime(MUS.master.gain.value,c.currentTime);MUS.master.gain.linearRampToValueAtTime(musVolume()*4,c.currentTime+3);
   musTick();MUS.timer=setInterval(musTick,1000);setMusicIcon();
 }
@@ -749,7 +762,7 @@ For other questions, answer clearly with Bible references, using a few "## " hea
 Where sincere Christians differ on secondary matters, say so briefly and fairly. Never speak as if you are God. Keep answers about 300-500 words. Use short paragraphs and "- " bullet points; no tables.
 If someone sounds in crisis or mentions harming themselves, respond with care, urge them to contact emergency services (112 or 999 in Ireland) or Samaritans (116 123), and to reach out to someone they trust.`;
 const AI={log:ls.get("aiLog",[]),busy:false};
-const AI_MODELS=["gemini-flash-latest","gemini-2.5-flash","gemini-2.0-flash"];
+const AI_MODELS=["gemini-3.6-flash","gemini-3.5-flash-lite","gemini-flash-latest","gemini-3.8-flash","gemini-2.5-flash"];
 function mdLite(t){
   const lines=esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g,"$1<i>$2</i>").split(/\n/);
   let out="",ul=false,para=[];
@@ -790,19 +803,30 @@ function aiView(){
   const sh=$("#aiSheet");setTimeout(()=>{sh.scrollTop=sh.scrollHeight},30);
 }
 function openAI(prefill){openSheet("aiSheet");aiView();if(prefill&&ls.get("aikey",""))aiAsk(prefill)}
-async function aiCall(contents){
+async function aiCall(contents,onText){
   const key=ls.get("aikey","");let last;
-  for(const m of AI_MODELS){
-    try{
-      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-        body:JSON.stringify({systemInstruction:{parts:[{text:AI_SYS}]},contents,generationConfig:{temperature:.6,maxOutputTokens:2048}})});
-      const j=await r.json().catch(()=>({}));
-      if(r.status===404){last=new Error("model");continue}
-      if(!r.ok)throw new Error((j.error&&j.error.message)||("Error "+r.status));
-      const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
-      if(!t)throw new Error("No answer came back. Try rephrasing.");
-      return t;
-    }catch(e){last=e;if(e.message!=="model")break}
+  const pref=ls.get("aiModel","");const models=pref?[pref,...AI_MODELS.filter(m=>m!==pref)]:AI_MODELS;
+  for(const m of models){
+    for(const think of [true,false]){
+      const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),60000);
+      try{
+        const body={systemInstruction:{parts:[{text:AI_SYS}]},contents,generationConfig:{temperature:.6,maxOutputTokens:3000}};
+        if(think)body.generationConfig.thinkingConfig={thinkingLevel:m.includes("2.5")?undefined:"minimal",thinkingBudget:m.includes("2.5")?0:undefined};
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
+        if(!r.ok){const j=await r.json().catch(()=>({}));const msg=(j.error&&j.error.message)||("Error "+r.status);
+          if(r.status===404||/not found|not supported|no longer available|deprecated|access/i.test(msg)){last=new Error(msg);clearTimeout(to);break}
+          if(r.status===400&&think&&/think/i.test(msg)){clearTimeout(to);continue}
+          throw new Error(msg)}
+        const rd=r.body.getReader(),dec=new TextDecoder();let buf="",text="";
+        for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+          let i;while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+            if(!line.startsWith("data:"))continue;try{const j=JSON.parse(line.slice(5));for(const pt of ((j.candidates||[])[0]?.content?.parts||[]))if(pt.text&&!pt.thought){text+=pt.text;onText&&onText(text)}}catch{}}}
+        clearTimeout(to);
+        if(!text.trim())throw new Error("No answer came back. Try asking again.");
+        ls.set("aiModel",m);return text.trim();
+      }catch(e){clearTimeout(to);if(e.name==="AbortError")e=new Error("The AI took too long. Try again.");last=e;
+        if(/API key|permission|401|403|quota|429|too long|No answer|Failed to fetch|network/i.test(e.message))throw e;break}
+    }
   }
   throw last||new Error("Couldn't reach the AI");
 }
@@ -816,12 +840,14 @@ async function aiAsk(q){
     for(const ref of findRefs(q)){try{const t=await getPassage(ref,S.tr);extra+=`\n\nVerse text (${TRN[S.tr]}) — ${ref}: ${t}`}catch{}}
     const hist=AI.log.slice(-8,-1).map(m=>({role:m.r==="user"?"user":"model",parts:[{text:m.t}]}));
     hist.push({role:"user",parts:[{text:q+extra}]});
-    const a=await aiCall(hist);
+    const w=$("#aiWait");let lastPaint=0;
+    const a=await aiCall(hist,t=>{const now=Date.now();if(w&&now-lastPaint>120){lastPaint=now;w.innerHTML=mdLite(t);const sh=$("#aiSheet");if(sh.scrollHeight-sh.scrollTop-sh.clientHeight<260)sh.scrollTop=sh.scrollHeight}});
     AI.log.push({r:"model",t:a});ls.set("aiLog",AI.log.slice(-20));
   }catch(e){
-    const msg=/API key|permission|401|403/i.test(e.message)?"Your AI key didn't work. Tap 'Change AI key' and paste it again.":/fetch|network|Failed/i.test(e.message)?"Couldn't connect. Check your signal and try again.":e.message;
-    AI.log.pop();ls.set("aiLog",AI.log);toast(msg);
-    AI.busy=false;aiView();$("#aiIn").value=q;return;
+    const msg=/API key|permission|401|403/i.test(e.message)?"Your AI key didn't work: "+e.message+" Tap 'Change AI key' and paste it again.":/quota|429|exhausted/i.test(e.message)?"You've hit today's free AI limit. It resets at 8am.":/Failed to fetch|network/i.test(e.message)?"Couldn't connect. Check your signal and try again.":e.message;
+    AI.log.pop();ls.set("aiLog",AI.log);
+    AI.busy=false;aiView();$("#aiIn").value=q;
+    $("#aiLog").insertAdjacentHTML("beforeend",`<div class="msga" style="border-color:rgba(255,120,100,.4)"><h4>Something went wrong</h4><p>${esc(msg)}</p></div>`);$("#aiSheet").scrollTop=$("#aiSheet").scrollHeight;return;
   }
   AI.busy=false;aiView();
 }
@@ -886,7 +912,9 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
  $("#rateTest").onclick=()=>{if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures. He leads me beside still waters.")};}
 {const mv=$("#musVol"),mr=$("#musRead");mv.value=musVolume();mr.checked=ls.get("musRead",true);
  mv.oninput=()=>{ls.set("musVol",+mv.value);if(MUS.on){const c=MUS.ctx;MUS.master.gain.setTargetAtTime(+mv.value*4,c.currentTime,.3)}};
- mr.onchange=()=>ls.set("musRead",mr.checked);}
+ mr.onchange=()=>ls.set("musRead",mr.checked);
+ const paint=()=>$$("#musStyleSeg button").forEach(b=>b.classList.toggle("on",b.dataset.ms===musStyle()));paint();
+ $$("#musStyleSeg button").forEach(b=>b.onclick=()=>{ls.set("musStyle",b.dataset.ms);paint();if(MUS.on){const a=MUS.auto;stopMusic();setTimeout(()=>startMusic(a),2700)}else{startMusic(false);toast(b.dataset.ms==="sleepy"?"Sleepy music on":"Dreamy music on")}});}
 applyLook();load(S.b,S.c);showHome();
 }
 </script>
