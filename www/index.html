@@ -493,7 +493,31 @@ let sx=0,sy=0;
 $("#main").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 $("#main").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*2)step(dx<0?1:-1)},{passive:true});
 
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* ===== updates ===== */
+const APP_BUILD=Number("__BUILD__")||0;
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+if(NATIVE){
+  // the phone app updates itself, so no web caching inside it
+  try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()))}catch{}
+  try{window.caches&&caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)))}catch{}
+  const U=window.Capacitor.Plugins.CapacitorUpdater;
+  if(U){
+    try{U.notifyAppReady()}catch{}
+    (async()=>{
+      try{
+        const r=await fetch("https://api.github.com/repos/ekulsurfireland2023-svg/Bible-App/releases/tags/latest",{cache:"no-store"});
+        if(!r.ok)return;const j=await r.json();
+        const n=Number(((j.name||"").match(/build (\d+)/)||[])[1]||0);
+        const zip=(j.assets||[]).find(a=>a.name==="web.zip");
+        if(!zip||!n||n<=APP_BUILD)return;
+        if(ls.get("pendingBuild",0)===n)return;
+        const b=await U.download({url:zip.browser_download_url,version:String(n)});
+        await U.next({id:b.id});ls.set("pendingBuild",n);
+        toast("Update ready. Close and reopen the app.");
+      }catch(e){}
+    })();
+  }
+}else if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 applyLook();load(S.b,S.c);showHome();
 }
 </script>

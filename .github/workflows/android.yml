@@ -31,6 +31,9 @@ jobs:
       - name: Install
         run: npm install
 
+      - name: Stamp build number
+        run: sed -i "s/__BUILD__/${{ github.run_number }}/" www/index.html
+
       - name: Create Android project
         run: |
           npx cap add android
@@ -47,11 +50,16 @@ jobs:
           ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../Bible.apk
 
+      - name: Package update for installed apps
+        run: cd www && zip -r ../web.zip .
+
       - name: Publish download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Bible app (latest)
+          name: Bible app build ${{ github.run_number }}
           body: Tap Bible.apk below to download and install on your Android phone.
-          files: Bible.apk
+          files: |
+            Bible.apk
+            web.zip
           make_latest: true
