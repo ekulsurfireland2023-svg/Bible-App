@@ -38,7 +38,7 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-          sed -i 's/compileSdkVersion = 34/compileSdkVersion = 35/' android/variables.gradle
+          sed -i 's/compileSdkVersion = 34/compileSdkVersion = 35/; s/minSdkVersion = 22/minSdkVersion = 23/' android/variables.gradle
           echo "android.suppressUnsupportedCompileSdk=35" >> android/gradle.properties
           grep compileSdk android/variables.gradle
 
