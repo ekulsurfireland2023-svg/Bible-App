@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f1e7">
+<meta name="theme-color" content="#15130f">
 <title>Bible</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -84,6 +84,22 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
 .bar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:8;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px;display:none;gap:4px;max-width:520px;margin:0 auto;box-shadow:0 6px 20px #0004}
 .bar.open{display:flex}
 .bar button{flex:1;min-height:46px;border-radius:10px;font-weight:600;font-size:14px}
+ .votd{padding:22px;border-color:var(--acc)}
+.votd p{font-size:22px}
+.vact{display:flex;gap:8px;margin-top:10px}
+.vact button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:14px}
+.tps{display:grid;gap:10px}
+.tp{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:64px}
+.tp i{width:40px;height:40px;border-radius:50%;background:var(--bg);display:grid;place-items:center;flex:none;color:var(--acc)}
+.tp i svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tp b{font:600 17px Literata,Georgia,serif;display:block}
+.tp span{color:var(--soft);font-size:13px}
+.lead{color:var(--soft);margin:0 0 16px}
+.pv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.pv p{font:400 calc(var(--fs) - 1px)/1.65 Literata,Georgia,serif;margin:0 0 10px}
+.pv .pr{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pv .pr b{color:var(--acc);font-size:14px}
+.pv .pr button{font-size:13px;color:var(--soft);padding:8px 4px;min-height:36px}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 </style>
@@ -91,6 +107,7 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
 <body>
 <header>
   <button class="ref" id="refBtn" aria-label="Choose book and chapter"><span id="refTxt">Loading…</span><small id="trTxt"></small></button>
+  <button class="ib" id="darkBtn" aria-label="Dark or light"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
   <button class="ib" id="speakBtn" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
   <button class="ib" id="aaBtn" aria-label="Text settings"><svg viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M5.8 14h6.4M15 19l3-8 3 8M16 16.5h4"/></svg></button>
 </header>
@@ -135,10 +152,16 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
   <div id="savedBody"></div>
 </section>
 
+<!-- Help sheet -->
+<section class="sheet" id="helpSheet">
+  <div class="sh"><h2 id="hpTitle">Help</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="hpBody"></div>
+</section>
+
 <!-- Home sheet -->
 <section class="sheet" id="homeSheet">
   <div class="sh"><h2>Today</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="votd" id="votd"><small>Verse of the day</small><p>Loading…</p></div>
+  <div class="votd" id="votd"><small>Verse of the day</small><p>Loading…</p><div class="vact"><button id="vRead">Read chapter</button><button id="vShare">Share</button></div></div>
   <div class="go"><input id="goIn" placeholder="Go to… e.g. John 3:16 or Psalm 23" autocomplete="off"><button id="goBtn">Go</button></div>
   <div id="homeBody"></div>
 </section>
@@ -147,6 +170,7 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
   <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Today</button>
   <button data-tab="read" class="on"><svg viewBox="0 0 24 24"><path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1zM12 6v14"/></svg>Read</button>
   <button data-tab="books"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Books</button>
+  <button data-tab="help"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>Help</button>
   <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -159,7 +183,7 @@ const VOTD=["JHN 3:16","PSA 23:1","PHP 4:13","JER 29:11","ROM 8:28","PRO 3:5","I
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem("bible."+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem("bible."+k,JSON.stringify(v))}catch{}}};
-const S={b:ls.get("b","JHN"),c:ls.get("c",1),tr:ls.get("tr","web"),fs:ls.get("fs",20),th:ls.get("th","paper"),bm:ls.get("bm",[]),sel:new Set(),verses:[]};
+const S={b:ls.get("b","JHN"),c:ls.get("c",1),tr:ls.get("tr","web"),fs:ls.get("fs",20),th:ls.get("th","dark"),bm:ls.get("bm",[]),sel:new Set(),verses:[]};
 const bi=id=>B.findIndex(x=>x[0]===id), bk=id=>B[bi(id)];
 const TRN={web:"WEB",bbe:"BBE",kjv:"KJV",asv:"ASV",webbe:"WEBBE"};
 
@@ -216,10 +240,10 @@ $("#speakBtn").onclick=()=>{
 };
 
 /* sheets */
-function openSheet(id){$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={booksSheet:"books",savedSheet:"saved",homeSheet:"home"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
+function openSheet(id){$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function closeSheets(){openSheet(null)}
 $$("[data-close]").forEach(b=>b.onclick=closeSheets);
-$$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome()});
+$$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome();if(t==="help")showHelp()});
 $("#refBtn").onclick=showBooks;
 $("#aaBtn").onclick=()=>openSheet("setSheet");
 
@@ -257,7 +281,7 @@ async function showHome(){
   const d=new Date(),day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5);
   const [b,cv]=VOTD[day%VOTD.length].split(" "),[c,v]=cv.split(":").map(Number);
   const box=$("#votd p");
-  try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;$("#votd small").textContent=`Verse of the day · ${bk(b)[1]} ${c}:${v}`;$("#votd").onclick=()=>{closeSheets();load(b,c,v)}}
+  try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;const ref=`${bk(b)[1]} ${c}:${v}`;$("#votd small").textContent=`Verse of the day · ${ref}`;$("#vRead").onclick=()=>{closeSheets();load(b,c,v)};$("#vShare").onclick=()=>shareText(`"${t}" — ${ref} (${TRN[S.tr]})`)}
   catch{box.textContent="Connect to the internet to see today's verse."}
 }
 
@@ -271,10 +295,66 @@ function parseRef(q){
 function go(){const r=parseRef($("#goIn").value);if(!r){toast("Try something like John 3:16");return}$("#goIn").value="";closeSheets();load(r.b,r.c,r.v)}
 $("#goBtn").onclick=go;$("#goIn").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
 
+/* help topics */
+const IC={
+ worry:'<path d="M4 15c2-2 4-2 6 0s4 2 6 0 3-2 4-1M4 10c2-2 4-2 6 0s4 2 6 0 3-2 4-1"/>',
+ health:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11zM9 12h6M12 9v6"/>',
+ loss:'<path d="M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"/>',
+ money:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/>',
+ future:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+ saved:'<path d="M12 3v18M6 8h12"/>',
+ faith:'<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>'};
+const TOPICS=[
+ {id:"worry",t:"Worry and anxiety",s:"When your mind won't settle",
+  v:["Philippians 4:6-7","1 Peter 5:7","Matthew 6:34","Psalm 55:22","Matthew 11:28-30","John 14:27","Isaiah 26:3","Psalm 94:19"]},
+ {id:"health",t:"Health and illness",s:"For sickness, pain and weakness",
+  v:["Jeremiah 17:14","Psalm 41:3","Psalm 103:2-3","Isaiah 41:10","2 Corinthians 12:9","Psalm 73:26","James 5:14-15","3 John 1:2"]},
+ {id:"loss",t:"Loss and grief",s:"When someone or something is gone",
+  v:["Psalm 34:18","Matthew 5:4","Psalm 147:3","Psalm 23:4","John 11:25-26","2 Corinthians 1:3-4","1 Thessalonians 4:13-14","Revelation 21:4"]},
+ {id:"money",t:"Money problems",s:"Bills, debt and not having enough",
+  v:["Philippians 4:19","Matthew 6:31-33","Matthew 6:26","Hebrews 13:5","Psalm 37:25","2 Corinthians 9:8","Philippians 4:11-13","Psalm 23:1"]},
+ {id:"future",t:"Worries about the future",s:"When you can't see what's ahead",
+  v:["Jeremiah 29:11","Proverbs 3:5-6","Proverbs 16:9","Psalm 32:8","Romans 8:28","Isaiah 43:18-19","Lamentations 3:22-23","Deuteronomy 31:8"]},
+ {id:"saved",t:"Worried about not being saved",s:"Assurance and God's welcome",
+  v:["John 3:16","John 6:37","Romans 10:9-10","Ephesians 2:8-9","Romans 8:1","1 John 1:9","John 10:28-29","Romans 8:38-39","1 John 5:13"]},
+ {id:"faith",t:"Struggling to believe",s:"Doubt and weak faith",
+  v:["Mark 9:24","Hebrews 11:1","Romans 10:17","Matthew 17:20","Luke 17:5","John 20:29","2 Timothy 2:13","Hebrews 11:6","Psalm 13:5-6"]}];
+async function getPassage(ref,tr){
+  const key=`p.${tr}.${ref}`;const c=ls.get(key,null);if(c)return c;
+  const r=await fetch(`https://bible-api.com/${encodeURIComponent(ref)}?translation=${tr}`);if(!r.ok)throw new Error(r.status);
+  const j=await r.json();const t=(j.verses||[]).map(x=>x.text.replace(/\s+/g," ").trim()).join(" ");if(!t)throw new Error("empty");ls.set(key,t);return t}
+function refToLoc(ref){const r=parseRef(ref.split("-")[0]);return r}
+function showHelp(){
+  $("#hpTitle").textContent="Help";
+  $("#hpBody").innerHTML=`<p class="lead">Verses for what you're going through.</p><div class="tps">${TOPICS.map((x,i)=>`<button class="tp" data-i="${i}"><i><svg viewBox="0 0 24 24">${IC[x.id]}</svg></i><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></button>`).join("")}</div>`;
+  $$("#hpBody [data-i]").forEach(b=>b.onclick=()=>showTopic(TOPICS[+b.dataset.i]));
+  openSheet("helpSheet");
+}
+let topicRun=0;
+async function showTopic(tp){
+  const run=++topicRun;
+  $("#hpTitle").textContent=tp.t;
+  $("#hpBody").innerHTML=`<button class="back" id="hpBack">‹ All topics</button>`+tp.v.map((r,i)=>`<div class="pv" id="pv${i}"><p>Loading…</p><div class="pr"><b>${esc(r)}</b><span><button data-sv="${i}">Save</button> <button data-sh="${i}">Share</button> <button data-rd="${i}">Read</button></span></div></div>`).join("");
+  $("#hpBack").onclick=showHelp;
+  $("#helpSheet").scrollTop=0;
+  const txt={};
+  $$("#hpBody [data-rd]").forEach(b=>b.onclick=()=>{const l=refToLoc(tp.v[+b.dataset.rd]);if(l){closeSheets();load(l.b,l.c,l.v)}});
+  $$("#hpBody [data-sh]").forEach(b=>b.onclick=()=>{const i=+b.dataset.sh;if(txt[i])shareText(`"${txt[i]}" — ${tp.v[i]} (${TRN[S.tr]})`)});
+  $$("#hpBody [data-sv]").forEach(b=>b.onclick=()=>{const i=+b.dataset.sv,l=refToLoc(tp.v[i]);if(!txt[i]||!l)return;S.bm=S.bm.filter(x=>x.ref!==tp.v[i]);S.bm.unshift({ref:tp.v[i],b:l.b,c:l.c,v:l.v,txt:txt[i],tr:S.tr,t:Date.now()});ls.set("bm",S.bm);toast("Saved")});
+  for(let i=0;i<tp.v.length;i++){
+    if(run!==topicRun)return;
+    const p=document.querySelector(`#pv${i} p`);
+    try{txt[i]=await getPassage(tp.v[i],S.tr);if(p)p.textContent=txt[i]}
+    catch{if(p)p.textContent="Couldn't load this verse. Check your connection."}
+  }
+}
+async function shareText(t){try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast("Copied")}}catch{}}
+
 /* settings */
 $("#trSel").onchange=e=>{S.tr=e.target.value;ls.set("tr",S.tr);load(S.b,S.c)};
 $("#fsUp").onclick=()=>{S.fs=Math.min(32,S.fs+1);ls.set("fs",S.fs);applyLook()};
 $("#fsDn").onclick=()=>{S.fs=Math.max(15,S.fs-1);ls.set("fs",S.fs);applyLook()};
+$("#darkBtn").onclick=()=>{S.th=S.th==="dark"?"paper":"dark";ls.set("th",S.th);applyLook()};
 $$("[data-th]").forEach(b=>b.onclick=()=>{S.th=b.dataset.th;ls.set("th",S.th);applyLook()});
 
 /* swipe between chapters */
@@ -283,7 +363,7 @@ $("#main").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touche
 $("#main").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*2)step(dx<0?1:-1)},{passive:true});
 
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-applyLook();load(S.b,S.c);
+applyLook();load(S.b,S.c);showHome();
 }
 </script>
 </body>

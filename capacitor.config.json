@@ -2,5 +2,5 @@
   "appId": "com.ekulsurfireland.bible",
   "appName": "Bible",
   "webDir": "www",
-  "android": { "backgroundColor": "#f6f1e7" }
+  "android": { "backgroundColor": "#15130f" }
 }
