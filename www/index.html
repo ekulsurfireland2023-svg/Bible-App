@@ -284,6 +284,8 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
     <button data-th="paper" style="background:#f6f1e7" aria-label="Paper"></button>
     <button data-th="white" style="background:#fff" aria-label="White"></button>
     <button data-th="dark" style="background:#15130f" aria-label="Dark"></button></div></div>
+  <div class="row"><label>Voice</label><div class="seg" id="voiceSeg" style="margin:0;max-width:62%;flex:1"><button data-vm="man">Man (deep)</button><button data-vm="woman">Woman</button></div></div>
+  <div class="row"><label for="voiceSel">Pick a voice</label><select id="voiceSel"><option value="">Automatic</option></select></div>
   <div class="row"><label for="rateIn">Reading speed</label><div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end"><input type="range" id="rateIn" min="0.4" max="1.2" step="0.05" style="width:55%;accent-color:var(--gold)"><span id="rateVal" style="min-width:42px;text-align:right"></span></div></div>
   <button class="big" id="rateTest" style="margin-top:6px;background:var(--card);color:var(--gold);border:1px solid var(--line)">Test the voice</button>
   <div class="row"><label>Music style</label><div class="seg" id="musStyleSeg" style="margin:0;max-width:60%;flex:1"><button data-ms="dreamy">Dreamy</button><button data-ms="sleepy">Sleepy</button></div></div>
@@ -484,6 +486,14 @@ $("#musicBtn").onclick=()=>{if(MUS.on){stopMusic();toast("Music off")}else{start
 /* read aloud */
 let speaking=false,speakRun=0;
 function ttsNative(){const P=window.Capacitor&&window.Capacitor.Plugins;return P&&P.TextToSpeech&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?P.TextToSpeech:null}
+let VOICES=null;
+const MALE=/(gbd|rjs|gbg|iom|iol|tpd|tpf|-x-.*m\b|male|daniel|arthur|oliver|george|james|aaron|fred|alex|tom)/i;
+async function ttsVoices(){if(VOICES)return VOICES;const T=ttsNative();try{if(T){const r=await T.getSupportedVoices();VOICES=(r.voices||[]).map((v,i)=>({i,name:v.name||v.voiceURI||"",lang:v.lang||""}))}else if(window.speechSynthesis){VOICES=speechSynthesis.getVoices().map((v,i)=>({i,name:v.name,lang:v.lang}))}}catch{VOICES=[]}VOICES=(VOICES||[]).filter(v=>/^en/i.test(v.lang));return VOICES}
+async function pickVoice(){const mode=ls.get("voiceMode","man");const vs=await ttsVoices();const chosen=ls.get("voiceName","");
+  if(mode==="custom"&&chosen){const v=vs.find(v=>v.name===chosen);if(v)return v}
+  if(mode==="man"){const gb=vs.filter(v=>/GB|IE/i.test(v.lang));return gb.find(v=>MALE.test(v.name))||vs.find(v=>MALE.test(v.name))||null}
+  return vs.find(v=>/GB|IE/i.test(v.lang)&&!MALE.test(v.name))||null}
+const voicePitch=()=>ls.get("voiceMode","man")==="woman"?1:.82;
 function chunks(t){const parts=(t.match(/[^.!?;:]+[.!?;:]*["”’]?\s*/g)||[t]).map(x=>x.trim()).filter(Boolean);const out=[];let cur="";for(const p of parts){if((cur+" "+p).length>350&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p}if(cur)out.push(cur);return out}
 function setSpeakIcon(on){const b=$("#speakBtn");if(b)b.style.color=on?"var(--gold)":"";if(b)b.style.filter=on?"drop-shadow(0 0 8px var(--glow))":""}
 function stopSpeak(){speakRun++;speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic();const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
@@ -492,9 +502,10 @@ async function speakText(text){
   if(ls.get("musRead",true)&&!MUS.on)startMusic(true);
   const T=ttsNative();
   try{
-    if(T){for(const c of chunks(text)){if(run!==speakRun)return;await T.speak({text:c,lang:"en-GB",rate:ls.get("rate",.75),pitch:1,volume:1,category:"playback"})}}
+    const V=await pickVoice();
+    if(T){for(const c of chunks(text)){if(run!==speakRun)return;await T.speak({text:c,lang:V?V.lang:"en-GB",voice:V?V.i:undefined,rate:ls.get("rate",.75),pitch:voicePitch(),volume:1,category:"playback"})}}
     else if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){
-      await new Promise(res=>{const cs=chunks(text);cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="en-GB";u.rate=ls.get("rate",.75);if(i===cs.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})});
+      await new Promise(res=>{const cs=chunks(text);cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="en-GB";u.rate=ls.get("rate",.75);u.pitch=voicePitch();if(V){const sv=speechSynthesis.getVoices().find(x=>x.name===V.name);if(sv)u.voice=sv}if(i===cs.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})});
     }else{toast("Read aloud needs the latest version of the app");}
   }catch(e){if(run===speakRun)toast("Couldn't read aloud. Check your phone's text-to-speech settings.")}
   if(run===speakRun){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic()}
@@ -915,6 +926,11 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
  mr.onchange=()=>ls.set("musRead",mr.checked);
  const paint=()=>$$("#musStyleSeg button").forEach(b=>b.classList.toggle("on",b.dataset.ms===musStyle()));paint();
  $$("#musStyleSeg button").forEach(b=>b.onclick=()=>{ls.set("musStyle",b.dataset.ms);paint();if(MUS.on){const a=MUS.auto;stopMusic();setTimeout(()=>startMusic(a),2700)}else{startMusic(false);toast(b.dataset.ms==="sleepy"?"Sleepy music on":"Dreamy music on")}});}
+{const paint=()=>{const m=ls.get("voiceMode","man");$$("#voiceSeg button").forEach(b=>b.classList.toggle("on",b.dataset.vm===m||(m==="custom"&&false)))};paint();
+ $$("#voiceSeg button").forEach(b=>b.onclick=()=>{ls.set("voiceMode",b.dataset.vm);ls.set("voiceName","");$("#voiceSel").value="";paint();if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want.")});
+ const fill=async()=>{const vs=await ttsVoices();const sel=$("#voiceSel");sel.innerHTML='<option value="">Automatic</option>'+vs.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/^en[-_]/i,"").slice(0,40))} (${esc(v.lang)})</option>`).join("");sel.value=ls.get("voiceMode","man")==="custom"?ls.get("voiceName",""):""};
+ $("#aaBtn").addEventListener("click",()=>setTimeout(fill,50));
+ $("#voiceSel").onchange=e=>{const v=e.target.value;if(v){ls.set("voiceMode","custom");ls.set("voiceName",v)}else{ls.set("voiceMode","man")}paint();if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want.")};}
 applyLook();load(S.b,S.c);showHome();
 }
 </script>
