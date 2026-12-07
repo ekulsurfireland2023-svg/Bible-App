@@ -282,6 +282,8 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
     <button data-th="paper" style="background:#f6f1e7" aria-label="Paper"></button>
     <button data-th="white" style="background:#fff" aria-label="White"></button>
     <button data-th="dark" style="background:#15130f" aria-label="Dark"></button></div></div>
+  <div class="row"><label for="rateIn">Reading speed</label><div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end"><input type="range" id="rateIn" min="0.4" max="1.2" step="0.05" style="width:55%;accent-color:var(--gold)"><span id="rateVal" style="min-width:42px;text-align:right"></span></div></div>
+  <button class="big" id="rateTest" style="margin-top:6px;background:var(--card);color:var(--gold);border:1px solid var(--line)">Test the voice</button>
   <div class="row"><label>App version</label><span id="verTxt"></span></div>
   <button class="big" id="updBtn">Check for updates</button>
   <p class="note" id="updStatus"></p>
@@ -422,9 +424,9 @@ async function speakText(text){
   const run=++speakRun;speaking=true;setSpeakIcon(true);
   const T=ttsNative();
   try{
-    if(T){for(const c of chunks(text)){if(run!==speakRun)return;await T.speak({text:c,lang:"en-GB",rate:.95,pitch:1,volume:1,category:"playback"})}}
+    if(T){for(const c of chunks(text)){if(run!==speakRun)return;await T.speak({text:c,lang:"en-GB",rate:ls.get("rate",.75),pitch:1,volume:1,category:"playback"})}}
     else if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){
-      await new Promise(res=>{const cs=chunks(text);cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="en-GB";u.rate=.95;if(i===cs.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})});
+      await new Promise(res=>{const cs=chunks(text);cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="en-GB";u.rate=ls.get("rate",.75);if(i===cs.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})});
     }else{toast("Read aloud needs the latest version of the app");}
   }catch(e){if(run===speakRun)toast("Couldn't read aloud. Check your phone's text-to-speech settings.")}
   if(run===speakRun){speaking=false;setSpeakIcon(false)}
@@ -820,6 +822,9 @@ if(NATIVE){
 }else if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 $("#verTxt").textContent=APP_BUILD?("Version "+APP_BUILD):"Web version";
 $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else toast("Updates come through automatically on the web version")};
+{const ri=$("#rateIn"),rv=$("#rateVal");const show=()=>{const r=ls.get("rate",.75);ri.value=r;rv.textContent=(r<.6?"Slow":r<.85?"Gentle":r<1.05?"Normal":"Fast")};show();
+ ri.oninput=()=>{ls.set("rate",+ri.value);show()};
+ $("#rateTest").onclick=()=>{if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures. He leads me beside still waters.")};}
 applyLook();load(S.b,S.c);showHome();
 }
 </script>
