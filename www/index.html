@@ -370,7 +370,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
   <button data-tab="read" class="on"><svg viewBox="0 0 24 24"><path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1zM12 6v14"/></svg>Read</button>
   <button data-tab="books"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Books</button>
   <button data-tab="help"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>Help</button>
-  <button data-tab="sermons"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>Sermons</button>
+  <button data-tab="sermons"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>Watch</button>
   <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
 </nav>
 <button class="fab" id="fab" aria-label="Ask about any scripture"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>Ask</button>
@@ -571,7 +571,7 @@ function showSaved(){
 }
 async function showHome(){
   const last=`${bk(S.b)[1]} ${S.c}`;
-  $("#homeBody").innerHTML=`<button class="item" id="serCard"><b>Billy Graham sermons</b><p>Watch full sermons on peace, hope, heaven and more</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
+  $("#homeBody").innerHTML=`<button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
   <button class="item" data-q="PSA 23"><b>Psalm 23</b><p>The Lord is my shepherd</p></button>
   <button class="item" data-q="MAT 5"><b>Matthew 5</b><p>The Sermon on the Mount</p></button>
   <button class="item" data-q="1CO 13"><b>1 Corinthians 13</b><p>The love chapter</p></button>
@@ -767,13 +767,30 @@ $("#mkSave").onclick=async()=>{
 $("#imBtn").onclick=()=>{const s=selText();openMaker(s.txt,`${s.ref} (${TRN[S.tr]})`.replace(/ \(.*\)$/,""));clearSel()};
 
 /* ===== sermons ===== */
-function findSermon(id){for(const g of window.SERMONS||[])for(const it of g.items)if(it[0]===id)return it;return null}
+function findSermon(id){for(const g of window.SERMONS||[])for(const it of g.items)if(it[0]===id)return it;for(const it of (window.ABIDE||{}).items||[])if(it[0]===id)return it;return null}
+let serTab="graham";
 const thumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 function stopVideo(){const p=$("#serBody .player");if(p)p.innerHTML=""}
 function showSermons(){
-  stopVideo();$("#serTitle").textContent="Billy Graham sermons";
-  $("#serBody").innerHTML=`<p class="lead">Full sermons from the official Billy Graham Evangelistic Association channel. Tap one to watch.</p>`+(window.SERMONS||[]).map(g=>`<h3 class="grp">${esc(g.g)}</h3><div class="sers">${g.items.map(([id,t,d])=>`<button class="ser" data-id="${id}"><div class="th" style="background-image:url('${thumb(id)}')"></div><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join("")}</div>`).join("");
+  stopVideo();$("#serTitle").textContent="Watch";
+  const seg=`<div class="seg" id="serSeg"><button data-st="graham" class="${serTab==="graham"?"on":""}">Billy Graham</button><button data-st="abide" class="${serTab==="abide"?"on":""}">Abide meditations</button></div>`;
+  if(serTab==="abide"){const A=window.ABIDE||{lists:[],items:[]};
+    $("#serBody").innerHTML=seg+`<p class="lead">Christian Bible meditations and sleep stories from the official Abide YouTube channel.</p>`+A.lists.map(([id,t,d])=>`<button class="item" data-pl="${id}"><b>▶ ${esc(t)}</b><p>${esc(d)}</p></button>`).join("")+`<h3 class="grp">Featured</h3><div class="sers">${A.items.map(([id,t,d])=>`<button class="ser" data-id="${id}"><div class="th" style="background-image:url('${thumb(id)}')"></div><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join("")}</div>`;
+    $$("#serBody [data-pl]").forEach(b=>b.onclick=()=>playList(b.dataset.pl));
+  }else
+  $("#serBody").innerHTML=seg+`<p class="lead">Full sermons from the official Billy Graham Evangelistic Association channel. Tap one to watch.</p>`+(window.SERMONS||[]).map(g=>`<h3 class="grp">${esc(g.g)}</h3><div class="sers">${g.items.map(([id,t,d])=>`<button class="ser" data-id="${id}"><div class="th" style="background-image:url('${thumb(id)}')"></div><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join("")}</div>`).join("");
   $$("#serBody [data-id]").forEach(b=>b.onclick=()=>playSermon(b.dataset.id,showSermons));
+  $$("#serSeg button").forEach(b=>b.onclick=()=>{serTab=b.dataset.st;showSermons()});
+  openSheet("serSheet");$("#serSheet").scrollTop=0;
+}
+function playList(list){
+  const L=((window.ABIDE||{}).lists||[]).find(x=>x[0]===list)||[list,"Playlist",""];
+  $("#serTitle").textContent="Abide";
+  $("#serBody").innerHTML=`<button class="back" id="serBack">‹ Back</button><div class="player"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${list}&playsinline=1&rel=0&modestbranding=1" title="${esc(L[1])}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <h3 style="font:600 22px Literata,Georgia,serif;margin:4px 0 4px">${esc(L[1])}</h3><p class="lead" style="margin:0">${esc(L[2])}. Tap play, then use the playlist button in the player to pick any video.</p>
+  <a class="yt" href="https://www.youtube.com/playlist?list=${list}" target="_blank" rel="noopener">Open in YouTube ›</a>
+  <p class="note">From the official Abide Meditation App YouTube channel.</p>`;
+  $("#serBack").onclick=()=>{stopVideo();showSermons()};
   openSheet("serSheet");$("#serSheet").scrollTop=0;
 }
 function playSermon(id,back){
@@ -782,7 +799,7 @@ function playSermon(id,back){
   $("#serBody").innerHTML=`<button class="back" id="serBack">‹ Back</button><div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="${esc(s[1])}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
   <h3 style="font:600 22px Literata,Georgia,serif;margin:4px 0 4px">${esc(s[1])}</h3><p class="lead" style="margin:0">${esc(s[2])}</p>
   <a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Not playing? Open in YouTube ›</a>
-  <p class="note">From the Billy Graham Evangelistic Association's official YouTube channel.</p>`;
+  <p class="note">${((window.ABIDE||{}).items||[]).some(x=>x[0]===id)?"From the official Abide Meditation App YouTube channel.":"From the Billy Graham Evangelistic Association's official YouTube channel."}</p>`;
   $("#serBack").onclick=()=>{stopVideo();(back||showSermons)()};
   openSheet("serSheet");$("#serSheet").scrollTop=0;
 }

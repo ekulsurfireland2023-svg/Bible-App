@@ -66,3 +66,18 @@ window.SERMONS = [
 ];
 /* sermon shown at the top of each Help topic */
 window.TOPIC_SERMON = {love:"jzzr0jK3ExI",alone:"qjlVxZlDC6c",worry:"OPVKnrrjTdQ",health:"Efc_LhQq_uY",loss:"3rHRZezzXz4",money:"U-Fe0KIbjd0",future:"G1dXoqBWODg",saved:"5sOEbjx4VSo",faith:"h0XF_68jXxw",song:"Sgnb_7gX0nc",sea:"qJFbHza_nic"};
+/* Abide Meditation App: official YouTube channel (@AbideMeditationApp) */
+window.ABIDE = {
+ lists:[
+  ["UUlSf95kSFthb2NNHle4a7fw","Every Abide video","All of the channel's Bible meditations and sleep stories, newest first"],
+  ["PLcE-Cmz6p4vTlCAlbpj4uWsrip6wv2Uhe","8-hour Bible sleep meditations","Long, uninterrupted meditations to fall asleep to"]],
+ items:[
+  ["IHAHfGftf-I","God Hears You and Protects You","Bible sleep meditation"],
+  ["5VP3DyvCcUI","God Is Your Refuge","Fall asleep in His peace"],
+  ["K3TMXAhD25A","Sleep in the Arms of Jesus","3 hours, healing scriptures"],
+  ["YKTE0IPCNLc","God Is Love","3-hour sleep meditation"],
+  ["xYCSLFBFtdw","God's Word Heals","For anxiety and stress"],
+  ["VOjh9qa9SJ4","Sleep Soundly with the Psalms","3 hours with relaxing music"],
+  ["2rHXRXL3lXQ","The Art of Waiting","Bible stories for sleep"],
+  ["pLBJMCazxDE","Calming Anxiety (black screen)","1 hour, gentle nature sounds"]]
+};
