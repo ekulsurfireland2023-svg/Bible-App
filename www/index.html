@@ -244,6 +244,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 <header>
   <button class="ref" id="refBtn" aria-label="Choose book and chapter"><span id="refTxt">Loading…</span><small id="trTxt"></small></button>
   <button class="ib" id="darkBtn" aria-label="Dark or light"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <button class="ib" id="musicBtn" aria-label="Relaxing music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
   <button class="ib" id="speakBtn" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
   <button class="ib" id="aaBtn" aria-label="Text settings"><svg viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M5.8 14h6.4M15 19l3-8 3 8M16 16.5h4"/></svg></button>
 </header>
@@ -284,6 +285,8 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
     <button data-th="dark" style="background:#15130f" aria-label="Dark"></button></div></div>
   <div class="row"><label for="rateIn">Reading speed</label><div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end"><input type="range" id="rateIn" min="0.4" max="1.2" step="0.05" style="width:55%;accent-color:var(--gold)"><span id="rateVal" style="min-width:42px;text-align:right"></span></div></div>
   <button class="big" id="rateTest" style="margin-top:6px;background:var(--card);color:var(--gold);border:1px solid var(--line)">Test the voice</button>
+  <div class="row"><label for="musVol">Music volume</label><input type="range" id="musVol" min="0.02" max="0.5" step="0.02" style="width:55%;accent-color:var(--gold)"></div>
+  <div class="row"><label for="musRead">Music with read aloud</label><input type="checkbox" id="musRead" style="width:26px;height:26px;accent-color:var(--gold)"></div>
   <div class="row"><label>App version</label><span id="verTxt"></span></div>
   <button class="big" id="updBtn">Check for updates</button>
   <p class="note" id="updStatus"></p>
@@ -414,14 +417,65 @@ $("#cpBtn").onclick=async()=>{const s=selText();try{await navigator.clipboard.wr
 $("#shBtn").onclick=async()=>{const s=selText();const t=`"${s.txt}" — ${s.ref} (${TRN[S.tr]})`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast("Copied to share")}}catch{}clearSel()};
 $("#bmBtn").onclick=()=>{const s=selText();S.bm=S.bm.filter(x=>x.ref!==s.ref);S.bm.unshift({ref:s.ref,b:S.b,c:S.c,v:s.first,txt:s.txt,tr:S.tr,t:Date.now()});ls.set("bm",S.bm);toast("Bookmarked");clearSel()};
 
+/* ===== relaxing music (composed live, no recordings) ===== */
+const MUS={ctx:null,out:null,on:false,auto:false,timer:null,next:0,bar:0};
+const mhz=m=>440*Math.pow(2,(m-69)/12);
+const CHORDS=[[50,57,61,64,66],[47,54,57,61,62],[43,50,54,57,59],[45,52,57,59,64],[40,47,50,54,57],[43,50,54,57,62],[45,52,54,57,61],[50,57,62,64,69]];
+function musInit(){
+  if(MUS.ctx)return true;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  const c=new AC();MUS.ctx=c;
+  const master=c.createGain();master.gain.value=0;
+  const warm=c.createBiquadFilter();warm.type="lowpass";warm.frequency.value=3800;
+  const rev=c.createConvolver();const len=c.sampleRate*4,ir=c.createBuffer(2,len,c.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+  rev.buffer=ir;const wet=c.createGain();wet.gain.value=.55;const dry=c.createGain();dry.gain.value=.7;
+  const bus=c.createGain();bus.connect(dry);bus.connect(rev);rev.connect(wet);dry.connect(warm);wet.connect(warm);warm.connect(master);master.connect(c.destination);
+  MUS.bus=bus;MUS.master=master;return true;
+}
+function pad(t,m,dur){const c=MUS.ctx;const g=c.createGain();const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=900;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+2.2);g.gain.setValueAtTime(.05,t+dur-2.5);g.gain.linearRampToValueAtTime(0,t+dur+.5);
+  for(const [type,det] of [["sine",-5],["triangle",5]]){const o=c.createOscillator();o.type=type;o.frequency.value=mhz(m);o.detune.value=det;o.connect(f);o.start(t);o.stop(t+dur+.6)}
+  f.connect(g);g.connect(MUS.bus)}
+function piano(t,m,vel){const c=MUS.ctx;const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12*vel,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+3.8);
+  [[1,1],[2,.28],[3,.08],[4,.04]].forEach(([h,a])=>{const o=c.createOscillator();o.type="sine";o.frequency.value=mhz(m)*h;const og=c.createGain();og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+4)});
+  g.connect(MUS.bus)}
+function guitar(t,m,vel){const c=MUS.ctx,sr=c.sampleRate,N=Math.round(sr/mhz(m)),len=Math.round(sr*2.6);const b=c.createBuffer(1,len,sr),d=b.getChannelData(0);
+  for(let i=0;i<N;i++)d[i]=(Math.random()*2-1)*.5;for(let i=N;i<len;i++)d[i]=(d[i-N]+d[i-N+1])*.4985;
+  const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=.22*vel;const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=2400;s.connect(f);f.connect(g);g.connect(MUS.bus);s.start(t)}
+function bass(t,m){const c=MUS.ctx;const o=c.createOscillator();o.type="sine";o.frequency.value=mhz(m-12);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.4);g.gain.exponentialRampToValueAtTime(.001,t+6);o.connect(g);g.connect(MUS.bus);o.start(t);o.stop(t+6.2)}
+function scheduleBar(t){
+  const BAR=6.4,ch=CHORDS[MUS.bar%CHORDS.length];MUS.bar++;
+  bass(t,ch[0]);ch.slice(1,4).forEach(n=>pad(t,n,BAR));
+  const up=ch.slice(1).map(n=>n+12);const beats=[0,.8,1.6,2.4,3.2,4.0,4.8,5.6];
+  beats.forEach((b,i)=>{if(Math.random()<(i%2?.38:.62))piano(t+b+Math.random()*.06,up[Math.floor(Math.random()*up.length)]+(Math.random()<.15?12:0),.5+Math.random()*.4)});
+  if(MUS.bar%2===0){guitar(t+.05,ch[0]+12,.8);guitar(t+.18,ch[2]+12,.6);guitar(t+.31,ch[3]+12,.55)}else if(Math.random()<.6)guitar(t+3.2,ch[1]+12,.5);
+}
+function musTick(){const c=MUS.ctx;while(MUS.next<c.currentTime+7){scheduleBar(MUS.next);MUS.next+=6.4}}
+function musVolume(){return ls.get("musVol",.18)}
+function setMusicIcon(){const b=$("#musicBtn");if(b){b.style.color=MUS.on?"var(--gold)":"";b.style.filter=MUS.on?"drop-shadow(0 0 8px var(--glow))":""}}
+function startMusic(auto){
+  if(MUS.on)return;if(!musInit()){toast("Music isn't supported on this device");return}
+  const c=MUS.ctx;c.resume&&c.resume();MUS.on=true;MUS.auto=!!auto;
+  MUS.next=c.currentTime+.1;MUS.master.gain.cancelScheduledValues(c.currentTime);MUS.master.gain.setValueAtTime(MUS.master.gain.value,c.currentTime);MUS.master.gain.linearRampToValueAtTime(musVolume()*4,c.currentTime+3);
+  musTick();MUS.timer=setInterval(musTick,1000);setMusicIcon();
+}
+function stopMusic(){
+  if(!MUS.on)return;MUS.on=false;MUS.auto=false;clearInterval(MUS.timer);setMusicIcon();
+  const c=MUS.ctx;MUS.master.gain.cancelScheduledValues(c.currentTime);MUS.master.gain.setValueAtTime(MUS.master.gain.value,c.currentTime);MUS.master.gain.linearRampToValueAtTime(0,c.currentTime+2);
+  setTimeout(()=>{if(!MUS.on&&c.suspend)c.suspend()},2600);
+}
+$("#musicBtn").onclick=()=>{if(MUS.on){stopMusic();toast("Music off")}else{startMusic(false);toast("Relaxing music on")}};
+
 /* read aloud */
 let speaking=false,speakRun=0;
 function ttsNative(){const P=window.Capacitor&&window.Capacitor.Plugins;return P&&P.TextToSpeech&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?P.TextToSpeech:null}
 function chunks(t){const parts=(t.match(/[^.!?;:]+[.!?;:]*["”’]?\s*/g)||[t]).map(x=>x.trim()).filter(Boolean);const out=[];let cur="";for(const p of parts){if((cur+" "+p).length>350&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p}if(cur)out.push(cur);return out}
 function setSpeakIcon(on){const b=$("#speakBtn");if(b)b.style.color=on?"var(--gold)":"";if(b)b.style.filter=on?"drop-shadow(0 0 8px var(--glow))":""}
-function stopSpeak(){speakRun++;speaking=false;setSpeakIcon(false);const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
+function stopSpeak(){speakRun++;speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic();const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
 async function speakText(text){
   const run=++speakRun;speaking=true;setSpeakIcon(true);
+  if(ls.get("musRead",true)&&!MUS.on)startMusic(true);
   const T=ttsNative();
   try{
     if(T){for(const c of chunks(text)){if(run!==speakRun)return;await T.speak({text:c,lang:"en-GB",rate:ls.get("rate",.75),pitch:1,volume:1,category:"playback"})}}
@@ -429,7 +483,7 @@ async function speakText(text){
       await new Promise(res=>{const cs=chunks(text);cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="en-GB";u.rate=ls.get("rate",.75);if(i===cs.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})});
     }else{toast("Read aloud needs the latest version of the app");}
   }catch(e){if(run===speakRun)toast("Couldn't read aloud. Check your phone's text-to-speech settings.")}
-  if(run===speakRun){speaking=false;setSpeakIcon(false)}
+  if(run===speakRun){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic()}
 }
 $("#speakBtn").onclick=()=>{
   if(speaking){stopSpeak();toast("Stopped");return}
@@ -825,6 +879,9 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
 {const ri=$("#rateIn"),rv=$("#rateVal");const show=()=>{const r=ls.get("rate",.75);ri.value=r;rv.textContent=(r<.6?"Slow":r<.85?"Gentle":r<1.05?"Normal":"Fast")};show();
  ri.oninput=()=>{ls.set("rate",+ri.value);show()};
  $("#rateTest").onclick=()=>{if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures. He leads me beside still waters.")};}
+{const mv=$("#musVol"),mr=$("#musRead");mv.value=musVolume();mr.checked=ls.get("musRead",true);
+ mv.oninput=()=>{ls.set("musVol",+mv.value);if(MUS.on){const c=MUS.ctx;MUS.master.gain.setTargetAtTime(+mv.value*4,c.currentTime,.3)}};
+ mr.onchange=()=>ls.set("musRead",mr.checked);}
 applyLook();load(S.b,S.c);showHome();
 }
 </script>
