@@ -9,11 +9,11 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2b2620;--soft:#7a6f62;--line:#e4dccd;--acc:#8a3b1f;--hl:#f5e3a8;--fs:20px}
-[data-theme=dark]{--bg:#15130f;--card:#1e1b16;--ink:#e9e2d4;--soft:#9b917f;--line:#332e26;--acc:#e0956f;--hl:#4a3d14}
-[data-theme=white]{--bg:#ffffff;--card:#ffffff;--ink:#111;--soft:#666;--line:#e6e6e6;--acc:#1f4e8a;--hl:#fff1a8}
+:root{--bg:#f7f1e4;--bg2:#efe4cc;--card:rgba(255,252,244,.82);--ink:#1f1a12;--soft:#6c604c;--line:rgba(150,112,40,.22);--acc:#9a6a12;--gold:#b8860b;--gold2:#e2b552;--glow:rgba(214,166,62,.28);--hl:#f6df9a;--fs:20px}
+[data-theme=dark]{--bg:#07080f;--bg2:#121527;--card:rgba(255,255,255,.045);--ink:#f4efe4;--soft:#b3a98f;--line:rgba(232,194,122,.16);--acc:#ecc779;--gold:#e8c27a;--gold2:#fff1c9;--glow:rgba(232,194,122,.22);--hl:rgba(232,194,122,.24)}
+[data-theme=white]{--bg:#ffffff;--bg2:#f3f4f8;--card:#ffffff;--ink:#0d0f14;--soft:#5b6070;--line:#e3e5ec;--acc:#8a6510;--gold:#a87b14;--gold2:#d9a93e;--glow:rgba(168,123,20,.16);--hl:#fff0b8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 Inter,system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -155,6 +155,86 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
 .tsermon b{display:block;font:600 15px/1.3 Inter,sans-serif}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+
+/* ===== polish: glow, clarity, depth ===== */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+body{background:radial-gradient(120% 60% at 50% -10%,var(--glow),transparent 60%),radial-gradient(80% 40% at 100% 100%,rgba(120,140,255,.06),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg) 40%);background-attachment:fixed;min-height:100vh}
+header{background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 82%,transparent));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:0 8px 30px -18px var(--glow)}
+.ref{font-family:Cinzel,Literata,serif;font-weight:600;letter-spacing:.02em;font-size:19px}
+.ib{color:var(--ink)} .ib:hover svg{filter:drop-shadow(0 0 6px var(--glow))}
+h1{font-family:Cinzel,Literata,serif;font-weight:600;letter-spacing:.03em;font-size:32px;background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 14px var(--glow))}
+h1 span{-webkit-text-fill-color:var(--soft);color:var(--soft);font-family:Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:600}
+.text{font-weight:400;font-size:var(--fs);line-height:1.8;color:var(--ink);letter-spacing:.003em}
+.v sup{color:var(--gold);font-weight:700;text-shadow:0 0 10px var(--glow)}
+.v.sel{background:var(--hl);box-shadow:0 0 0 3px var(--hl)}
+.sheet{background:radial-gradient(120% 50% at 50% -10%,var(--glow),transparent 55%),linear-gradient(180deg,var(--bg2),var(--bg) 35%)}
+.sh{background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sh h2{font-family:Cinzel,Literata,serif;font-weight:600;letter-spacing:.03em;font-size:23px}
+.grp{font-family:Cinzel,Literata,serif;font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:var(--gold);display:flex;align-items:center;gap:10px}
+.grp::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.item,.tp,.pv,.votd,.ser,.tsermon,.books button,.chs button,.vd .wd,.vd .bgq,.go input,.mk textarea,.mk input[type=text],.row select,.pager button,.vd .acts button,.vd .nav2 button,.vd .toc button,.msg button,.sz button{background:var(--card);border:1px solid var(--line);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -18px rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.item,.tp,.pv,.ser,.tsermon{border-radius:16px;transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease}
+.item:active,.tp:active,.pv:active,.ser:active,.tsermon:active{transform:scale(.985)}
+.item:hover,.tp:hover,.pv:hover,.ser:hover,.tsermon:hover{border-color:color-mix(in srgb,var(--gold) 45%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 18%,transparent),0 12px 34px -14px var(--glow)}
+.item b,.tp b{font-family:Literata,serif;font-weight:600;font-size:17px;color:var(--ink)}
+.tp i{background:radial-gradient(circle at 30% 30%,color-mix(in srgb,var(--gold) 35%,transparent),transparent 70%),var(--bg);box-shadow:0 0 18px -4px var(--glow),inset 0 0 0 1px var(--line);color:var(--gold)}
+.pv p{font-weight:400;color:var(--ink)}
+.pv .pr b,.vd .rf,.tsermon small{color:var(--gold);letter-spacing:.02em}
+.vd blockquote{position:relative;padding:18px 18px 18px 22px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 12%,transparent),transparent 60%),var(--card);border:1px solid var(--line);box-shadow:0 0 40px -18px var(--glow);font-weight:500;color:var(--ink)}
+.vd blockquote::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:linear-gradient(var(--gold2),var(--gold));box-shadow:0 0 12px var(--glow)}
+.vd h3{font-family:Cinzel,Literata,serif;font-weight:600;letter-spacing:.06em;font-size:16px;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:10px;margin-top:28px;text-shadow:0 0 14px var(--glow)}
+.vd h3::before{content:"";width:7px;height:7px;transform:rotate(45deg);background:linear-gradient(var(--gold2),var(--gold));box-shadow:0 0 10px var(--glow);flex:none}
+.vd h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.vd p{color:var(--ink);font-weight:400}
+.vd .bgq{border-color:color-mix(in srgb,var(--gold) 35%,transparent);box-shadow:0 0 30px -14px var(--glow)}
+.vd .prayer{background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 14%,transparent),transparent),var(--card);border-left:3px solid var(--gold);box-shadow:0 0 30px -14px var(--glow)}
+.vd .wd b{color:var(--gold)}
+.vd .toc button{border-radius:999px}
+.seg{background:var(--card);border:1px solid var(--line)}
+.seg button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1408;box-shadow:0 0 16px -4px var(--glow)}
+.go button,.big{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1408;box-shadow:0 8px 24px -10px var(--glow)}
+.votd{box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent),0 20px 50px -20px var(--glow);border-radius:20px}
+.votd p{font-weight:500}
+nav.tabs{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-top:1px solid var(--line);box-shadow:0 -10px 30px -20px var(--glow)}
+nav.tabs button{font-weight:500;font-size:11px}
+nav.tabs button.on{color:var(--gold)}
+nav.tabs button.on svg{filter:drop-shadow(0 0 8px var(--glow))}
+.books button.cur,.chs button.cur{border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px -6px var(--glow)}
+.back{color:var(--gold)}
+.toast{background:linear-gradient(180deg,#2a2416,#14110a);color:#f7e7bf;border:1px solid rgba(232,194,122,.35);box-shadow:0 10px 30px -10px rgba(232,194,122,.35)}
+.bar{background:color-mix(in srgb,#0b0c14 92%,transparent);color:#f4efe4;border:1px solid rgba(232,194,122,.25);backdrop-filter:blur(12px)}
+.pager button{border-radius:14px}
+/* AI ask button */
+.fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:24;height:54px;padding:0 20px 0 16px;border-radius:999px;display:flex;align-items:center;gap:8px;font:700 15px Inter,sans-serif;letter-spacing:.02em;color:#1a1408;background:linear-gradient(135deg,#fff1c9,#e8c27a 45%,#c9962e);box-shadow:0 0 0 1px rgba(255,241,201,.6) inset,0 10px 30px -6px rgba(232,194,122,.65),0 0 40px -8px rgba(232,194,122,.6);animation:breathe 3.2s ease-in-out infinite}
+.fab svg{width:20px;height:20px}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 1px rgba(255,241,201,.6) inset,0 10px 30px -6px rgba(232,194,122,.55),0 0 30px -10px rgba(232,194,122,.5)}50%{box-shadow:0 0 0 1px rgba(255,241,201,.7) inset,0 12px 36px -6px rgba(232,194,122,.8),0 0 56px -6px rgba(232,194,122,.75)}}
+body.sheet-open .fab{display:none}
+/* AI chat */
+.ai-hero{text-align:center;padding:22px 6px 6px}
+.ai-orb{width:76px;height:76px;margin:6px auto 12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7dd,#e8c27a 40%,#8a6216 75%,transparent 76%);box-shadow:0 0 50px 6px rgba(232,194,122,.45),0 0 120px 20px rgba(232,194,122,.18);animation:orb 4s ease-in-out infinite}
+@keyframes orb{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.ai-hero h3{font:600 22px Cinzel,Literata,serif;letter-spacing:.04em;margin:0 0 6px;background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ai-hero p{color:var(--soft);margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 14px;font-size:14px;min-height:40px}
+.msgq{margin:16px 0 8px 40px;padding:12px 14px;border-radius:16px 16px 4px 16px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 22%,transparent),color-mix(in srgb,var(--gold) 8%,transparent));border:1px solid var(--line);font-weight:500}
+.msga{margin:8px 0 8px;padding:16px;border-radius:16px 16px 16px 4px;background:var(--card);border:1px solid var(--line);box-shadow:0 0 34px -16px var(--glow);font:400 calc(var(--fs) - 3px)/1.7 Literata,Georgia,serif}
+.msga h4{font:600 14px Cinzel,Literata,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:16px 0 6px;text-shadow:0 0 12px var(--glow)}
+.msga h4:first-child{margin-top:0}
+.msga p{margin:0 0 10px}.msga ul{margin:0 0 10px;padding-left:20px}
+.msga .acts2{display:flex;gap:8px;margin-top:8px}.msga .acts2 button{font:600 13px Inter,sans-serif;color:var(--soft);padding:6px 2px;min-height:34px}
+.typing{display:inline-flex;gap:5px;padding:4px 0}.typing i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--glow);animation:blink 1.2s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.composer{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:2;margin:14px -16px 0;padding:12px 16px;background:linear-gradient(180deg,transparent,var(--bg) 30%);display:flex;gap:8px;align-items:flex-end}
+.composer textarea{flex:1;font:16px/1.4 Inter,sans-serif;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:none;max-height:140px;min-height:50px;box-shadow:0 0 24px -14px var(--glow)}
+.composer button{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#fff1c9,#e8c27a 50%,#c9962e);color:#1a1408;display:grid;place-items:center;box-shadow:0 0 22px -4px rgba(232,194,122,.6);flex:none}
+.composer button svg{width:22px;height:22px}
+.keybox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:8px}
+.keybox ol{padding-left:20px;margin:8px 0 12px;color:var(--ink)} .keybox li{margin-bottom:6px}
+.keybox input{width:100%;font:16px Inter,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:10px}
+.ai-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.ai-foot button{color:var(--soft);font-size:13px;padding:8px 0}
+@media (prefers-reduced-motion:reduce){.fab,.ai-orb{animation:none}}
 </style>
 </head>
 <body>
@@ -222,6 +302,12 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
   <p class="note">Tap "Your photo" to pick any picture from your gallery.</p>
 </section>
 
+<!-- AI sheet -->
+<section class="sheet" id="aiSheet">
+  <div class="sh"><h2>Ask</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="aiBody"></div>
+</section>
+
 <!-- Sermons sheet -->
 <section class="sheet" id="serSheet">
   <div class="sh"><h2 id="serTitle">Billy Graham sermons</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -250,6 +336,7 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
   <button data-tab="sermons"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>Sermons</button>
   <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
 </nav>
+<button class="fab" id="fab" aria-label="Ask about any scripture"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>Ask</button>
 <div class="toast" id="toast"></div>
 
 <script src="notes.js"></script>
@@ -329,7 +416,7 @@ $("#speakBtn").onclick=()=>{
 };
 
 /* sheets */
-function openSheet(id){if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
+function openSheet(id){document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function closeSheets(){openSheet(null)}
 $$("[data-close]").forEach(b=>b.onclick=closeSheets);
 $$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome();if(t==="help")showHelp();if(t==="sermons")showSermons()});
@@ -463,7 +550,7 @@ async function showVerse(tp,i){
   $("#hpTitle").textContent=tp.t;
   $("#hpBody").innerHTML=`<div class="vd"><button class="back" id="vdBack">‹ ${esc(tp.t)}</button>
   <blockquote id="vdTxt">${TX[S.tr+r]?esc(TX[S.tr+r]):"Loading…"}</blockquote><div class="rf">${esc(r)} · ${TRN[S.tr]}</div>
-  <div class="acts"><button id="vdSave">Save</button><button id="vdShare">Share</button><button id="vdImg">Image</button><button id="vdRead">Read</button></div>
+  <div class="acts"><button id="vdSave">Save</button><button id="vdShare">Share</button><button id="vdImg">Image</button><button id="vdRead">Read</button></div><button class="big" id="vdAsk" style="margin:-8px 0 18px">Ask deeper about this verse</button>
   ${studyHTML(r,n)}
   <div class="nav2"><button id="vdPrev" ${i>0?"":"disabled"}>‹ Previous verse</button><button id="vdNext" ${i<tp.v.length-1?"":"disabled"}>Next verse ›</button></div></div>`;
   $("#helpSheet").scrollTop=0;
@@ -471,6 +558,7 @@ async function showVerse(tp,i){
   $$("#hpBody [data-go]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
   $("#vdPrev").onclick=()=>showVerse(tp,i-1);$("#vdNext").onclick=()=>showVerse(tp,i+1);
   const l=refToLoc(r);
+  $("#vdAsk").onclick=()=>openAI(`Go deeper on ${r}. What is God saying here, and what is Jesus saying?`);
   $("#vdRead").onclick=()=>{if(l){closeSheets();load(l.b,l.c,l.v)}};
   $("#vdShare").onclick=()=>{const t=TX[S.tr+r];if(t)shareText(`"${t}" — ${r} (${TRN[S.tr]})`)};
   $("#vdImg").onclick=()=>{const t=TX[S.tr+r];if(t)openMaker(t,r)};
@@ -566,6 +654,98 @@ function playSermon(id,back){
   $("#serBack").onclick=()=>{stopVideo();(back||showSermons)()};
   openSheet("serSheet");$("#serSheet").scrollTop=0;
 }
+
+/* ===== Ask (AI) ===== */
+const AI_SYS=`You are a warm, wise Bible study companion inside a Bible app. Answer from an evangelical, born-again Christian perspective, faithful to Scripture, gracious and clear, in plain everyday English (UK/Irish spelling).
+When asked about a verse or passage, use these headings exactly, each as a line starting with "## ":
+## The verse
+## The setting
+## What God is saying
+## What Jesus says
+## What Billy Graham preached
+## Living it out
+## A short prayer
+Under "The verse", quote the verse text if it is provided to you; if not, give only the reference and a one-line summary rather than quoting from memory. Under "What Jesus says", connect to Jesus's own words or work with Gospel references. Under "What Billy Graham preached", describe only themes Billy Graham was well known for preaching (God's love shown at the cross, salvation by grace through faith, being born again, peace with God, assurance, hope of heaven, trusting God instead of worrying). Never invent quotations, sermon titles, dates or places; if unsure, say how he and other evangelical preachers generally taught it.
+For other questions, answer clearly with Bible references, using a few "## " headings where helpful.
+Where sincere Christians differ on secondary matters, say so briefly and fairly. Never speak as if you are God. Keep answers about 300-500 words. Use short paragraphs and "- " bullet points; no tables.
+If someone sounds in crisis or mentions harming themselves, respond with care, urge them to contact emergency services (112 or 999 in Ireland) or Samaritans (116 123), and to reach out to someone they trust.`;
+const AI={log:ls.get("aiLog",[]),busy:false};
+const AI_MODELS=["gemini-flash-latest","gemini-2.5-flash","gemini-2.0-flash"];
+function mdLite(t){
+  const lines=esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g,"$1<i>$2</i>").split(/\n/);
+  let out="",ul=false,para=[];
+  const flush=()=>{if(para.length){out+=`<p>${para.join(" ")}</p>`;para=[]}};
+  for(const raw of lines){const l=raw.trim();
+    if(/^#{1,4}\s/.test(l)){flush();if(ul){out+="</ul>";ul=false}out+=`<h4>${l.replace(/^#+\s*/,"")}</h4>`}
+    else if(/^[-•]\s+/.test(l)){flush();if(!ul){out+="<ul>";ul=true}out+=`<li>${l.replace(/^[-•]\s+/,"")}</li>`}
+    else if(!l){flush();if(ul){out+="</ul>";ul=false}}
+    else{if(ul){out+="</ul>";ul=false}para.push(l)}}
+  flush();if(ul)out+="</ul>";return out}
+function findRefs(q){
+  const re=/\b((?:[1-3]\s?)?[A-Za-z]+(?:\s(?:of\s)?[A-Za-z]+)?)\s+(\d{1,3})(?::(\d{1,3})(?:\s?-\s?(\d{1,3}))?)?/g;const out=[];let m;
+  while((m=re.exec(q))&&out.length<2){const r=parseRef(`${m[1]} ${m[2]}${m[3]?":"+m[3]:""}`);if(r&&m[3]){out.push(`${bk(r.b)[1]} ${r.c}:${m[3]}${m[4]?"-"+m[4]:""}`)}}
+  return out}
+function aiView(){
+  const key=ls.get("aikey","");
+  if(!key){$("#aiBody").innerHTML=`<div class="ai-hero"><div class="ai-orb"></div><h3>Ask the Word</h3><p>Ask about any verse or question and get a deeper, born-again evangelical explanation.</p></div>
+  <div class="keybox"><b>One-time setup</b><ol><li>On your phone, go to <b>aistudio.google.com</b> and sign in with Google.</li><li>Tap <b>Get API key</b>, then <b>Create API key</b>. It's free.</li><li>Copy the key and paste it below.</li></ol>
+  <input id="keyIn" placeholder="Paste your Gemini key" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="big" id="keySave" style="margin-top:0">Save and start</button>
+  <p class="note">Your key stays on this phone only. It isn't stored in the app's code or online.</p></div>`;
+   $("#keySave").onclick=()=>{const k=$("#keyIn").value.trim();if(k.length<20){toast("That key looks too short");return}ls.set("aikey",k);aiView()};return}
+  const chips=["Go deeper on Psalm 23:1","What does it mean to be born again?","Explain John 14:27","How can I be sure I'm saved?","What does the Bible say about the sea?"];
+  $("#aiBody").innerHTML=`<div class="ai-hero"><div class="ai-orb"></div><h3>Ask the Word</h3><p>Any verse, any question, answered from a born-again evangelical perspective.</p>${AI.log.length?"":`<div class="chips">${chips.map(c=>`<button data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>`}</div>
+  <div id="aiLog">${AI.log.map(m=>m.r==="user"?`<div class="msgq">${esc(m.t)}</div>`:`<div class="msga">${mdLite(m.t)}<div class="acts2"><button data-copy>Copy</button><button data-share>Share</button></div></div>`).join("")}</div>
+  <div class="composer"><textarea id="aiIn" rows="1" placeholder="Ask about any verse or question…"></textarea><button id="aiSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  <div class="ai-foot"><button id="aiClear">${AI.log.length?"Start a new conversation":""}</button><button id="aiKey">Change AI key</button></div>
+  <p class="note">AI answers can make mistakes. Always weigh them against Scripture itself.</p>`;
+  $$("#aiBody [data-q]").forEach(b=>b.onclick=()=>aiAsk(b.dataset.q));
+  $("#aiSend").onclick=()=>aiAsk($("#aiIn").value);
+  $("#aiIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();aiAsk($("#aiIn").value)}});
+  $("#aiIn").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(140,e.target.scrollHeight)+"px"});
+  $("#aiClear").onclick=()=>{AI.log=[];ls.set("aiLog",[]);aiView()};
+  $("#aiKey").onclick=()=>{ls.set("aikey","");aiView()};
+  $$("#aiLog .msga").forEach((el,i)=>{const msgs=AI.log.filter(m=>m.r!=="user");const t=(msgs[i]||{}).t||"";
+    el.querySelector("[data-copy]").onclick=async()=>{try{await navigator.clipboard.writeText(t);toast("Copied")}catch{toast("Couldn't copy")}};
+    el.querySelector("[data-share]").onclick=()=>shareText(t)});
+  const sh=$("#aiSheet");setTimeout(()=>{sh.scrollTop=sh.scrollHeight},30);
+}
+function openAI(prefill){openSheet("aiSheet");aiView();if(prefill&&ls.get("aikey",""))aiAsk(prefill)}
+async function aiCall(contents){
+  const key=ls.get("aikey","");let last;
+  for(const m of AI_MODELS){
+    try{
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({systemInstruction:{parts:[{text:AI_SYS}]},contents,generationConfig:{temperature:.6,maxOutputTokens:2048}})});
+      const j=await r.json().catch(()=>({}));
+      if(r.status===404){last=new Error("model");continue}
+      if(!r.ok)throw new Error((j.error&&j.error.message)||("Error "+r.status));
+      const t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
+      if(!t)throw new Error("No answer came back. Try rephrasing.");
+      return t;
+    }catch(e){last=e;if(e.message!=="model")break}
+  }
+  throw last||new Error("Couldn't reach the AI");
+}
+async function aiAsk(q){
+  q=(q||"").trim();if(!q||AI.busy)return;AI.busy=true;
+  AI.log.push({r:"user",t:q});ls.set("aiLog",AI.log.slice(-20));aiView();
+  const logEl=$("#aiLog");logEl.insertAdjacentHTML("beforeend",`<div class="msga" id="aiWait"><span class="typing"><i></i><i></i><i></i></span></div>`);
+  $("#aiSheet").scrollTop=$("#aiSheet").scrollHeight;
+  try{
+    let extra="";
+    for(const ref of findRefs(q)){try{const t=await getPassage(ref,S.tr);extra+=`\n\nVerse text (${TRN[S.tr]}) — ${ref}: ${t}`}catch{}}
+    const hist=AI.log.slice(-8,-1).map(m=>({role:m.r==="user"?"user":"model",parts:[{text:m.t}]}));
+    hist.push({role:"user",parts:[{text:q+extra}]});
+    const a=await aiCall(hist);
+    AI.log.push({r:"model",t:a});ls.set("aiLog",AI.log.slice(-20));
+  }catch(e){
+    const msg=/API key|permission|401|403/i.test(e.message)?"Your AI key didn't work. Tap 'Change AI key' and paste it again.":/fetch|network|Failed/i.test(e.message)?"Couldn't connect. Check your signal and try again.":e.message;
+    AI.log.pop();ls.set("aiLog",AI.log);toast(msg);
+    AI.busy=false;aiView();$("#aiIn").value=q;return;
+  }
+  AI.busy=false;aiView();
+}
+$("#fab").onclick=()=>openAI();
 
 /* settings */
 $("#trSel").onchange=e=>{S.tr=e.target.value;ls.set("tr",S.tr);load(S.b,S.c)};
