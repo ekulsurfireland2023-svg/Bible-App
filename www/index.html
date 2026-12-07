@@ -266,6 +266,7 @@ body.sheet-open .fab{display:none}
   <div class="sh"><h2>Reading</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="row"><label for="trSel">Translation</label>
     <select id="trSel">
+      <option value="bsb">Berean Standard (modern, NIV-style)</option>
       <option value="web">World English (modern)</option>
       <option value="bbe">Basic English (simplest)</option>
       <option value="kjv">King James (classic)</option>
@@ -365,7 +366,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const ls={get(k,d){try{const v=localStorage.getItem("bible."+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem("bible."+k,JSON.stringify(v))}catch{}}};
 const S={b:ls.get("b","JHN"),c:ls.get("c",1),tr:ls.get("tr","web"),fs:ls.get("fs",20),th:ls.get("th","dark"),bm:ls.get("bm",[]),sel:new Set(),verses:[]};
 const bi=id=>B.findIndex(x=>x[0]===id), bk=id=>B[bi(id)];
-const TRN={web:"WEB",bbe:"BBE",kjv:"KJV",asv:"ASV",webbe:"WEBBE"};
+const TRN={bsb:"BSB",web:"WEB",bbe:"BBE",kjv:"KJV",asv:"ASV",webbe:"WEBBE"};
 
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1600)}
 function applyLook(){document.documentElement.dataset.theme=S.th==="paper"?"":S.th;document.documentElement.style.setProperty("--fs",S.fs+"px");$("#fsVal").textContent=S.fs;$$("[data-th]").forEach(b=>b.classList.toggle("on",b.dataset.th===S.th));$('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();$("#trSel").value=S.tr}
