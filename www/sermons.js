@@ -31,7 +31,38 @@ window.SERMONS = [
  {g:"Faith and truth", items:[
   ["h0XF_68jXxw","What Is Truth?","1971"],
   ["dAOnShJjGBI","The Credibility Gap","1971, Lexington, Kentucky"],
-  ["GEvQm60VXYs","Whose Fool Are You?","1982"]]}
+  ["GEvQm60VXYs","Whose Fool Are You?","1982"]]},
+ {g:"The cross and the new birth", items:[
+  ["jzzr0jK3ExI","The Real Meaning of the Cross","1985, Hartford, Connecticut"],
+  ["hAtWsWxzYto","The Power of the Cross","1982, Boston, Massachusetts"],
+  ["2-jXXiAoFOA","Blood, Sweat and Tears to Salvation","1978, Toronto, Ontario"],
+  ["XKrB0bcqDp8","The New Birth","1982, Boise, Idaho"],
+  ["dTCx_YV0OlU","House of Mercy","1982, Boston: God's mercy is stronger than our misery"]]},
+ {g:"Jesus knows you", items:[
+  ["7c_yxXjQMyI","Jesus Calls You by Name","1979, Halifax, Nova Scotia"],
+  ["vKquHzd2MaM","The Hands of Jesus","1977, Cincinnati, Ohio"],
+  ["DsqAuy2xwU0","The Good Samaritan","1979, Halifax, Nova Scotia"],
+  ["qjlVxZlDC6c","Loneliness","1987, Denver: Jesus wants to be your friend"]]},
+ {g:"The Holy Spirit", items:[
+  ["kSI6JcKLnmU","The Holy Spirit and You","1983, Sacramento, California"],
+  ["ASWc-o-Ch_c","The Person and Work of the Holy Spirit","1978, Kansas City, Missouri"]]},
+ {g:"Living for Christ", items:[
+  ["0-2PuX7U8yA","Hanging Loose","1979: when Christ rules, not sin"],
+  ["qFvMTZoN0So","The High Cost of Following Christ","1983, Orlando, Florida"],
+  ["qWrA3mRilXU","Just Say No","1987, Fargo: facing temptation"],
+  ["7ACu1nlEkLc","Conscience","1978, Memphis, Tennessee"],
+  ["u-0IEIgtZKo","When God Gets Your Attention","1992, Portland: God's purpose for you"],
+  ["yVnvreZLT4E","The Young and Rebellious","1984, Anchorage, Alaska"]]},
+ {g:"Love, marriage and family", items:[
+  ["XCgzlQPLWjU","How to Save Your Marriage","1968"],
+  ["39kvqf-rl4k","True Love","1973, St. Louis, Missouri"],
+  ["QHfynOaDQLQ","How to Have a Happy Home","1985, Sheffield, England, with Ruth Graham"]]},
+ {g:"The end times and eternity", items:[
+  ["_47JL0sLoFE","The Second Coming of Christ","1990, Albany, New York"],
+  ["WPM25lcJNa8","What Is the World Coming To?","1986, Washington, D.C."],
+  ["pUnPlnS8c1Q","Is There a Hell?","1983, Sacramento, California"],
+  ["vyB0A1HzbYc","Living on the Fault Line","1978, Toronto: God is still on the throne"],
+  ["D6PMmVydhgQ","The Greatest Revival in History","1971, Dallas, Texas"]]}
 ];
 /* sermon shown at the top of each Help topic */
 window.TOPIC_SERMON = {worry:"OPVKnrrjTdQ",health:"Efc_LhQq_uY",loss:"3rHRZezzXz4",money:"U-Fe0KIbjd0",future:"G1dXoqBWODg",saved:"5sOEbjx4VSo",faith:"h0XF_68jXxw",song:"Sgnb_7gX0nc",sea:"qJFbHza_nic"};
