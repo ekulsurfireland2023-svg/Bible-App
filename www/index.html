@@ -957,10 +957,12 @@ if(NATIVE){
         const RAW="https://raw.githubusercontent.com/ekulsurfireland2023-svg/Bible-App/main/update/";
         const CDN="https://cdn.jsdelivr.net/gh/ekulsurfireland2023-svg/Bible-App@main/update/";
         let n=0,url="";const errs=[];
-        const tryV=async(base,label)=>{try{const r=await fetch(base+"version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const v=await r.json();if(v.build>n){n=v.build;url=base+"web.zip"}}catch(e){errs.push(label+": "+(e&&e.message||e))}};
+        const H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp;
+        const getJSON=async u=>{if(H){const r=await H.get({url:u,headers:{"Cache-Control":"no-cache"},responseType:"json"});if(r.status<200||r.status>=300)throw new Error("HTTP "+r.status);return typeof r.data==="string"?JSON.parse(r.data):r.data}const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()};
+        const tryV=async(base,label)=>{try{const v=await getJSON(base+"version.json?t="+Date.now());if(v.build>n){n=v.build;url=base+"web.zip"}}catch(e){errs.push(label+": "+(e&&e.message||e))}};
         await tryV(RAW,"GitHub files");
         if(!n)await tryV(CDN,"Backup");
-        if(!n){try{const r=await fetch("https://api.github.com/repos/ekulsurfireland2023-svg/Bible-App/releases/tags/latest",{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();const m=Number(((j.name||"").match(/build (\d+)/)||[])[1]||0);const z=(j.assets||[]).find(a=>a.name==="web.zip");if(z&&m>n){n=m;url=z.browser_download_url}}catch(e){errs.push("GitHub releases: "+(e&&e.message||e))}}
+        if(!n){try{const j=await getJSON("https://api.github.com/repos/ekulsurfireland2023-svg/Bible-App/releases/tags/latest");const m=Number(((j.name||"").match(/build (\d+)/)||[])[1]||0);const z=(j.assets||[]).find(a=>a.name==="web.zip");if(z&&m>n){n=m;url=z.browser_download_url}}catch(e){errs.push("GitHub releases: "+(e&&e.message||e))}}
         if(!n||!url)throw new Error("Couldn't reach the update server ("+errs.join("; ")+")");
         if(n<=APP_BUILD){if(manual)say(`You're up to date (version ${APP_BUILD})`);checking=false;return}
         toast(`Updating to version ${n}…`);if(st)st.textContent=`Downloading version ${n}…`;
