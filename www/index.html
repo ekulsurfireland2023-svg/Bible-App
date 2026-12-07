@@ -210,6 +210,8 @@ nav.tabs button.on svg{filter:drop-shadow(0 0 8px var(--glow))}
 .fab svg{width:20px;height:20px}
 @keyframes breathe{0%,100%{box-shadow:0 0 0 1px rgba(255,241,201,.6) inset,0 10px 30px -6px rgba(232,194,122,.55),0 0 30px -10px rgba(232,194,122,.5)}50%{box-shadow:0 0 0 1px rgba(255,241,201,.7) inset,0 12px 36px -6px rgba(232,194,122,.8),0 0 56px -6px rgba(232,194,122,.75)}}
 body.sheet-open .fab{display:none}
+body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
+.fab{transition:bottom .2s ease}
 /* AI chat */
 .ai-hero{text-align:center;padding:22px 6px 6px}
 .ai-orb{width:76px;height:76px;margin:6px auto 12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7dd,#e8c27a 40%,#8a6216 75%,transparent 76%);box-shadow:0 0 50px 6px rgba(232,194,122,.45),0 0 120px 20px rgba(232,194,122,.18);animation:orb 4s ease-in-out infinite}
@@ -249,6 +251,7 @@ body.sheet-open .fab{display:none}
 <main id="main"><div class="msg">Loading…</div></main>
 
 <div class="bar" id="bar">
+  <button id="exBtn" style="color:#e8c27a">Explain</button>
   <button id="bmBtn">Bookmark</button>
   <button id="cpBtn">Copy</button>
   <button id="shBtn">Share</button>
@@ -402,7 +405,7 @@ function step(d){let i=bi(S.b),c=S.c+d;if(c<1){i--;if(i<0)return;c=B[i][2]}else 
 /* verse selection */
 $("#main").addEventListener("click",e=>{const v=e.target.closest(".v");if(!v)return;const n=+v.dataset.v;if(S.sel.has(n)){S.sel.delete(n);v.classList.remove("sel")}else{S.sel.add(n);v.classList.add("sel")}bar()});
 function selText(){const vs=[...S.sel].sort((a,b)=>a-b);const name=bk(S.b)[1];const txt=S.verses.filter(([v])=>S.sel.has(+v)).map(([,t])=>t).join(" ");const range=vs.length>1&&vs[vs.length-1]-vs[0]===vs.length-1?`${vs[0]}-${vs[vs.length-1]}`:vs.join(",");return{ref:`${name} ${S.c}:${range}`,txt,first:vs[0]}}
-function bar(){$("#bar").classList.toggle("open",S.sel.size>0)}
+function bar(){$("#bar").classList.toggle("open",S.sel.size>0);document.body.classList.toggle("sel-open",S.sel.size>0)}
 function clearSel(){S.sel.clear();$$(".v.sel").forEach(v=>v.classList.remove("sel"));bar()}
 $("#clBtn").onclick=clearSel;
 $("#cpBtn").onclick=async()=>{const s=selText();try{await navigator.clipboard.writeText(`"${s.txt}" — ${s.ref} (${TRN[S.tr]})`);toast("Copied")}catch{toast("Couldn't copy")}clearSel()};
@@ -410,15 +413,27 @@ $("#shBtn").onclick=async()=>{const s=selText();const t=`"${s.txt}" — ${s.ref}
 $("#bmBtn").onclick=()=>{const s=selText();S.bm=S.bm.filter(x=>x.ref!==s.ref);S.bm.unshift({ref:s.ref,b:S.b,c:S.c,v:s.first,txt:s.txt,tr:S.tr,t:Date.now()});ls.set("bm",S.bm);toast("Bookmarked");clearSel()};
 
 /* read aloud */
-let speaking=false;
-function stopSpeak(){if("speechSynthesis" in window)speechSynthesis.cancel();speaking=false}
+let speaking=false,speakRun=0;
+function ttsNative(){const P=window.Capacitor&&window.Capacitor.Plugins;return P&&P.TextToSpeech&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?P.TextToSpeech:null}
+function chunks(t){const parts=(t.match(/[^.!?;:]+[.!?;:]*["”’]?\s*/g)||[t]).map(x=>x.trim()).filter(Boolean);const out=[];let cur="";for(const p of parts){if((cur+" "+p).length>350&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p}if(cur)out.push(cur);return out}
+function setSpeakIcon(on){const b=$("#speakBtn");if(b)b.style.color=on?"var(--gold)":"";if(b)b.style.filter=on?"drop-shadow(0 0 8px var(--glow))":""}
+function stopSpeak(){speakRun++;speaking=false;setSpeakIcon(false);const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
+async function speakText(text){
+  const run=++speakRun;speaking=true;setSpeakIcon(true);
+  const T=ttsNative();
+  try{
+    if(T){for(const c of chunks(text)){if(run!==speakRun)return;await T.speak({text:c,lang:"en-GB",rate:.95,pitch:1,volume:1,category:"playback"})}}
+    else if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){
+      await new Promise(res=>{const cs=chunks(text);cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="en-GB";u.rate=.95;if(i===cs.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})});
+    }else{toast("Read aloud needs the latest version of the app");}
+  }catch(e){if(run===speakRun)toast("Couldn't read aloud. Check your phone's text-to-speech settings.")}
+  if(run===speakRun){speaking=false;setSpeakIcon(false)}
+}
 $("#speakBtn").onclick=()=>{
-  if(!("speechSynthesis" in window)){toast("Read aloud isn't supported here");return}
   if(speaking){stopSpeak();toast("Stopped");return}
   const words=S.sel.size?selText().txt:S.verses.map(([,t])=>t).join(" ");
-  const parts=words.match(/[^.!?;:]+[.!?;:]*/g)||[words];speaking=true;
-  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang="en-GB";u.rate=.95;if(i===parts.length-1)u.onend=()=>speaking=false;speechSynthesis.speak(u)});
-  toast("Reading… tap again to stop");
+  if(!words){toast("Nothing to read yet");return}
+  toast("Reading… tap the speaker again to stop");speakText(words);
 };
 
 /* sheets */
@@ -556,7 +571,7 @@ async function showVerse(tp,i){
   $("#hpTitle").textContent=tp.t;
   $("#hpBody").innerHTML=`<div class="vd"><button class="back" id="vdBack">‹ ${esc(tp.t)}</button>
   <blockquote id="vdTxt">${TX[S.tr+r]?esc(TX[S.tr+r]):"Loading…"}</blockquote><div class="rf">${esc(r)} · ${TRN[S.tr]}</div>
-  <div class="acts"><button id="vdSave">Save</button><button id="vdShare">Share</button><button id="vdImg">Image</button><button id="vdRead">Read</button></div><button class="big" id="vdAsk" style="margin:-8px 0 18px">Ask deeper about this verse</button>
+  <div class="acts"><button id="vdSave">Save</button><button id="vdShare">Share</button><button id="vdImg">Image</button><button id="vdRead">Read</button></div><button class="big" id="vdListen" style="margin:-8px 0 10px;background:var(--card);color:var(--gold);border:1px solid var(--line)">Listen to this study</button><button class="big" id="vdAsk" style="margin:-8px 0 18px">Ask deeper about this verse</button>
   ${studyHTML(r,n)}
   <div class="nav2"><button id="vdPrev" ${i>0?"":"disabled"}>‹ Previous verse</button><button id="vdNext" ${i<tp.v.length-1?"":"disabled"}>Next verse ›</button></div></div>`;
   $("#helpSheet").scrollTop=0;
@@ -564,6 +579,7 @@ async function showVerse(tp,i){
   $$("#hpBody [data-go]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
   $("#vdPrev").onclick=()=>showVerse(tp,i-1);$("#vdNext").onclick=()=>showVerse(tp,i+1);
   const l=refToLoc(r);
+  $("#vdListen").onclick=()=>{if(speaking){stopSpeak();return}const d=(window.STUDY||{})[r]||{};const bgt=d.bg||(window.STUDY_BG||{})[r]||"";const parts=[TX[S.tr+r]||"",r,d.s,d.g,d.j,bgt,d.l,d.pr].filter(Boolean).join(". ");speakText(parts)};
   $("#vdAsk").onclick=()=>openAI(`Go deeper on ${r}. What is God saying here, and what is Jesus saying?`);
   $("#vdRead").onclick=()=>{if(l){closeSheets();load(l.b,l.c,l.v)}};
   $("#vdShare").onclick=()=>{const t=TX[S.tr+r];if(t)shareText(`"${t}" — ${r} (${TRN[S.tr]})`)};
@@ -700,7 +716,7 @@ function aiView(){
    $("#keySave").onclick=()=>{const k=$("#keyIn").value.trim();if(k.length<20){toast("That key looks too short");return}ls.set("aikey",k);aiView()};return}
   const chips=["Go deeper on Psalm 23:1","What does it mean to be born again?","Explain John 14:27","How can I be sure I'm saved?","What does the Bible say about the sea?"];
   $("#aiBody").innerHTML=`<div class="ai-hero"><div class="ai-orb"></div><h3>Ask the Word</h3><p>Any verse, any question, answered from a born-again evangelical perspective.</p>${AI.log.length?"":`<div class="chips">${chips.map(c=>`<button data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>`}</div>
-  <div id="aiLog">${AI.log.map(m=>m.r==="user"?`<div class="msgq">${esc(m.t)}</div>`:`<div class="msga">${mdLite(m.t)}<div class="acts2"><button data-copy>Copy</button><button data-share>Share</button></div></div>`).join("")}</div>
+  <div id="aiLog">${AI.log.map(m=>m.r==="user"?`<div class="msgq">${esc(m.t)}</div>`:`<div class="msga">${mdLite(m.t)}<div class="acts2"><button data-copy>Copy</button><button data-share>Share</button><button data-say>Listen</button></div></div>`).join("")}</div>
   <div class="composer"><textarea id="aiIn" rows="1" placeholder="Ask about any verse or question…"></textarea><button id="aiSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   <div class="ai-foot"><button id="aiClear">${AI.log.length?"Start a new conversation":""}</button><button id="aiKey">Change AI key</button></div>
   <p class="note">AI answers can make mistakes. Always weigh them against Scripture itself.</p>`;
@@ -712,7 +728,8 @@ function aiView(){
   $("#aiKey").onclick=()=>{ls.set("aikey","");aiView()};
   $$("#aiLog .msga").forEach((el,i)=>{const msgs=AI.log.filter(m=>m.r!=="user");const t=(msgs[i]||{}).t||"";
     el.querySelector("[data-copy]").onclick=async()=>{try{await navigator.clipboard.writeText(t);toast("Copied")}catch{toast("Couldn't copy")}};
-    el.querySelector("[data-share]").onclick=()=>shareText(t)});
+    el.querySelector("[data-share]").onclick=()=>shareText(t);
+    el.querySelector("[data-say]").onclick=()=>{if(speaking){stopSpeak();return}speakText(t.replace(/#+\s*/g,"").replace(/\*+/g,""))}});
   const sh=$("#aiSheet");setTimeout(()=>{sh.scrollTop=sh.scrollHeight},30);
 }
 function openAI(prefill){openSheet("aiSheet");aiView();if(prefill&&ls.get("aikey",""))aiAsk(prefill)}
@@ -751,7 +768,9 @@ async function aiAsk(q){
   }
   AI.busy=false;aiView();
 }
-$("#fab").onclick=()=>openAI();
+function askSelected(){const s=selText();const q=`Explain ${s.ref} in detail. What is God saying here, and what is Jesus saying?`;clearSel();openAI(q)}
+$("#fab").onclick=()=>{if(S.sel.size&&!document.body.classList.contains("sheet-open"))askSelected();else openAI()};
+$("#exBtn").onclick=askSelected;
 
 /* settings */
 $("#trSel").onchange=e=>{S.tr=e.target.value;ls.set("tr",S.tr);load(S.b,S.c)};
