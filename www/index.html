@@ -596,10 +596,9 @@ if(NATIVE){
         const n=Number(((j.name||"").match(/build (\d+)/)||[])[1]||0);
         const zip=(j.assets||[]).find(a=>a.name==="web.zip");
         if(!zip||!n||n<=APP_BUILD)return;
-        if(ls.get("pendingBuild",0)===n)return;
+        toast("Updating the app…");
         const b=await U.download({url:zip.browser_download_url,version:String(n)});
-        await U.next({id:b.id});ls.set("pendingBuild",n);
-        toast("Update ready. Close and reopen the app.");
+        await U.set({id:b.id});
       }catch(e){}
     })();
   }
