@@ -160,7 +160,7 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
 .scr #scrPlay{color:var(--gold)}.scr svg{width:18px;height:18px}
 .scr #scrDn,.scr #scrUp,.scr b{display:none}.scr.on #scrDn,.scr.on #scrUp,.scr.on b{display:flex}.scr.on #scrPlay span{display:none}
 .scr b{font:600 13px Inter,sans-serif;color:var(--soft);min-width:22px;justify-content:center}
-body.sheet-open .scr,body.sel-open .scr{display:none}
+body.sheet-open .scr,body.sel-open .scr,body.any-sheet .scr{display:none}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 
@@ -245,6 +245,19 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 .ai-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 .ai-foot button{color:var(--soft);font-size:13px;padding:8px 0}
 @media (prefers-reduced-motion:reduce){.fab,.ai-orb{animation:none}}
+
+/* ===== Aura theme: midnight blue with a blue glow ===== */
+[data-theme=aura]{--bg:#040814;--bg2:#0b1838;--card:rgba(120,170,255,.06);--ink:#eef4ff;--soft:#a3b5d9;--line:rgba(120,180,255,.2);--acc:#7cc8ff;--gold:#7cc8ff;--gold2:#e2f4ff;--glow:rgba(80,160,255,.34);--hl:rgba(110,180,255,.26)}
+[data-theme=aura] body{background:radial-gradient(120% 60% at 50% -10%,rgba(80,150,255,.35),transparent 60%),radial-gradient(70% 40% at 100% 100%,rgba(140,110,255,.16),transparent 60%),radial-gradient(60% 35% at 0% 80%,rgba(60,200,255,.12),transparent 60%),linear-gradient(180deg,#0b1838,#040814 45%);background-attachment:fixed}
+[data-theme=aura] .sheet{background:radial-gradient(120% 50% at 50% -10%,rgba(80,150,255,.3),transparent 55%),linear-gradient(180deg,#0b1838,#040814 35%)}
+[data-theme=aura] .fab,[data-theme=aura] .composer button{color:#04102a;background:linear-gradient(135deg,#e2f4ff,#7cc8ff 45%,#3b7dff);box-shadow:0 0 0 1px rgba(226,244,255,.6) inset,0 10px 30px -6px rgba(90,170,255,.7),0 0 46px -6px rgba(90,170,255,.7)}
+[data-theme=aura] .fab{animation:breatheBlue 3.2s ease-in-out infinite}
+@keyframes breatheBlue{0%,100%{box-shadow:0 0 0 1px rgba(226,244,255,.6) inset,0 10px 30px -6px rgba(90,170,255,.55),0 0 30px -10px rgba(90,170,255,.5)}50%{box-shadow:0 0 0 1px rgba(226,244,255,.7) inset,0 12px 36px -6px rgba(90,170,255,.85),0 0 60px -4px rgba(90,170,255,.8)}}
+[data-theme=aura] .ai-orb{background:radial-gradient(circle at 35% 30%,#f2fbff,#7cc8ff 40%,#2346a8 75%,transparent 76%);box-shadow:0 0 50px 6px rgba(90,170,255,.5),0 0 120px 20px rgba(90,170,255,.2)}
+[data-theme=aura] .seg button.on,[data-theme=aura] .go button,[data-theme=aura] .big{color:#04102a}
+[data-theme=aura] .toast{background:linear-gradient(180deg,#0f2250,#07112b);color:#e2f4ff;border-color:rgba(124,200,255,.4);box-shadow:0 10px 30px -10px rgba(90,170,255,.5)}
+[data-theme=aura] #exBtn{color:#7cc8ff!important}
+@media (prefers-reduced-motion:reduce){[data-theme=aura] .fab{animation:none}}
 </style>
 </head>
 <body>
@@ -289,7 +302,8 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
   <div class="row"><label>Page</label><div class="sw">
     <button data-th="paper" style="background:#f6f1e7" aria-label="Paper"></button>
     <button data-th="white" style="background:#fff" aria-label="White"></button>
-    <button data-th="dark" style="background:#15130f" aria-label="Dark"></button></div></div>
+    <button data-th="dark" style="background:#15130f" aria-label="Dark"></button>
+    <button data-th="aura" style="background:radial-gradient(circle at 35% 30%,#8fd3ff,#1b3a8a 55%,#050a18);box-shadow:0 0 14px rgba(110,190,255,.6)" aria-label="Aura"></button></div></div>
   <div class="row"><label>Voice</label><div class="seg" id="voiceSeg" style="margin:0;max-width:62%;flex:1"><button data-vm="man">Man (deep)</button><button data-vm="woman">Woman</button></div></div>
   <div class="row"><label for="voiceSel">Pick a voice</label><select id="voiceSel"><option value="">Automatic</option></select></div>
   <div class="row"><label for="rateIn">Reading speed</label><div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end"><input type="range" id="rateIn" min="0.4" max="1.2" step="0.05" style="width:55%;accent-color:var(--gold)"><span id="rateVal" style="min-width:42px;text-align:right"></span></div></div>
@@ -374,6 +388,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 <script src="study/future.js"></script>
 <script src="study/saved.js"></script>
 <script src="study/faith.js"></script>
+<script src="study/love.js"></script>
 <script src="study/graham-extra.js"></script>
 <script>
 try{window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorUpdater&&window.Capacitor.Plugins.CapacitorUpdater.notifyAppReady()}catch(e){}
@@ -526,7 +541,7 @@ $("#speakBtn").onclick=()=>{
 };
 
 /* sheets */
-function openSheet(id){document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
+function openSheet(id){document.body.classList.toggle("any-sheet",!!id);document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function closeSheets(){openSheet(null)}
 $$("[data-close]").forEach(b=>b.onclick=closeSheets);
 $$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome();if(t==="help")showHelp();if(t==="sermons")showSermons()});
@@ -593,8 +608,14 @@ const IC={
  saved:'<path d="M12 3v18M6 8h12"/>',
  sea:'<path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M7 11c0-4 3-6 6-6 2 0 3 1 3 2.5 0 1.2-1 2-2.2 2-1.3 0-2-.8-2-2"/>',
  song:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+ love:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 3v2M5.6 5.6l1.4 1.4M18.4 5.6 17 7"/>',
+ alone:'<circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M19 4.5c1.2.8 2 2.1 2 3.5" opacity=".6"/>',
  faith:'<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>'};
 const TOPICS=[
+ {id:"love",g:"loved",t:"How much God loves you",s:"A love you can't earn and can't lose",
+  v:["Romans 5:8","1 John 4:9-10","Ephesians 3:17-19","Jeremiah 31:3","1 John 3:1","Isaiah 49:15-16","Psalm 103:11-12","Luke 15:20","Zephaniah 3:17"]},
+ {id:"alone",g:"loved",t:"When you feel totally alone",s:"You are never truly on your own",
+  v:["Psalm 27:10","Isaiah 43:1-2","Matthew 28:20","Psalm 68:6","John 14:18","Psalm 25:16-17","Deuteronomy 31:6","2 Timothy 4:16-17","Hebrews 13:5"]},
  {id:"sea",g:"surf",t:"The sea is His",s:"God's creation, the waves and the joy He gives",
   v:["Psalm 93:4","Psalm 95:4-5","Job 38:8-11","Psalm 104:24-26","Psalm 107:23-30","Psalm 42:7","Psalm 139:9-10","Mark 4:39-41","1 Timothy 6:17","Psalm 118:24"]},
  {id:"song",g:"surf",t:"A new song in my heart",s:"The joy and song only God can give",
@@ -621,7 +642,7 @@ function refToLoc(ref){const r=parseRef(ref.split("-")[0]);return r}
 function showHelp(){
   $("#hpTitle").textContent="Help";
   const card=(x,i)=>`<button class="tp" data-i="${i}"><i><svg viewBox="0 0 24 24">${IC[x.id]}</svg></i><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></button>`;
-  $("#hpBody").innerHTML=`<h3 class="grp">The Surfer's Bible</h3><div class="tps">${TOPICS.map((x,i)=>x.g==="surf"?card(x,i):"").join("")}</div><h3 class="grp">When you're going through it</h3><div class="tps">${TOPICS.map((x,i)=>x.g?"":card(x,i)).join("")}</div>`;
+  $("#hpBody").innerHTML=`<h3 class="grp">The Surfer's Bible</h3><div class="tps">${TOPICS.map((x,i)=>x.g==="surf"?card(x,i):"").join("")}</div><h3 class="grp">Know you are loved</h3><div class="tps">${TOPICS.map((x,i)=>x.g==="loved"?card(x,i):"").join("")}</div><h3 class="grp">When you're going through it</h3><div class="tps">${TOPICS.map((x,i)=>x.g?"":card(x,i)).join("")}</div>`;
   if(0)$("#hpBody").innerHTML=`<div class="tps">${TOPICS.map((x,i)=>`<button class="tp" data-i="${i}"><i><svg viewBox="0 0 24 24">${IC[x.id]}</svg></i><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></button>`).join("")}</div>`;
   $$("#hpBody [data-i]").forEach(b=>b.onclick=()=>showTopic(TOPICS[+b.dataset.i]));
   openSheet("helpSheet");

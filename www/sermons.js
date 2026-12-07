@@ -65,4 +65,4 @@ window.SERMONS = [
   ["D6PMmVydhgQ","The Greatest Revival in History","1971, Dallas, Texas"]]}
 ];
 /* sermon shown at the top of each Help topic */
-window.TOPIC_SERMON = {worry:"OPVKnrrjTdQ",health:"Efc_LhQq_uY",loss:"3rHRZezzXz4",money:"U-Fe0KIbjd0",future:"G1dXoqBWODg",saved:"5sOEbjx4VSo",faith:"h0XF_68jXxw",song:"Sgnb_7gX0nc",sea:"qJFbHza_nic"};
+window.TOPIC_SERMON = {love:"jzzr0jK3ExI",alone:"qjlVxZlDC6c",worry:"OPVKnrrjTdQ",health:"Efc_LhQq_uY",loss:"3rHRZezzXz4",money:"U-Fe0KIbjd0",future:"G1dXoqBWODg",saved:"5sOEbjx4VSo",faith:"h0XF_68jXxw",song:"Sgnb_7gX0nc",sea:"qJFbHza_nic"};
