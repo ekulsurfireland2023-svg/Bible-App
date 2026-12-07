@@ -42,7 +42,7 @@ h1 span{display:block;font:400 14px Inter,sans-serif;color:var(--soft);margin-bo
 .pager button:disabled{opacity:.35}
 
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{flex:1;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--soft)}
+nav.tabs button{flex:1;min-width:0;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--soft)}
 nav.tabs button.on{color:var(--acc)}
 nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
@@ -139,6 +139,20 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
 .vd .prayer{background:var(--card);border-left:3px solid var(--acc);border-radius:8px;padding:14px 16px;font-style:italic}
 .vd .toc{display:flex;gap:6px;overflow-x:auto;margin:0 0 6px;padding-bottom:4px}
 .vd .toc button{flex:none;font-size:13px;font-weight:600;padding:8px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);min-height:36px}
+.sers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ser{display:flex;flex-direction:column;align-self:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:0}
+.ser .th{width:100%;position:relative;aspect-ratio:16/9;background:#000 center/cover no-repeat}
+.ser .th::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(0,0,0,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M9 7v10l8-5z'/%3E%3C/svg%3E") center/26px no-repeat}
+.ser b{display:block;font:600 14px/1.3 Inter,sans-serif;padding:8px 10px 2px}
+.ser span{display:block;font-size:12px;color:var(--soft);padding:0 10px 10px}
+.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin-bottom:12px}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt{display:inline-block;margin:8px 0 18px;color:var(--acc);font-weight:600}
+.tsermon{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:14px}
+.tsermon .th{width:112px;flex:none;aspect-ratio:16/9;border-radius:8px;background:#000 center/cover no-repeat;position:relative}
+.tsermon .th::after{content:"";position:absolute;inset:0;margin:auto;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M9 7v10l8-5z'/%3E%3C/svg%3E") center/20px no-repeat}
+.tsermon small{color:var(--acc);font-weight:600;font-size:12px}
+.tsermon b{display:block;font:600 15px/1.3 Inter,sans-serif}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 </style>
@@ -208,6 +222,12 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
   <p class="note">Tap "Your photo" to pick any picture from your gallery.</p>
 </section>
 
+<!-- Sermons sheet -->
+<section class="sheet" id="serSheet">
+  <div class="sh"><h2 id="serTitle">Billy Graham sermons</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="serBody"></div>
+</section>
+
 <!-- Help sheet -->
 <section class="sheet" id="helpSheet">
   <div class="sh"><h2 id="hpTitle">Help</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -227,11 +247,13 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
   <button data-tab="read" class="on"><svg viewBox="0 0 24 24"><path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1zM12 6v14"/></svg>Read</button>
   <button data-tab="books"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Books</button>
   <button data-tab="help"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>Help</button>
+  <button data-tab="sermons"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>Sermons</button>
   <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
 </nav>
 <div class="toast" id="toast"></div>
 
 <script src="notes.js"></script>
+<script src="sermons.js"></script>
 <script src="study/sea.js"></script>
 <script src="study/song.js"></script>
 <script src="study/worry.js"></script>
@@ -307,10 +329,10 @@ $("#speakBtn").onclick=()=>{
 };
 
 /* sheets */
-function openSheet(id){$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
+function openSheet(id){if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function closeSheets(){openSheet(null)}
 $$("[data-close]").forEach(b=>b.onclick=closeSheets);
-$$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome();if(t==="help")showHelp()});
+$$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome();if(t==="help")showHelp();if(t==="sermons")showSermons()});
 $("#refBtn").onclick=showBooks;
 $("#aaBtn").onclick=()=>openSheet("setSheet");
 
@@ -337,13 +359,14 @@ function showSaved(){
 }
 async function showHome(){
   const last=`${bk(S.b)[1]} ${S.c}`;
-  $("#homeBody").innerHTML=`<button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
+  $("#homeBody").innerHTML=`<button class="item" id="serCard"><b>Billy Graham sermons</b><p>Watch full sermons on peace, hope, heaven and more</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
   <button class="item" data-q="PSA 23"><b>Psalm 23</b><p>The Lord is my shepherd</p></button>
   <button class="item" data-q="MAT 5"><b>Matthew 5</b><p>The Sermon on the Mount</p></button>
   <button class="item" data-q="1CO 13"><b>1 Corinthians 13</b><p>The love chapter</p></button>
   <button class="item" data-q="GEN 1"><b>Genesis 1</b><p>In the beginning</p></button>`;
   $("#cont").onclick=closeSheets;
   $("#surfCard").onclick=showHelp;
+  $("#serCard").onclick=showSermons;
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5);
@@ -410,8 +433,10 @@ let topicRun=0;const TX={};
 async function showTopic(tp){
   const run=++topicRun;
   $("#hpTitle").textContent=tp.t;
-  $("#hpBody").innerHTML=`<button class="back" id="hpBack">‹ All topics</button>`+tp.v.map((r,i)=>`<button class="pv" data-i="${i}"><p>${TX[S.tr+r]?esc(TX[S.tr+r]):"Loading…"}</p><div class="pr"><b>${esc(r)}</b><span class="more">What it means ›</span></div></button>`).join("");
+  const sid=(window.TOPIC_SERMON||{})[tp.id],sm=sid&&findSermon(sid);
+  $("#hpBody").innerHTML=`<button class="back" id="hpBack">‹ All topics</button>`+(sm?`<button class="tsermon" id="tSer"><div class="th" style="background-image:url('${thumb(sid)}')"></div><div><small>Billy Graham sermon</small><b>${esc(sm[1])}</b></div></button>`:"")+tp.v.map((r,i)=>`<button class="pv" data-i="${i}"><p>${TX[S.tr+r]?esc(TX[S.tr+r]):"Loading…"}</p><div class="pr"><b>${esc(r)}</b><span class="more">What it means ›</span></div></button>`).join("");
   $("#hpBack").onclick=showHelp;
+  if(sm)$("#tSer").onclick=()=>playSermon(sid,()=>{openSheet("helpSheet");showTopic(tp)});
   $("#helpSheet").scrollTop=0;
   $$("#hpBody .pv").forEach(b=>b.onclick=()=>showVerse(tp,+b.dataset.i));
   for(let i=0;i<tp.v.length;i++){
@@ -520,6 +545,27 @@ $("#mkSave").onclick=async()=>{
   }catch(err){if(!(err&&/cancel|abort/i.test(String(err.message||err))))toast("Couldn't save the image")}
 };
 $("#imBtn").onclick=()=>{const s=selText();openMaker(s.txt,`${s.ref} (${TRN[S.tr]})`.replace(/ \(.*\)$/,""));clearSel()};
+
+/* ===== sermons ===== */
+function findSermon(id){for(const g of window.SERMONS||[])for(const it of g.items)if(it[0]===id)return it;return null}
+const thumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+function stopVideo(){const p=$("#serBody .player");if(p)p.innerHTML=""}
+function showSermons(){
+  stopVideo();$("#serTitle").textContent="Billy Graham sermons";
+  $("#serBody").innerHTML=`<p class="lead">Full sermons from the official Billy Graham Evangelistic Association channel. Tap one to watch.</p>`+(window.SERMONS||[]).map(g=>`<h3 class="grp">${esc(g.g)}</h3><div class="sers">${g.items.map(([id,t,d])=>`<button class="ser" data-id="${id}"><div class="th" style="background-image:url('${thumb(id)}')"></div><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join("")}</div>`).join("");
+  $$("#serBody [data-id]").forEach(b=>b.onclick=()=>playSermon(b.dataset.id,showSermons));
+  openSheet("serSheet");$("#serSheet").scrollTop=0;
+}
+function playSermon(id,back){
+  const s=findSermon(id);if(!s)return;
+  $("#serTitle").textContent="Billy Graham";
+  $("#serBody").innerHTML=`<button class="back" id="serBack">‹ Back</button><div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="${esc(s[1])}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <h3 style="font:600 22px Literata,Georgia,serif;margin:4px 0 4px">${esc(s[1])}</h3><p class="lead" style="margin:0">${esc(s[2])}</p>
+  <a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Not playing? Open in YouTube ›</a>
+  <p class="note">From the Billy Graham Evangelistic Association's official YouTube channel.</p>`;
+  $("#serBack").onclick=()=>{stopVideo();(back||showSermons)()};
+  openSheet("serSheet");$("#serSheet").scrollTop=0;
+}
 
 /* settings */
 $("#trSel").onchange=e=>{S.tr=e.target.value;ls.set("tr",S.tr);load(S.b,S.c)};
