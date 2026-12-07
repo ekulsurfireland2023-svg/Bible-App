@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e7">
+<title>Bible</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2b2620;--soft:#7a6f62;--line:#e4dccd;--acc:#8a3b1f;--hl:#f5e3a8;--fs:20px}
+[data-theme=dark]{--bg:#15130f;--card:#1e1b16;--ink:#e9e2d4;--soft:#9b917f;--line:#332e26;--acc:#e0956f;--hl:#4a3d14}
+[data-theme=white]{--bg:#ffffff;--card:#ffffff;--ink:#111;--soft:#666;--line:#e6e6e6;--acc:#1f4e8a;--hl:#fff1a8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;align-items:center;gap:6px}
+.ref{flex:1;text-align:left;font:600 19px/1.2 Literata,Georgia,serif;padding:10px 8px;border-radius:10px;display:flex;align-items:center;gap:6px}
+.ref small{font:400 13px Inter,sans-serif;color:var(--soft)}
+.ib{width:44px;height:44px;border-radius:10px;display:grid;place-items:center}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib:active,.ref:active{background:var(--line)}
+
+main{max-width:680px;margin:0 auto;padding:20px 20px 40px}
+h1{font:600 30px/1.15 Literata,Georgia,serif;margin:8px 0 22px;text-align:center}
+h1 span{display:block;font:400 14px Inter,sans-serif;color:var(--soft);margin-bottom:6px}
+.text{font-family:Literata,Georgia,serif;font-size:var(--fs);line-height:1.75}
+.v{border-radius:4px;padding:1px 0;cursor:pointer}
+.v sup{font:600 .55em Inter,sans-serif;color:var(--acc);margin-right:3px;vertical-align:.5em}
+.v.sel{background:var(--hl)}
+.msg{text-align:center;color:var(--soft);padding:60px 10px}
+.msg button{margin-top:14px;padding:12px 20px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.pager{display:flex;gap:12px;margin-top:36px}
+.pager button{flex:1;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600}
+.pager button:disabled{opacity:.35}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--soft)}
+nav.tabs button.on{color:var(--acc)}
+nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;display:none;padding:calc(10px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+.sheet.open{display:block}
+.sh{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-10px;background:var(--bg);padding:6px 0 10px;z-index:1}
+.sh h2{font:600 22px Literata,Georgia,serif;margin:0}
+.seg{display:flex;background:var(--line);border-radius:10px;padding:3px;margin:6px 0 14px}
+.seg button{flex:1;min-height:40px;border-radius:8px;font-weight:600;font-size:14px}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px #0002}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.books button,.chs button{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:48px;padding:8px 10px;text-align:left}
+.books button.cur,.chs button.cur{border-color:var(--acc);color:var(--acc);font-weight:600}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.chs button{text-align:center;font-weight:600}
+.back{color:var(--acc);font-weight:600;padding:10px 0}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row label{font-weight:600}
+.row select{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:60%}
+.sz{display:flex;align-items:center;gap:6px}
+.sz button{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600}
+.sw{display:flex;gap:8px}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line)}
+.sw button.on{border-color:var(--acc)}
+.note{color:var(--soft);font-size:13px;margin-top:18px}
+
+.item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.item b{font-family:Literata,Georgia,serif}
+.item p{margin:6px 0 0;font-family:Literata,Georgia,serif;color:var(--soft);font-size:15px}
+.del{float:right;color:var(--soft);font-size:13px;padding:4px 8px}
+.go{display:flex;gap:8px;margin:4px 0 18px}
+.go input{flex:1;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.go button{padding:0 16px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600}
+.votd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.votd small{color:var(--acc);font-weight:600}
+.votd p{font:400 19px/1.6 Literata,Georgia,serif;margin:8px 0}
+
+.bar{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:8;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px;display:none;gap:4px;max-width:520px;margin:0 auto;box-shadow:0 6px 20px #0004}
+.bar.open{display:flex}
+.bar button{flex:1;min-height:46px;border-radius:10px;font-weight:600;font-size:14px}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <button class="ref" id="refBtn" aria-label="Choose book and chapter"><span id="refTxt">Loading…</span><small id="trTxt"></small></button>
+  <button class="ib" id="speakBtn" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+  <button class="ib" id="aaBtn" aria-label="Text settings"><svg viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M5.8 14h6.4M15 19l3-8 3 8M16 16.5h4"/></svg></button>
+</header>
+
+<main id="main"><div class="msg">Loading…</div></main>
+
+<div class="bar" id="bar">
+  <button id="bmBtn">Bookmark</button>
+  <button id="cpBtn">Copy</button>
+  <button id="shBtn">Share</button>
+  <button id="clBtn">Done</button>
+</div>
+
+<!-- Books sheet -->
+<section class="sheet" id="booksSheet">
+  <div class="sh"><h2 id="bkTitle">Books</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="bkBody"></div>
+</section>
+
+<!-- Settings sheet -->
+<section class="sheet" id="setSheet">
+  <div class="sh"><h2>Reading</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="row"><label for="trSel">Translation</label>
+    <select id="trSel">
+      <option value="web">World English (modern)</option>
+      <option value="bbe">Basic English (simplest)</option>
+      <option value="kjv">King James (classic)</option>
+      <option value="asv">American Standard</option>
+      <option value="webbe">World English (British)</option>
+    </select></div>
+  <div class="row"><label>Text size</label><div class="sz"><button id="fsDn" aria-label="Smaller">A−</button><span id="fsVal"></span><button id="fsUp" aria-label="Larger">A+</button></div></div>
+  <div class="row"><label>Page</label><div class="sw">
+    <button data-th="paper" style="background:#f6f1e7" aria-label="Paper"></button>
+    <button data-th="white" style="background:#fff" aria-label="White"></button>
+    <button data-th="dark" style="background:#15130f" aria-label="Dark"></button></div></div>
+  <p class="note">Bible text loads live from bible-api.com. Every translation here is public domain. Chapters you've read are saved on your phone so they open again without signal.</p>
+</section>
+
+<!-- Saved sheet -->
+<section class="sheet" id="savedSheet">
+  <div class="sh"><h2>Saved</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="savedBody"></div>
+</section>
+
+<!-- Home sheet -->
+<section class="sheet" id="homeSheet">
+  <div class="sh"><h2>Today</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="votd" id="votd"><small>Verse of the day</small><p>Loading…</p></div>
+  <div class="go"><input id="goIn" placeholder="Go to… e.g. John 3:16 or Psalm 23" autocomplete="off"><button id="goBtn">Go</button></div>
+  <div id="homeBody"></div>
+</section>
+
+<nav class="tabs">
+  <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Today</button>
+  <button data-tab="read" class="on"><svg viewBox="0 0 24 24"><path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1zM12 6v14"/></svg>Read</button>
+  <button data-tab="books"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Books</button>
+  <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const B=[["GEN","Genesis",50],["EXO","Exodus",40],["LEV","Leviticus",27],["NUM","Numbers",36],["DEU","Deuteronomy",34],["JOS","Joshua",24],["JDG","Judges",21],["RUT","Ruth",4],["1SA","1 Samuel",31],["2SA","2 Samuel",24],["1KI","1 Kings",22],["2KI","2 Kings",25],["1CH","1 Chronicles",29],["2CH","2 Chronicles",36],["EZR","Ezra",10],["NEH","Nehemiah",13],["EST","Esther",10],["JOB","Job",42],["PSA","Psalms",150],["PRO","Proverbs",31],["ECC","Ecclesiastes",12],["SNG","Song of Solomon",8],["ISA","Isaiah",66],["JER","Jeremiah",52],["LAM","Lamentations",5],["EZK","Ezekiel",48],["DAN","Daniel",12],["HOS","Hosea",14],["JOL","Joel",3],["AMO","Amos",9],["OBA","Obadiah",1],["JON","Jonah",4],["MIC","Micah",7],["NAM","Nahum",3],["HAB","Habakkuk",3],["ZEP","Zephaniah",3],["HAG","Haggai",2],["ZEC","Zechariah",14],["MAL","Malachi",4],
+["MAT","Matthew",28],["MRK","Mark",16],["LUK","Luke",24],["JHN","John",21],["ACT","Acts",28],["ROM","Romans",16],["1CO","1 Corinthians",16],["2CO","2 Corinthians",13],["GAL","Galatians",6],["EPH","Ephesians",6],["PHP","Philippians",4],["COL","Colossians",4],["1TH","1 Thessalonians",5],["2TH","2 Thessalonians",3],["1TI","1 Timothy",6],["2TI","2 Timothy",4],["TIT","Titus",3],["PHM","Philemon",1],["HEB","Hebrews",13],["JAS","James",5],["1PE","1 Peter",5],["2PE","2 Peter",3],["1JN","1 John",5],["2JN","2 John",1],["3JN","3 John",1],["JUD","Jude",1],["REV","Revelation",22]];
+const VOTD=["JHN 3:16","PSA 23:1","PHP 4:13","JER 29:11","ROM 8:28","PRO 3:5","ISA 40:31","MAT 11:28","JOS 1:9","PSA 46:1","ROM 12:2","GAL 5:22","2TI 1:7","MAT 6:33","PSA 119:105","1CO 13:4","ISA 41:10","HEB 11:1","JHN 14:6","PSA 27:1","MIC 6:8","LAM 3:22","1JN 4:19","EPH 2:8","PSA 37:4","MAT 5:9","JHN 16:33","ROM 15:13","COL 3:23","PSA 34:18","PRO 16:3"];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem("bible."+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem("bible."+k,JSON.stringify(v))}catch{}}};
+const S={b:ls.get("b","JHN"),c:ls.get("c",1),tr:ls.get("tr","web"),fs:ls.get("fs",20),th:ls.get("th","paper"),bm:ls.get("bm",[]),sel:new Set(),verses:[]};
+const bi=id=>B.findIndex(x=>x[0]===id), bk=id=>B[bi(id)];
+const TRN={web:"WEB",bbe:"BBE",kjv:"KJV",asv:"ASV",webbe:"WEBBE"};
+
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1600)}
+function applyLook(){document.documentElement.dataset.theme=S.th==="paper"?"":S.th;document.documentElement.style.setProperty("--fs",S.fs+"px");$("#fsVal").textContent=S.fs;$$("[data-th]").forEach(b=>b.classList.toggle("on",b.dataset.th===S.th));$('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();$("#trSel").value=S.tr}
+
+async function getChapter(b,c,tr){
+  const key=`ch.${tr}.${b}.${c}`;
+  try{const r=await fetch(`https://bible-api.com/data/${tr}/${b}/${c}`);if(!r.ok)throw new Error(r.status);const j=await r.json();const v=(j.verses||[]).map(x=>[x.verse,x.text.replace(/\s+/g," ").trim()]);if(!v.length)throw new Error("empty");try{localStorage.setItem("bible."+key,JSON.stringify(v))}catch{}return v}
+  catch(e){const v=ls.get(key,null);if(v)return v;throw e}
+}
+
+async function load(b,c,scrollTo){
+  S.b=b;S.c=c;S.sel.clear();bar();ls.set("b",b);ls.set("c",c);stopSpeak();
+  const [,name,n]=bk(b);
+  $("#refTxt").textContent=`${name} ${c}`;$("#trTxt").textContent=TRN[S.tr];
+  $("#main").innerHTML='<div class="msg">Loading…</div>';
+  try{
+    S.verses=await getChapter(b,c,S.tr);
+    const i=bi(b),prev=c>1||i>0,next=c<n||i<B.length-1;
+    $("#main").innerHTML=`<h1><span>${esc(name)}</span>Chapter ${c}</h1><div class="text">${S.verses.map(([v,t])=>`<span class="v" data-v="${v}"><sup>${v}</sup>${esc(t)}</span> `).join("")}</div>
+    <div class="pager"><button id="pv" ${prev?"":"disabled"}>‹ Previous</button><button id="nx" ${next?"":"disabled"}>Next ›</button></div>`;
+    $("#pv").onclick=()=>step(-1);$("#nx").onclick=()=>step(1);
+    if(scrollTo){const el=document.querySelector(`.v[data-v="${scrollTo}"]`);if(el){el.classList.add("sel");S.sel.add(+scrollTo);bar();el.scrollIntoView({block:"center"});return}}
+    scrollTo0();
+  }catch(e){
+    $("#main").innerHTML=`<div class="msg">Couldn't load ${esc(name)} ${c}.<br>Check your connection.<br><button id="retry">Try again</button></div>`;
+    $("#retry").onclick=()=>load(b,c);
+  }
+}
+function scrollTo0(){window.scrollTo(0,0)}
+function step(d){let i=bi(S.b),c=S.c+d;if(c<1){i--;if(i<0)return;c=B[i][2]}else if(c>B[i][2]){i++;if(i>=B.length)return;c=1}load(B[i][0],c)}
+
+/* verse selection */
+$("#main").addEventListener("click",e=>{const v=e.target.closest(".v");if(!v)return;const n=+v.dataset.v;if(S.sel.has(n)){S.sel.delete(n);v.classList.remove("sel")}else{S.sel.add(n);v.classList.add("sel")}bar()});
+function selText(){const vs=[...S.sel].sort((a,b)=>a-b);const name=bk(S.b)[1];const txt=S.verses.filter(([v])=>S.sel.has(+v)).map(([,t])=>t).join(" ");const range=vs.length>1&&vs[vs.length-1]-vs[0]===vs.length-1?`${vs[0]}-${vs[vs.length-1]}`:vs.join(",");return{ref:`${name} ${S.c}:${range}`,txt,first:vs[0]}}
+function bar(){$("#bar").classList.toggle("open",S.sel.size>0)}
+function clearSel(){S.sel.clear();$$(".v.sel").forEach(v=>v.classList.remove("sel"));bar()}
+$("#clBtn").onclick=clearSel;
+$("#cpBtn").onclick=async()=>{const s=selText();try{await navigator.clipboard.writeText(`"${s.txt}" — ${s.ref} (${TRN[S.tr]})`);toast("Copied")}catch{toast("Couldn't copy")}clearSel()};
+$("#shBtn").onclick=async()=>{const s=selText();const t=`"${s.txt}" — ${s.ref} (${TRN[S.tr]})`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast("Copied to share")}}catch{}clearSel()};
+$("#bmBtn").onclick=()=>{const s=selText();S.bm=S.bm.filter(x=>x.ref!==s.ref);S.bm.unshift({ref:s.ref,b:S.b,c:S.c,v:s.first,txt:s.txt,tr:S.tr,t:Date.now()});ls.set("bm",S.bm);toast("Bookmarked");clearSel()};
+
+/* read aloud */
+let speaking=false;
+function stopSpeak(){if("speechSynthesis" in window)speechSynthesis.cancel();speaking=false}
+$("#speakBtn").onclick=()=>{
+  if(!("speechSynthesis" in window)){toast("Read aloud isn't supported here");return}
+  if(speaking){stopSpeak();toast("Stopped");return}
+  const words=S.sel.size?selText().txt:S.verses.map(([,t])=>t).join(" ");
+  const parts=words.match(/[^.!?;:]+[.!?;:]*/g)||[words];speaking=true;
+  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang="en-GB";u.rate=.95;if(i===parts.length-1)u.onend=()=>speaking=false;speechSynthesis.speak(u)});
+  toast("Reading… tap again to stop");
+};
+
+/* sheets */
+function openSheet(id){$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={booksSheet:"books",savedSheet:"saved",homeSheet:"home"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
+function closeSheets(){openSheet(null)}
+$$("[data-close]").forEach(b=>b.onclick=closeSheets);
+$$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome()});
+$("#refBtn").onclick=showBooks;
+$("#aaBtn").onclick=()=>openSheet("setSheet");
+
+let testament=bi(S.b)>=39?"nt":"ot";
+function showBooks(){
+  const list=B.filter((_,i)=>testament==="ot"?i<39:i>=39);
+  $("#bkTitle").textContent="Books";
+  $("#bkBody").innerHTML=`<div class="seg"><button data-t="ot" class="${testament==="ot"?"on":""}">Old Testament</button><button data-t="nt" class="${testament==="nt"?"on":""}">New Testament</button></div>
+  <div class="books">${list.map(([id,n])=>`<button data-b="${id}" class="${id===S.b?"cur":""}">${esc(n)}</button>`).join("")}</div>`;
+  $$("#bkBody [data-t]").forEach(x=>x.onclick=()=>{testament=x.dataset.t;showBooks()});
+  $$("#bkBody [data-b]").forEach(x=>x.onclick=()=>{const b=bk(x.dataset.b);if(b[2]===1){closeSheets();load(b[0],1)}else showChapters(b)});
+  openSheet("booksSheet");
+}
+function showChapters([id,name,n]){
+  $("#bkTitle").textContent=name;
+  $("#bkBody").innerHTML=`<button class="back" id="bkBack">‹ All books</button><div class="chs">${Array.from({length:n},(_,i)=>`<button data-c="${i+1}" class="${id===S.b&&i+1===S.c?"cur":""}">${i+1}</button>`).join("")}</div>`;
+  $("#bkBack").onclick=showBooks;
+  $$("#bkBody [data-c]").forEach(x=>x.onclick=()=>{closeSheets();load(id,+x.dataset.c)});
+}
+function showSaved(){
+  $("#savedBody").innerHTML=S.bm.length?S.bm.map((x,i)=>`<button class="item" data-i="${i}"><span class="del" data-del="${i}">Remove</span><b>${esc(x.ref)}</b><p>${esc(x.txt.length>160?x.txt.slice(0,160)+"…":x.txt)}</p></button>`).join(""):'<div class="msg">No bookmarks yet.<br>Tap a verse while reading, then tap Bookmark.</div>';
+  $$("#savedBody [data-i]").forEach(x=>x.onclick=e=>{const i=+x.dataset.i;if(e.target.dataset.del!=null){S.bm.splice(i,1);ls.set("bm",S.bm);showSaved();return}const m=S.bm[i];closeSheets();load(m.b,m.c,m.v)});
+  openSheet("savedSheet");
+}
+async function showHome(){
+  const last=`${bk(S.b)[1]} ${S.c}`;
+  $("#homeBody").innerHTML=`<button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
+  <button class="item" data-q="PSA 23"><b>Psalm 23</b><p>The Lord is my shepherd</p></button>
+  <button class="item" data-q="MAT 5"><b>Matthew 5</b><p>The Sermon on the Mount</p></button>
+  <button class="item" data-q="1CO 13"><b>1 Corinthians 13</b><p>The love chapter</p></button>
+  <button class="item" data-q="GEN 1"><b>Genesis 1</b><p>In the beginning</p></button>`;
+  $("#cont").onclick=closeSheets;
+  $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
+  openSheet("homeSheet");
+  const d=new Date(),day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5);
+  const [b,cv]=VOTD[day%VOTD.length].split(" "),[c,v]=cv.split(":").map(Number);
+  const box=$("#votd p");
+  try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;$("#votd small").textContent=`Verse of the day · ${bk(b)[1]} ${c}:${v}`;$("#votd").onclick=()=>{closeSheets();load(b,c,v)}}
+  catch{box.textContent="Connect to the internet to see today's verse."}
+}
+
+/* go to reference */
+function parseRef(q){
+  const m=q.trim().toLowerCase().replace(/\s+/g," ").match(/^(\d?\s?[a-z][a-z ]*?)\s*(\d+)?(?::(\d+))?$/);if(!m)return null;
+  const nm=m[1].replace(/\s/g,"");const alias={psalm:"PSA",ps:"PSA",song:"SNG",songofsongs:"SNG",revelations:"REV"};
+  let id=alias[nm];if(!id){const f=B.find(([i,n])=>n.toLowerCase().replace(/\s/g,"").startsWith(nm)||i.toLowerCase()===nm);if(f)id=f[0]}
+  if(!id)return null;const c=Math.min(+(m[2]||1),bk(id)[2]);return{b:id,c,v:m[3]?+m[3]:null}
+}
+function go(){const r=parseRef($("#goIn").value);if(!r){toast("Try something like John 3:16");return}$("#goIn").value="";closeSheets();load(r.b,r.c,r.v)}
+$("#goBtn").onclick=go;$("#goIn").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+
+/* settings */
+$("#trSel").onchange=e=>{S.tr=e.target.value;ls.set("tr",S.tr);load(S.b,S.c)};
+$("#fsUp").onclick=()=>{S.fs=Math.min(32,S.fs+1);ls.set("fs",S.fs);applyLook()};
+$("#fsDn").onclick=()=>{S.fs=Math.max(15,S.fs-1);ls.set("fs",S.fs);applyLook()};
+$$("[data-th]").forEach(b=>b.onclick=()=>{S.th=b.dataset.th;ls.set("th",S.th);applyLook()});
+
+/* swipe between chapters */
+let sx=0,sy=0;
+$("#main").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$("#main").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*2)step(dx<0?1:-1)},{passive:true});
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+applyLook();load(S.b,S.c);
+}
+</script>
+</body>
+</html>
