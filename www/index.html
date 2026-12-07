@@ -41,7 +41,7 @@ h1 span{display:block;font:400 14px Inter,sans-serif;color:var(--soft);margin-bo
 .pager button{flex:1;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600}
 .pager button:disabled{opacity:.35}
 
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--soft)}
 nav.tabs button.on{color:var(--acc)}
 nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -100,6 +100,24 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
 .pv .pr{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pv .pr b{color:var(--acc);font-size:14px}
 .pv .pr button{font-size:13px;color:var(--soft);padding:8px 4px;min-height:36px}
+.votd{position:relative;overflow:hidden;min-height:340px;display:flex;flex-direction:column;justify-content:flex-end;border:0;color:#fff;padding:22px}
+.votd canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.votd>*:not(canvas){position:relative;z-index:1}
+.votd small{color:#fff;opacity:.9;letter-spacing:.02em}
+.votd p{color:#fff;text-shadow:0 2px 12px #0009;font-size:23px}
+.votd .vact button{background:#0000004d;border-color:#ffffff55;color:#fff;backdrop-filter:blur(6px)}
+.mk canvas{width:100%;max-width:520px;aspect-ratio:4/5;display:block;margin:0 auto 14px;border-radius:14px;box-shadow:0 8px 28px #0005;background:#222}
+.bgs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scroll-snap-type:x mandatory}
+.bgs button{flex:none;width:64px;height:80px;border-radius:10px;border:2px solid transparent;overflow:hidden;padding:0;scroll-snap-align:start;position:relative}
+.bgs button.on{border-color:var(--acc)}
+.bgs canvas{width:100%;height:100%;display:block;margin:0;box-shadow:none;border-radius:0;aspect-ratio:auto}
+.bgs .ph{display:grid;place-items:center;background:var(--card);border:1px dashed var(--soft);font-size:12px;font-weight:600;color:var(--soft);text-align:center;line-height:1.2}
+.mk textarea{width:100%;font:16px/1.5 Literata,Georgia,serif;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:90px;resize:vertical}
+.mk input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-top:8px}
+.mk input[type=range]{width:55%;accent-color:var(--acc)}
+.mk .seg{margin:0;flex:1;max-width:60%}
+.mk .seg button{font-size:13px;min-height:36px}
+.big{width:100%;min-height:54px;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:17px;margin-top:16px}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 </style>
@@ -118,6 +136,7 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
   <button id="bmBtn">Bookmark</button>
   <button id="cpBtn">Copy</button>
   <button id="shBtn">Share</button>
+  <button id="imBtn">Image</button>
   <button id="clBtn">Done</button>
 </div>
 
@@ -152,6 +171,22 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
   <div id="savedBody"></div>
 </section>
 
+<!-- Verse image maker -->
+<section class="sheet mk" id="mkSheet">
+  <div class="sh"><h2>Verse image</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <canvas id="mkC" width="1080" height="1350"></canvas>
+  <div class="bgs" id="bgs"></div>
+  <input type="file" id="photoIn" accept="image/*" hidden>
+  <textarea id="mkTxt" aria-label="Verse text"></textarea>
+  <input type="text" id="mkRef" aria-label="Reference" placeholder="Reference, e.g. Psalm 23:1">
+  <div class="row"><label>Text size</label><div class="sz"><button id="mkDn">A−</button><button id="mkUp">A+</button></div></div>
+  <div class="row"><label>Position</label><div class="seg" id="mkPos"><button data-p="top">Top</button><button data-p="mid" class="on">Middle</button><button data-p="bot">Bottom</button></div></div>
+  <div class="row"><label>Lettering</label><div class="seg" id="mkFont"><button data-f="serif" class="on">Classic</button><button data-f="sans">Modern</button></div></div>
+  <div class="row"><label for="mkDark">Darken photo</label><input type="range" id="mkDark" min="0" max="80" value="35"></div>
+  <button class="big" id="mkSave">Save or share image</button>
+  <p class="note">Tap "Your photo" to pick any picture from your gallery.</p>
+</section>
+
 <!-- Help sheet -->
 <section class="sheet" id="helpSheet">
   <div class="sh"><h2 id="hpTitle">Help</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -161,7 +196,7 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
 <!-- Home sheet -->
 <section class="sheet" id="homeSheet">
   <div class="sh"><h2>Today</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="votd" id="votd"><small>Verse of the day</small><p>Loading…</p><div class="vact"><button id="vRead">Read chapter</button><button id="vShare">Share</button></div></div>
+  <div class="votd" id="votd"><canvas id="votdBg"></canvas><small>Verse of the day</small><p>Loading…</p><div class="vact"><button id="vRead">Read</button><button id="vImg">Make image</button><button id="vShare">Share</button></div></div>
   <div class="go"><input id="goIn" placeholder="Go to… e.g. John 3:16 or Psalm 23" autocomplete="off"><button id="goBtn">Go</button></div>
   <div id="homeBody"></div>
 </section>
@@ -240,7 +275,7 @@ $("#speakBtn").onclick=()=>{
 };
 
 /* sheets */
-function openSheet(id){$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
+function openSheet(id){$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function closeSheets(){openSheet(null)}
 $$("[data-close]").forEach(b=>b.onclick=closeSheets);
 $$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome();if(t==="help")showHelp()});
@@ -277,11 +312,11 @@ async function showHome(){
   <button class="item" data-q="GEN 1"><b>Genesis 1</b><p>In the beginning</p></button>`;
   $("#cont").onclick=closeSheets;
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
-  openSheet("homeSheet");
+  openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5);
   const [b,cv]=VOTD[day%VOTD.length].split(" "),[c,v]=cv.split(":").map(Number);
   const box=$("#votd p");
-  try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;const ref=`${bk(b)[1]} ${c}:${v}`;$("#votd small").textContent=`Verse of the day · ${ref}`;$("#vRead").onclick=()=>{closeSheets();load(b,c,v)};$("#vShare").onclick=()=>shareText(`"${t}" — ${ref} (${TRN[S.tr]})`)}
+  try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;const ref=`${bk(b)[1]} ${c}:${v}`;$("#votd small").textContent=`Verse of the day · ${ref}`;$("#vRead").onclick=()=>{closeSheets();load(b,c,v)};$("#vShare").onclick=()=>shareText(`"${t}" — ${ref} (${TRN[S.tr]})`);$("#vImg").onclick=()=>openMaker(t,ref);votdScene=sceneFor(t,day);drawVotdBg()}
   catch{box.textContent="Connect to the internet to see today's verse."}
 }
 
@@ -334,12 +369,13 @@ let topicRun=0;
 async function showTopic(tp){
   const run=++topicRun;
   $("#hpTitle").textContent=tp.t;
-  $("#hpBody").innerHTML=`<button class="back" id="hpBack">‹ All topics</button>`+tp.v.map((r,i)=>`<div class="pv" id="pv${i}"><p>Loading…</p><div class="pr"><b>${esc(r)}</b><span><button data-sv="${i}">Save</button> <button data-sh="${i}">Share</button> <button data-rd="${i}">Read</button></span></div></div>`).join("");
+  $("#hpBody").innerHTML=`<button class="back" id="hpBack">‹ All topics</button>`+tp.v.map((r,i)=>`<div class="pv" id="pv${i}"><p>Loading…</p><div class="pr"><b>${esc(r)}</b><span><button data-sv="${i}">Save</button> <button data-sh="${i}">Share</button> <button data-im="${i}">Image</button> <button data-rd="${i}">Read</button></span></div></div>`).join("");
   $("#hpBack").onclick=showHelp;
   $("#helpSheet").scrollTop=0;
   const txt={};
   $$("#hpBody [data-rd]").forEach(b=>b.onclick=()=>{const l=refToLoc(tp.v[+b.dataset.rd]);if(l){closeSheets();load(l.b,l.c,l.v)}});
   $$("#hpBody [data-sh]").forEach(b=>b.onclick=()=>{const i=+b.dataset.sh;if(txt[i])shareText(`"${txt[i]}" — ${tp.v[i]} (${TRN[S.tr]})`)});
+  $$("#hpBody [data-im]").forEach(b=>b.onclick=()=>{const i=+b.dataset.im;if(txt[i])openMaker(txt[i],tp.v[i])});
   $$("#hpBody [data-sv]").forEach(b=>b.onclick=()=>{const i=+b.dataset.sv,l=refToLoc(tp.v[i]);if(!txt[i]||!l)return;S.bm=S.bm.filter(x=>x.ref!==tp.v[i]);S.bm.unshift({ref:tp.v[i],b:l.b,c:l.c,v:l.v,txt:txt[i],tr:S.tr,t:Date.now()});ls.set("bm",S.bm);toast("Saved")});
   for(let i=0;i<tp.v.length;i++){
     if(run!==topicRun)return;
@@ -349,6 +385,73 @@ async function showTopic(tp){
   }
 }
 async function shareText(t){try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast("Copied")}}catch{}}
+
+/* ===== scenes (painted, work offline) ===== */
+function rng(seed){let s=seed>>>0||1;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
+function grad(x,y0,y1,stops){const g=x.createLinearGradient(0,y0,0,y1);stops.forEach(([o,c])=>g.addColorStop(o,c));return g}
+function glow(x,cx,cy,r,c){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)}
+function ridge(x,w,h,base,amp,seed,col,rough=6){const R=rng(seed);x.fillStyle=col;x.beginPath();x.moveTo(0,h);let y=base;const st=w/40;const pts=[];for(let i=0;i<=40;i++){y+= (R()-.5)*amp/rough*2;y=Math.max(base-amp,Math.min(base+amp*.4,y));pts.push([i*st,y])}x.lineTo(0,pts[0][1]);for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,d]=pts[i];x.quadraticCurveTo(a,b,(a+c)/2,(b+d)/2)}x.lineTo(w,pts.at(-1)[1]);x.lineTo(w,h);x.fill()}
+function hill(x,w,h,base,amp,phase,col){x.fillStyle=col;x.beginPath();x.moveTo(0,h);for(let i=0;i<=60;i++){const X=i/60*w;x.lineTo(X,base-Math.sin(i/60*Math.PI*1.3+phase)*amp-Math.sin(i/60*Math.PI*3.1+phase*2)*amp*.25)}x.lineTo(w,h);x.fill()}
+const SCENES={
+ dawn:{n:"Sunrise",d(x,w,h){x.fillStyle=grad(x,0,h,[[0,"#1d2b53"],[.38,"#7b4a8a"],[.6,"#f08a5d"],[.75,"#ffd38a"]]);x.fillRect(0,0,w,h);glow(x,w*.5,h*.66,w*.7,"rgba(255,214,140,.55)");x.fillStyle="#fff3d6";x.beginPath();x.arc(w*.5,h*.66,w*.07,0,7);x.fill();ridge(x,w,h,h*.68,h*.08,3,"#6b3d5e");ridge(x,w,h,h*.76,h*.07,8,"#43263f");ridge(x,w,h,h*.86,h*.05,12,"#24152a")}},
+ sea:{n:"Sea",d(x,w,h){x.fillStyle=grad(x,0,h*.6,[[0,"#0f2747"],[.6,"#d9785b"],[1,"#ffc98b"]]);x.fillRect(0,0,w,h*.6);x.fillStyle=grad(x,h*.6,h,[[0,"#3a4f78"],[1,"#0b1a33"]]);x.fillRect(0,h*.6,w,h*.4);glow(x,w*.5,h*.6,w*.5,"rgba(255,200,140,.6)");x.fillStyle="#fff1d0";x.beginPath();x.arc(w*.5,h*.6,w*.06,Math.PI,0);x.fill();const R=rng(5);for(let i=0;i<70;i++){const y=h*.61+Math.pow(R(),1.6)*h*.38,sp=(y-h*.6)/(h*.4);x.fillStyle=`rgba(255,215,160,${.55-sp*.45})`;const ww=w*(.04+R()*.1)*(1-sp*.5);x.fillRect(w*.5-ww/2+(R()-.5)*w*.18*sp,y,ww,2+sp*3)}}},
+ stars:{n:"Night",d(x,w,h){x.fillStyle=grad(x,0,h,[[0,"#050816"],[.6,"#16224a"],[1,"#2c3d6e"]]);x.fillRect(0,0,w,h);glow(x,w*.7,h*.35,w*.6,"rgba(120,140,255,.18)");const R=rng(21);for(let i=0;i<420;i++){const r=R()*R()*2.6*w/1080+.4;x.fillStyle=`rgba(255,255,255,${.3+R()*.7})`;x.beginPath();x.arc(R()*w,R()*h*.8,r,0,7);x.fill()}hill(x,w,h,h*.86,h*.05,1,"#0a0f22")}},
+ hills:{n:"Pasture",d(x,w,h){x.fillStyle=grad(x,0,h*.7,[[0,"#7fb3d8"],[.7,"#dcebf0"],[1,"#fff4d9"]]);x.fillRect(0,0,w,h);glow(x,w*.78,h*.22,w*.4,"rgba(255,250,220,.8)");hill(x,w,h,h*.62,h*.05,0.4,"#9cc49a");hill(x,w,h,h*.72,h*.06,1.7,"#6fa06f");hill(x,w,h,h*.84,h*.05,3,"#4a7d4f");hill(x,w,h,h*.95,h*.04,4.4,"#2f5a37")}},
+ forest:{n:"Forest",d(x,w,h){x.fillStyle=grad(x,0,h,[[0,"#c9d6d3"],[.5,"#8fa8a4"],[1,"#2f4442"]]);x.fillRect(0,0,w,h);const L=[["#7d958f",.55,.5],["#5b7570",.68,.7],["#3a524d",.8,.9],["#1f302c",.93,1.2]];L.forEach(([c,b,s],k)=>{const R=rng(30+k);x.fillStyle=c;for(let X=-20;X<w+40;X+=w*.035*s+R()*w*.02){const th=h*(.12+R()*.1)*s,tw=w*.03*s;const y=h*b;x.beginPath();x.moveTo(X,y-th);x.lineTo(X+tw,y);x.lineTo(X-tw,y);x.fill()}x.fillRect(0,h*b-2,w,h);x.fillStyle=`rgba(220,230,228,${.25-k*.05})`;x.fillRect(0,h*b-h*.05,w,h*.07);x.fillStyle=c})}},
+ rays:{n:"Light",d(x,w,h){x.fillStyle=grad(x,0,h,[[0,"#f7e2b3"],[.5,"#d9a35f"],[1,"#5b3a22"]]);x.fillRect(0,0,w,h);x.save();x.globalCompositeOperation="lighter";for(let i=0;i<9;i++){const a=-0.5+i*.13;x.fillStyle=`rgba(255,240,200,${.07+(i%2)*.04})`;x.beginPath();x.moveTo(w*.5,-h*.05);x.lineTo(w*.5+Math.tan(a)*h*1.2-w*.04,h*1.1);x.lineTo(w*.5+Math.tan(a)*h*1.2+w*.04,h*1.1);x.fill()}x.restore();glow(x,w*.5,0,w*.6,"rgba(255,250,230,.9)");const R=rng(44);for(let i=0;i<14;i++){x.fillStyle=`rgba(255,255,255,${.15+R()*.2})`;const cx=R()*w,cy=h*(.1+R()*.35),r=w*(.06+R()*.08);x.beginPath();x.ellipse(cx,cy,r*1.8,r*.6,0,0,7);x.fill()}ridge(x,w,h,h*.9,h*.04,9,"#3b2616")}},
+ mount:{n:"Mountains",d(x,w,h){x.fillStyle=grad(x,0,h,[[0,"#24456b"],[.5,"#9db7cf"],[.7,"#f1d9c0"]]);x.fillRect(0,0,w,h);glow(x,w*.3,h*.3,w*.35,"rgba(255,240,220,.6)");ridge(x,w,h,h*.5,h*.2,51,"#8095ae",3);ridge(x,w,h,h*.62,h*.16,57,"#5b6f8a",3);ridge(x,w,h,h*.76,h*.12,63,"#37465c",3);ridge(x,w,h,h*.9,h*.06,70,"#1c2534",4)}}};
+const SCENE_IDS=Object.keys(SCENES);
+function sceneFor(t,day){t=(t||"").toLowerCase();const k=[[/shepherd|pasture|green|sheep|still waters/,"hills"],[/light|lamp|sun|morning|new every|dawn/,"rays"],[/sea|water|waves|storm|river/,"sea"],[/night|star|heaven|darkness/,"stars"],[/eagle|strength|mountain|hills|rock|fortress|refuge/,"mount"],[/tree|fruit|root|grow|seed/,"forest"],[/hope|future|plan|joy|peace/,"dawn"]];for(const[r,s]of k)if(r.test(t))return s;return SCENE_IDS[day%SCENE_IDS.length]}
+let votdScene="dawn";
+function drawVotdBg(){const c=$("#votdBg");if(!c)return;const r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);c.width=Math.max(1,r.width*dpr);c.height=Math.max(1,r.height*dpr);const x=c.getContext("2d");SCENES[votdScene].d(x,c.width,c.height);x.fillStyle=grad(x,0,c.height,[[0,"rgba(0,0,0,.05)"],[.45,"rgba(0,0,0,.15)"],[1,"rgba(0,0,0,.6)"]]);x.fillRect(0,0,c.width,c.height)}
+addEventListener("resize",()=>{if($("#homeSheet").classList.contains("open"))drawVotdBg()});
+
+/* ===== verse image maker ===== */
+const MK={txt:"",ref:"",bg:"dawn",photo:null,scale:1,pos:"mid",font:"serif",dark:35};
+function wrap(x,text,maxW){const words=text.split(/\s+/),lines=[];let l="";for(const w of words){const t=l?l+" "+w:w;if(x.measureText(t).width>maxW&&l){lines.push(l);l=w}else l=t}if(l)lines.push(l);return lines}
+function drawMaker(){
+  const c=$("#mkC"),x=c.getContext("2d"),W=c.width,H=c.height;
+  if(MK.photo){const im=MK.photo,s=Math.max(W/im.width,H/im.height),iw=im.width*s,ih=im.height*s;x.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih)}else SCENES[MK.bg].d(x,W,H);
+  x.fillStyle=`rgba(0,0,0,${MK.dark/100})`;x.fillRect(0,0,W,H);
+  const fam=MK.font==="serif"?"Literata, Georgia, serif":"Inter, system-ui, sans-serif";
+  const txt=`“${MK.txt.trim()}”`;const maxW=W*.8;let fs=Math.round(Math.min(84,Math.max(36,1500/Math.sqrt(txt.length+20)))*MK.scale),lines,lh;
+  for(;;){x.font=`${MK.font==="serif"?400:600} ${fs}px ${fam}`;lines=wrap(x,txt,maxW);lh=fs*1.38;if(lines.length*lh<H*.62||fs<24)break;fs-=2}
+  const block=lines.length*lh+fs*1.6;let top=MK.pos==="top"?H*.1:MK.pos==="bot"?H*.9-block:(H-block)/2;
+  x.textAlign="center";x.textBaseline="top";x.fillStyle="#fff";x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=24;
+  lines.forEach((l,i)=>x.fillText(l,W/2,top+i*lh));
+  if(MK.ref.trim()){x.font=`600 ${Math.round(fs*.5)}px Inter, system-ui, sans-serif`;x.globalAlpha=.9;x.fillText(MK.ref.trim().toUpperCase().split("").join(String.fromCharCode(8202)),W/2,top+lines.length*lh+fs*.7);x.globalAlpha=1}
+  x.shadowBlur=0;
+}
+function renderBgs(){
+  $("#bgs").innerHTML=`<button class="ph ${MK.photo?"on":""}" id="phBtn">Your<br>photo</button>`+SCENE_IDS.map(id=>`<button data-bg="${id}" class="${!MK.photo&&MK.bg===id?"on":""}" aria-label="${SCENES[id].n}"><canvas width="128" height="160"></canvas></button>`).join("");
+  $$("#bgs [data-bg]").forEach(b=>{SCENES[b.dataset.bg].d(b.querySelector("canvas").getContext("2d"),128,160);b.onclick=()=>{MK.photo=null;MK.bg=b.dataset.bg;renderBgs();drawMaker()}});
+  $("#phBtn").onclick=()=>$("#photoIn").click();
+}
+$("#photoIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{MK.photo=im;if(MK.dark<35)MK.dark=35;$("#mkDark").value=MK.dark;renderBgs();drawMaker()};im.onerror=()=>toast("Couldn't open that photo");im.src=url;e.target.value=""};
+async function openMaker(txt,ref){
+  MK.txt=txt;MK.ref=ref;MK.photo=null;MK.bg=sceneFor(txt,Date.now()/864e5|0);
+  $("#mkTxt").value=txt;$("#mkRef").value=ref;renderBgs();openSheet("mkSheet");$("#mkSheet").scrollTop=0;
+  try{await Promise.all([document.fonts.load('400 60px Literata'),document.fonts.load('600 60px Inter')])}catch{}
+  drawMaker();
+}
+$("#mkTxt").oninput=e=>{MK.txt=e.target.value;drawMaker()};
+$("#mkRef").oninput=e=>{MK.ref=e.target.value;drawMaker()};
+$("#mkUp").onclick=()=>{MK.scale=Math.min(1.6,MK.scale+.1);drawMaker()};
+$("#mkDn").onclick=()=>{MK.scale=Math.max(.6,MK.scale-.1);drawMaker()};
+$$("#mkPos button").forEach(b=>b.onclick=()=>{MK.pos=b.dataset.p;$$("#mkPos button").forEach(y=>y.classList.toggle("on",y===b));drawMaker()});
+$$("#mkFont button").forEach(b=>b.onclick=()=>{MK.font=b.dataset.f;$$("#mkFont button").forEach(y=>y.classList.toggle("on",y===b));drawMaker()});
+$("#mkDark").oninput=e=>{MK.dark=+e.target.value;drawMaker()};
+$("#mkSave").onclick=async()=>{
+  const c=$("#mkC"),name=`verse-${Date.now()}.jpg`,dataUrl=c.toDataURL("image/jpeg",.92);
+  const P=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?window.Capacitor.Plugins:null;
+  try{
+    if(P&&P.Filesystem&&P.Share){const w=await P.Filesystem.writeFile({path:name,data:dataUrl.split(",")[1],directory:"CACHE"});await P.Share.share({title:"Verse",files:[w.uri],dialogTitle:"Save or share verse"});return}
+    const blob=await (await fetch(dataUrl)).blob(),file=new File([blob],name,{type:"image/jpeg"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
+    const a=document.createElement("a");a.href=dataUrl;a.download=name;document.body.appendChild(a);a.click();a.remove();toast("Image saved")
+  }catch(err){if(!(err&&/cancel|abort/i.test(String(err.message||err))))toast("Couldn't save the image")}
+};
+$("#imBtn").onclick=()=>{const s=selText();openMaker(s.txt,`${s.ref} (${TRN[S.tr]})`.replace(/ \(.*\)$/,""));clearSel()};
 
 /* settings */
 $("#trSel").onchange=e=>{S.tr=e.target.value;ls.set("tr",S.tr);load(S.b,S.c)};
