@@ -155,6 +155,12 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
 .tsermon small{color:var(--acc);font-weight:600;font-size:12px}
 .tsermon b{display:block;font:600 15px/1.3 Inter,sans-serif}
 .niv{display:table;margin:-10px auto 22px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--gold);font:600 13px Inter,sans-serif;text-decoration:none;box-shadow:0 0 20px -10px var(--glow)}
+.scr{position:fixed;left:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:24;display:flex;align-items:center;gap:2px;height:48px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--bg) 80%,transparent);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px -10px rgba(0,0,0,.6)}
+.scr button{min-width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;font:600 15px Inter,sans-serif;color:var(--ink);padding:0 8px}
+.scr #scrPlay{color:var(--gold)}.scr svg{width:18px;height:18px}
+.scr #scrDn,.scr #scrUp,.scr b{display:none}.scr.on #scrDn,.scr.on #scrUp,.scr.on b{display:flex}.scr.on #scrPlay span{display:none}
+.scr b{font:600 13px Inter,sans-serif;color:var(--soft);min-width:22px;justify-content:center}
+body.sheet-open .scr,body.sel-open .scr{display:none}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 
@@ -354,6 +360,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
   <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
 </nav>
 <button class="fab" id="fab" aria-label="Ask about any scripture"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>Ask</button>
+<div class="scr" id="scr"><button id="scrPlay" aria-label="Auto-scroll"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Scroll</span></button><button id="scrDn" aria-label="Slower">−</button><b id="scrSp"></b><button id="scrUp" aria-label="Faster">+</button></div>
 <div class="toast" id="toast"></div>
 
 <script src="notes.js"></script>
@@ -391,6 +398,7 @@ async function getChapter(b,c,tr){
 }
 
 async function load(b,c,scrollTo){
+  if(typeof scrStop==="function"&&SCR.on)scrStop();
   S.b=b;S.c=c;S.sel.clear();bar();ls.set("b",b);ls.set("c",c);stopSpeak();
   const [,name,n]=bk(b);
   $("#refTxt").textContent=`${name} ${c}`;$("#trTxt").textContent=TRN[S.tr];
@@ -865,6 +873,19 @@ async function aiAsk(q){
 function askSelected(){const s=selText();const q=`Explain ${s.ref} in detail. What is God saying here, and what is Jesus saying?`;clearSel();openAI(q)}
 $("#fab").onclick=()=>{if(S.sel.size&&!document.body.classList.contains("sheet-open"))askSelected();else openAI()};
 $("#exBtn").onclick=askSelected;
+
+/* ===== auto-scroll ===== */
+const SCR={on:false,raf:0,last:0,acc:0};
+const scrSpeed=()=>ls.get("scrSpeed",3);
+function scrPaint(){$("#scr").classList.toggle("on",SCR.on);$("#scrSp").textContent=scrSpeed();$("#scrPlay").innerHTML=SCR.on?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Scroll</span>'}
+function scrStep(t){if(!SCR.on)return;if(SCR.last){const dt=Math.min(.1,(t-SCR.last)/1000);SCR.acc+=dt*scrSpeed()*7;const px=Math.floor(SCR.acc);if(px>=1){SCR.acc-=px;window.scrollBy(0,px);if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2){scrStop();toast("End of chapter")}}}SCR.last=t;SCR.raf=requestAnimationFrame(scrStep)}
+function scrStart(){if(SCR.on)return;SCR.on=true;SCR.last=0;SCR.acc=0;scrPaint();SCR.raf=requestAnimationFrame(scrStep)}
+function scrStop(){SCR.on=false;cancelAnimationFrame(SCR.raf);scrPaint()}
+$("#scrPlay").onclick=()=>{SCR.on?scrStop():scrStart()};
+$("#scrUp").onclick=()=>{ls.set("scrSpeed",Math.min(10,scrSpeed()+1));scrPaint()};
+$("#scrDn").onclick=()=>{ls.set("scrSpeed",Math.max(1,scrSpeed()-1));scrPaint()};
+$("#main").addEventListener("touchstart",()=>{if(SCR.on){scrStop();toast("Scrolling paused")}},{passive:true});
+scrPaint();
 
 /* settings */
 $("#trSel").onchange=e=>{S.tr=e.target.value;ls.set("tr",S.tr);load(S.b,S.c)};
