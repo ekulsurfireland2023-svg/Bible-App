@@ -330,7 +330,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
   <div class="row"><label for="voiceSel">Pick a voice</label><select id="voiceSel"><option value="">Automatic</option></select></div>
   <div class="row"><label for="rateIn">Reading speed</label><div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end"><input type="range" id="rateIn" min="0.4" max="1.2" step="0.05" style="width:55%;accent-color:var(--gold)"><span id="rateVal" style="min-width:42px;text-align:right"></span></div></div>
   <button class="big" id="rateTest" style="margin-top:6px;background:var(--card);color:var(--gold);border:1px solid var(--line)">Test the voice</button>
-  <div class="row"><label>Music style</label><div class="seg" id="musStyleSeg" style="margin:0;max-width:60%;flex:1"><button data-ms="dreamy">Dreamy</button><button data-ms="sleepy">Sleepy</button><button data-ms="waves">Waves</button></div></div>
+  <div class="row"><label>Music style</label><div class="seg" id="musStyleSeg" style="margin:0;max-width:72%;flex:1;font-size:12px"><button data-ms="dreamy">Dreamy</button><button data-ms="heavenly">Heavenly</button><button data-ms="sleepy">Sleepy</button><button data-ms="waves">Waves</button></div></div>
   <div class="row"><label for="wavesOn">Gentle waves</label><input type="checkbox" id="wavesOn" style="width:26px;height:26px;accent-color:var(--gold)"></div>
   <div class="row"><label for="musVol">Music volume</label><input type="range" id="musVol" min="0.02" max="0.5" step="0.02" style="width:55%;accent-color:var(--gold)"></div>
   <div class="row"><label for="musRead">Music with read aloud</label><input type="checkbox" id="musRead" style="width:26px;height:26px;accent-color:var(--gold)"></div>
@@ -509,7 +509,18 @@ function guitar(t,m,vel){const c=MUS.ctx,sr=c.sampleRate,N=Math.round(sr/mhz(m))
   const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=.22*vel;const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=2400;s.connect(f);f.connect(g);g.connect(MUS.bus);s.start(t)}
 function bass(t,m){const c=MUS.ctx;const o=c.createOscillator();o.type="sine";o.frequency.value=mhz(m-12);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.4);g.gain.exponentialRampToValueAtTime(.001,t+6);o.connect(g);g.connect(MUS.bus);o.start(t);o.stop(t+6.2)}
 const musStyle=()=>ls.get("musStyle","dreamy");
-const barLen=()=>musStyle()==="sleepy"?10:6.4;
+const barLen=()=>musStyle()==="sleepy"?10:musStyle()==="heavenly"?12:6.4;
+function choir(t,m,dur,vel){const c=MUS.ctx;const out=c.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.035*vel,t+3.5);out.gain.setValueAtTime(.035*vel,t+dur-3.5);out.gain.linearRampToValueAtTime(0,t+dur+1);
+  const f1=c.createBiquadFilter();f1.type="bandpass";f1.frequency.value=780;f1.Q.value=6;const f2=c.createBiquadFilter();f2.type="bandpass";f2.frequency.value=1150;f2.Q.value=8;const f3=c.createBiquadFilter();f3.type="bandpass";f3.frequency.value=2600;f3.Q.value=10;
+  const mix=c.createGain();mix.gain.value=1;[f1,f2,f3].forEach((f,i)=>{const g=c.createGain();g.gain.value=[1,.7,.25][i];mix.connect(f);f.connect(g);g.connect(out)});
+  const vib=c.createOscillator();vib.frequency.value=4.6+Math.random();const vg=c.createGain();vg.gain.value=5;vib.connect(vg);vib.start(t);vib.stop(t+dur+1.2);
+  [-9,-3,4,10].forEach(det=>{const o=c.createOscillator();o.type="sawtooth";o.frequency.value=mhz(m);o.detune.value=det;vg.connect(o.detune);o.connect(mix);o.start(t);o.stop(t+dur+1.2)});
+  out.connect(MUS.bus)}
+function bell(t,m,vel){const c=MUS.ctx;const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05*vel,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+7);
+  [[1,1],[2.76,.25],[5.4,.08]].forEach(([r,a])=>{const o=c.createOscillator();o.type="sine";o.frequency.value=mhz(m)*r;const og=c.createGain();og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+7.2)});g.connect(MUS.bus)}
+function scheduleHeavenly(t){const BAR=12,ch=CHORDS[MUS.bar%CHORDS.length];MUS.bar++;
+  bass(t,ch[0]);pad(t,ch[1],BAR+2);choir(t,ch[1]+12,BAR+1,1);choir(t+.6,ch[2]+12,BAR+.5,.9);choir(t+1.2,ch[3]+12,BAR,.8);
+  const hi=[ch[1]+24,ch[2]+24,ch[3]+24,ch[4]+24];const n=1+Math.floor(Math.random()*3);for(let i=0;i<n;i++)bell(t+1.5+i*3.3+Math.random()*1.2,hi[Math.floor(Math.random()*hi.length)],.5+Math.random()*.4)}
 function scheduleSleepy(t){
   const BAR=10,ch=CHORDS[MUS.bar%CHORDS.length];MUS.bar++;
   bass(t,ch[0]);ch.slice(1,4).forEach(n=>pad(t,n,BAR+1.5));
@@ -521,6 +532,7 @@ function scheduleSleepy(t){
 function scheduleBar(t){
   if(musStyle()==="waves")return;
   if(musStyle()==="sleepy")return scheduleSleepy(t);
+  if(musStyle()==="heavenly")return scheduleHeavenly(t);
   const BAR=6.4,ch=CHORDS[MUS.bar%CHORDS.length];MUS.bar++;
   bass(t,ch[0]);ch.slice(1,4).forEach(n=>pad(t,n,BAR));
   const up=ch.slice(1).map(n=>n+12);const beats=[0,.8,1.6,2.4,3.2,4.0,4.8,5.6];
@@ -533,7 +545,7 @@ function setMusicIcon(){const b=$("#musicBtn");if(b){b.style.color=MUS.on?"var(-
 function startMusic(auto){
   if(MUS.on)return;if(!musInit()){toast("Music isn't supported on this device");return}
   const c=MUS.ctx;c.resume&&c.resume();MUS.on=true;MUS.auto=!!auto;
-  const sl=musStyle()==="sleepy";MUS.warm.frequency.setValueAtTime(sl?1700:3800,c.currentTime);MUS.wet.gain.setValueAtTime(sl?.8:.55,c.currentTime);
+  const st=musStyle();MUS.warm.frequency.setValueAtTime(st==="sleepy"?1700:st==="heavenly"?3200:3800,c.currentTime);MUS.wet.gain.setValueAtTime(st==="sleepy"?.8:st==="heavenly"?1:.55,c.currentTime);
   MUS.next=c.currentTime+.1;MUS.master.gain.cancelScheduledValues(c.currentTime);MUS.master.gain.setValueAtTime(MUS.master.gain.value,c.currentTime);MUS.master.gain.linearRampToValueAtTime(musVolume()*4,c.currentTime+3);
   musTick();MUS.timer=setInterval(musTick,1000);setMusicIcon();
   if(musStyle()==="waves"||ls.get("waves",true))wavesStart();
@@ -1027,7 +1039,7 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
  mr.onchange=()=>ls.set("musRead",mr.checked);
  const wo=$("#wavesOn");wo.checked=ls.get("waves",true);wo.onchange=()=>{ls.set("waves",wo.checked);if(MUS.on){if(wo.checked)wavesStart();else if(musStyle()!=="waves")wavesStop()}};
  const paint=()=>$$("#musStyleSeg button").forEach(b=>b.classList.toggle("on",b.dataset.ms===musStyle()));paint();
- $$("#musStyleSeg button").forEach(b=>b.onclick=()=>{ls.set("musStyle",b.dataset.ms);paint();if(MUS.on){const a=MUS.auto;stopMusic();setTimeout(()=>startMusic(a),2700)}else{startMusic(false);toast(b.dataset.ms==="sleepy"?"Sleepy music on":b.dataset.ms==="waves"?"Gentle waves on":"Dreamy music on")}});}
+ $$("#musStyleSeg button").forEach(b=>b.onclick=()=>{ls.set("musStyle",b.dataset.ms);paint();if(MUS.on){const a=MUS.auto;stopMusic();setTimeout(()=>startMusic(a),2700)}else{startMusic(false);toast(b.dataset.ms==="heavenly"?"Heavenly music on":b.dataset.ms==="sleepy"?"Sleepy music on":b.dataset.ms==="waves"?"Gentle waves on":"Dreamy music on")}});}
 {const paint=()=>{const m=ls.get("voiceMode","man");$$("#voiceSeg button").forEach(b=>b.classList.toggle("on",b.dataset.vm===m||(m==="custom"&&false)))};paint();
  const say=async()=>{const V=await pickVoice();toast(V?("Voice: "+V.name):(ls.get("voiceMode","man")==="man"?"No male voice on this phone. Using a deeper setting.":"Using the phone's default voice"));if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want.")};
  $$("#voiceSeg button").forEach(b=>b.onclick=()=>{ls.set("voiceMode",b.dataset.vm);ls.set("voiceName","");$("#voiceSel").value="";paint();say()});
