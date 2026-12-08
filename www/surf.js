@@ -1,0 +1,94 @@
+/* Surfing with God: a devotional for surfers. Written for this app. */
+window.SURFDEV = {
+title: "Surfing with God",
+sub: "Seeing His creation, and feeling Him with you, out in the water",
+intro: [
+"There is a moment every surfer knows. You duck under the last wave of the set, come up on the other side, and suddenly it's quiet. The noise of the shore is behind you. The water is moving under your board like something alive. The light is on the sea, the air smells of salt, and for a moment you feel very small and very alive at the same time.",
+"The Bible has a word for that feeling. It is the feeling of standing in the creation of God and sensing the Creator close by. \"The heavens declare the glory of God; the skies proclaim the work of His hands\" (Psalm 19:1). The sea declares it too. Every set that rolls in from the horizon has travelled hundreds of miles across an ocean that God Himself measured in the hollow of His hand (Isaiah 40:12).",
+"This section is for you as a surfer. It walks through a session, from the paddle out to the sunset, and asks at every stage: where is God in this? What is He saying? And how should we answer Him? Read it slowly. Better still, read a part before you paddle out, and let it come back to you in the water."
+],
+parts: [
+{id:"made", h:"He made the sea", sub:"Before there was a wave, there was God",
+refs:["Genesis 1:1-2","Genesis 1:9-10","Psalm 95:3-5","Psalm 104:24-26"],
+body:[
+"The Bible opens with water. \"In the beginning God created the heavens and the earth. Now the earth was formless and empty, darkness was over the surface of the deep, and the Spirit of God was hovering over the face of the waters.\" Before the first wave ever broke on Inch, the Spirit of God was moving over the deep.",
+"Then God spoke, and the waters were gathered into one place, and dry land appeared. \"God called the dry land earth, and the gathering of the waters He called seas. And God saw that it was good.\" The sea is not an accident. It is not just physics and weather. It is something God made, named, looked at, and called good.",
+"Psalm 95 says, \"The sea is His, for He made it, and His hands formed the dry land.\" That means every reef, every sandbar, every point and every beach break belongs to Him. When you paddle out, you are not entering empty space. You are entering God's property, and He has invited you in.",
+"Psalm 104 looks out at the ocean in wonder: \"How many are Your works, O Lord! In wisdom You have made them all; the earth is full of Your creatures. There is the sea, vast and spacious, teeming with creatures beyond number.\" The seals that pop up beside you, the gannets diving, the dolphins that sometimes ride the same wave: all of them are His, and all of them, in their own way, are praising Him."],
+pray:"Lord, the sea is Yours, because You made it. Thank You for letting me be part of it today. Open my eyes to see Your hand in everything around me."},
+
+{id:"paddle", h:"Paddling out", sub:"Pushing through, and finding strength that isn't your own",
+refs:["Isaiah 40:28-31","Psalm 18:32-33","Philippians 4:13","Isaiah 43:2"],
+body:[
+"Every surfer knows the paddle out can be the hardest part. The sets keep coming. Your arms burn. You duck dive, and the whitewater drags you back. Some days it feels like the sea is saying, \"Not today.\"",
+"The Christian life can feel like that too. But God speaks straight into the weariness: \"He gives strength to the weary and increases the power of the weak. Even youths grow tired and weary, and young men stumble and fall; but those who hope in the Lord will renew their strength. They will soar on wings like eagles; they will run and not grow weary, they will walk and not be faint.\"",
+"Notice that the strength doesn't come from trying harder. It comes from hoping in the Lord, from leaning on Him. David wrote, \"It is God who arms me with strength and keeps my way secure. He makes my feet like the feet of a deer.\" The same God who gives the deer its footing on the rocks gives you strength to push through the impact zone.",
+"And when the whitewater comes, He makes a promise: \"When you pass through the waters, I will be with you; and when you pass through the rivers, they will not sweep over you.\" You may get held under. You may get pushed back to the beach. But you are never in the water alone. The next time you duck dive, let it be a small prayer: \"Lord, You're with me in this.\""],
+pray:"Father, when the paddle out is hard, in the sea and in life, be my strength. Help me keep going, not by my own power, but by hoping in You."},
+
+{id:"back", h:"Sitting out the back", sub:"Stillness, waiting, and the presence of God",
+refs:["Psalm 46:10","Psalm 62:1-2","Psalm 139:7-10","Isaiah 30:15"],
+body:[
+"Then you make it out. You sit up on your board, catch your breath, and look around. The swell lifts you gently and sets you down. The shore looks far away. Out there, the noise of life goes quiet. No phone. No emails. No one asking anything of you. Just you, the water, the sky, and God.",
+"\"Be still, and know that I am God.\" Many surfers have felt something they couldn't quite name while sitting out the back. That is the stillness this verse talks about. In the rush of everyday life, it's hard to hear God. Out on the water, the volume of the world gets turned down, and His voice is easier to hear.",
+"David prayed, \"Truly my soul finds rest in God; my salvation comes from Him. Truly He is my rock and my salvation; He is my fortress, I will never be shaken.\" Sitting out the back, your board rocks with every swell, but your soul can be utterly steady, because it's anchored in God, not in circumstances.",
+"Psalm 139 says there is nowhere you can go to get away from God's presence: \"If I rise on the wings of the dawn, if I settle on the far side of the sea, even there Your hand will guide me, Your right hand will hold me fast.\" The far side of the sea. Out past the break. Even there, He is holding you. Next time you're sitting waiting for a set, don't just wait for the wave. Talk to Him. Thank Him. Listen."],
+pray:"Lord, in the quiet out the back, let me know that You are God. Still my heart. Let me rest in You like I rest on the swell, held, carried, and at peace."},
+
+{id:"wave", h:"Catching a wave", sub:"Pure joy, and the gift of grace",
+refs:["James 1:17","Psalm 16:11","Nehemiah 8:10","Ecclesiastes 3:12-13","Psalm 98:7-9"],
+body:[
+"Then you see it. A set wave stands up on the horizon. You turn, you paddle, you feel it pick you up, and suddenly you're up. The board comes alive under your feet. You drop in, set your rail, and the wall stretches out ahead of you. For a few seconds there's nothing else in the world.",
+"That joy is a gift. \"Every good and perfect gift is from above, coming down from the Father of the heavenly lights, who does not change.\" Every good wave you have ever ridden came from the Father. He didn't have to make the ocean break in lines. He didn't have to make a human body that can balance on moving water. He didn't have to make it feel so good. But He did, because He is good and He loves to give.",
+"Catching a wave is also a beautiful picture of grace. You can't make the wave. You can't push it or create it. All you can do is put yourself in the right place, turn, and let it carry you. The power is all in the wave. Salvation is the same. You can't create it or earn it. God sends it, and you receive it by turning to Him in faith and letting Him carry you.",
+"David wrote, \"You make known to me the path of life; You will fill me with joy in Your presence, with eternal pleasures at Your right hand.\" The best wave of your life is just a small taste of the joy of being with God forever. And Psalm 98 even pictures the sea joining in the worship: \"Let the sea resound, and everything in it ... let the rivers clap their hands, let the mountains sing together for joy.\" When you kick out at the end of a good one with a shout, you are joining a song the sea has been singing since the beginning."],
+pray:"Father, thank You for every wave You've given me. Thank You for the joy of riding them. Let that joy point me back to You, the giver of every good gift, and to the grace that carries me."},
+
+{id:"wipeout", h:"The wipeout", sub:"Held under, and still held by God",
+refs:["Jonah 2:3-7","Psalm 69:1-3","Psalm 18:16","Psalm 107:28-30"],
+body:[
+"Not every wave goes well. Sometimes you're late, you catch a rail, and you're thrown over the falls. The wave lands on you. You're tumbled, spun, held down. You don't know which way is up. Every surfer knows that moment of panic, waiting for the sea to let you go.",
+"Jonah knew that feeling better than anyone. \"You hurled me into the depths, into the very heart of the seas, and the currents swirled about me; all Your waves and breakers swept over me ... The engulfing waters threatened me, the deep surrounded me; seaweed was wrapped around my head ... But You, Lord my God, brought my life up from the pit.\"",
+"David wrote, \"He reached down from on high and took hold of me; He drew me out of deep waters.\" Life has wipeouts too: losses, failures, illness, broken relationships, times when it feels like you're being held under and can't find the surface. God does not promise you'll never get held down. He promises He will not let you go, and that He will bring you up again.",
+"Psalm 107 tells of sailors caught in a storm: \"They cried out to the Lord in their trouble, and He brought them out of their distress. He stilled the storm to a whisper; the waves of the sea were hushed. They were glad when it grew calm, and He guided them to their desired haven.\" When you're under, cry out. He hears you even under the water."],
+pray:"Lord, when life holds me under, reach down and draw me out of the deep waters. Help me not to panic, but to trust that You are holding on to me, and that You will bring me up again."},
+
+{id:"control", h:"The God who controls the sea", sub:"The waves obey Him",
+refs:["Job 38:8-11","Psalm 89:9","Psalm 93:3-4","Mark 4:37-41","Jeremiah 5:22"],
+body:[
+"Anyone who has seen a big winter swell hit the Irish coast knows the sea is not tame. It can lift a fishing boat like a toy and rearrange a whole beach overnight. And yet the Bible says this power is completely under God's control.",
+"God asked Job, \"Who shut up the sea behind doors when it burst forth from the womb ... when I fixed limits for it and set its doors and bars in place, when I said, 'This far you may come and no farther; here is where your proud waves halt'?\" Every high tide stops where God tells it to. Every storm surge has a limit He has set.",
+"\"You rule over the surging sea; when its waves mount up, You still them\" (Psalm 89:9). \"The seas have lifted up, Lord, the seas have lifted up their voice ... Mightier than the thunder of the great waters, mightier than the breakers of the sea, the Lord on high is mighty\" (Psalm 93:3-4). Stand on the cliffs on a big day and feel the ground shake under the breakers. The Lord is mightier than that.",
+"Then, one night on the Sea of Galilee, a furious storm hit a fishing boat. Waves broke over it, and seasoned fishermen thought they were going to die. Jesus was asleep in the stern. They woke Him, and \"He got up, rebuked the wind and said to the waves, 'Quiet! Be still!' Then the wind died down and it was completely calm.\" The disciples were terrified and asked, \"Who is this? Even the wind and the waves obey Him!\" That's the question every surfer should ask. The One who spoke to the waves and they obeyed is the same Jesus who invites you to follow Him, the same Jesus who calls Himself your friend."],
+pray:"Lord Jesus, the wind and the waves obey You. You set the limits of the sea. You can calm every storm in my life with a word. I trust You with what I can't control."},
+
+{id:"sunset", h:"Watching the sun go down", sub:"Every sunset is a love letter",
+refs:["Psalm 113:3","Psalm 19:1-6","Psalm 8:3-4","Lamentations 3:22-23","Psalm 74:16-17"],
+body:[
+"The last session of the day. The wind drops. The sea turns to glass. The sun sinks towards the horizon and lights everything up: gold on the water, pink and orange across the sky, the backs of the waves glowing as they peel. You sit on your board and just watch. Maybe you don't even want another wave. You just want to take it all in.",
+"\"From the rising of the sun to the place where it sets, the name of the Lord is to be praised\" (Psalm 113:3). The sunset is an invitation to worship. Psalm 19 says the sun is like a bridegroom coming out of his chamber, like a champion rejoicing to run his course. \"Day after day they pour forth speech; night after night they reveal knowledge. They have no speech, they use no words ... yet their voice goes out into all the earth.\" Every sunset is God speaking without words: I am here, I am glorious, and I made this for you to see.",
+"It's humbling too. David looked up at the sky and said, \"When I consider Your heavens, the work of Your fingers, the moon and the stars, which You have set in place, what is mankind that You are mindful of them?\" Sitting on a board in the middle of that much beauty, you feel how small you are. And yet the God who painted that sky knows your name, and loves you enough to send His Son to die for you.",
+"And the sunset carries a promise. The day is ending, but the sun will rise again. \"Because of the Lord's great love we are not consumed, for His compassions never fail. They are new every morning; great is Your faithfulness.\" Whatever happened today, good sessions or bad ones, tomorrow brings new mercy. Paddle in with a thankful heart."],
+pray:"Lord, thank You for this sunset. Thank You that the One who painted this sky knows me and loves me. As the sun goes down, I praise Your name. Thank You that Your mercies will be new in the morning."},
+
+{id:"gift", h:"It's all a gift", sub:"Nothing we have is ours by right",
+refs:["Psalm 24:1-2","Acts 17:24-28","1 Timothy 6:17","Colossians 1:16-17","Romans 1:20"],
+body:[
+"\"The earth is the Lord's, and everything in it, the world, and all who live in it; for He founded it on the seas and established it on the waters.\" Your board, your wetsuit, your health, your arms that can paddle, your eyes that can see the light on the water, the beach you live beside, the friends you surf with: all of it is the Lord's, given to you on loan, out of love.",
+"Paul told the people of Athens that God \"gives everyone life and breath and everything else ... For in Him we live and move and have our being.\" Every breath you take after you come up from a wipeout is a breath He gives you. 1 Timothy 6:17 says God \"richly provides us with everything for our enjoyment.\" He isn't grudging. He's generous. He wants you to enjoy the sea.",
+"But the gifts are meant to lead us to the Giver. Romans 1:20 says, \"Since the creation of the world God's invisible qualities, His eternal power and divine nature, have been clearly seen, being understood from what has been made.\" Creation is a signpost. It's possible to love the sea and never thank the One who made it, to worship the waves instead of the Lord of the waves. The surfer who knows God enjoys the gift and turns around to thank the Giver.",
+"And Colossians tells us who that Giver is: \"For in Him all things were created, things in heaven and on earth, visible and invisible ... all things have been created through Him and for Him. He is before all things, and in Him all things hold together.\" The \"Him\" is Jesus. The ocean was made through Jesus, and for Jesus. Every wave is held together by Him. Surfing, at its best, is enjoying something Jesus made, in the presence of Jesus, for the glory of Jesus."],
+pray:"Lord, everything I have is a gift from You. Thank You for the sea, for my health, for every wave and every friend. Don't let me love the gifts more than the Giver. Let my enjoyment of creation lead me to worship You."},
+
+{id:"praise", h:"Give praise and thanks", sub:"Let everything that has breath praise the Lord",
+refs:["Psalm 95:1-6","Psalm 148:1-14","Psalm 107:23-24","Psalm 150:6","1 Thessalonians 5:18"],
+body:[
+"So what do we do with all of this? We give thanks, and we praise. \"Come, let us sing for joy to the Lord; let us shout aloud to the Rock of our salvation. Let us come before Him with thanksgiving and extol Him with music and song ... In His hand are the depths of the earth, and the mountain peaks belong to Him. The sea is His, for He made it.\"",
+"Psalm 148 calls all creation to join in the praise: sun and moon, shining stars, \"sea creatures and all ocean depths, lightning and hail, snow and clouds, stormy winds that do His bidding.\" The whole ocean is already praising God simply by being what He made it to be. We are the only part of creation that can choose to praise Him with words and hearts. When we do, we join the song the sea has been singing all along.",
+"Psalm 107 says, \"Some went out on the sea in ships ... They saw the works of the Lord, His wonderful deeds in the deep.\" Surfers see more of those wonderful deeds than most people ever will: the offshore spray, the barrel glowing green, the dolphins, the storms, the glassy dawns. Having seen so much, we have more reason than most to give thanks.",
+"Here are some simple ways to make your surf a time of worship: say a short prayer before you paddle out. Thank God out loud after a good wave. Sit out the back and pray for your friends in the line-up. Read a psalm on the beach before or after. And when someone asks why you love the sea so much, tell them about the One who made it. \"Let everything that has breath praise the Lord. Praise the Lord!\""],
+pray:"Lord, I praise You for the sea and everything in it, for the waves, the wind, the sun and the sky. I thank You for every session You've given me. Let my life be a song of praise to You, in the water and out of it. Amen."}
+],
+bg: "Billy Graham often pointed people to creation as a witness to God. He spoke of looking at the stars, the mountains and the sea and seeing the handiwork of a Creator, echoing Romans 1:20. He also warned that nature can show us God's power and glory, but it can't tell us how to be saved. For that, he said, we need the cross. The ocean can show you that God is great; only Jesus can show you that God is love, and bring you to Him. He loved the quiet of the mountains around his home in North Carolina, and said that the beauty of this world is only a foretaste of the far greater beauty of heaven.",
+blessing: "May the Lord bless you and keep you on the water and off it. May you see His glory in every set, feel His presence out the back, know His grace on every wave, find His strength in every paddle out, and praise His name at every sunset. The sea is His, for He made it. And you are His, for He made you, and He loves you. Amen."
+};
