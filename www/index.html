@@ -429,7 +429,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 
 <!-- Help sheet -->
 <section class="sheet" id="daySheet">
-  <div class="sh"><h2 id="dyTitle">Morning</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sh"><h2 id="dyTitle">Morning</h2><button class="ib" id="dySpeak" aria-label="Read aloud" style="margin-left:auto;color:var(--gold)"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="dyBody" class="vd ds"></div>
 </section>
 <section class="sheet" id="helpSheet">
@@ -798,7 +798,7 @@ async function showMorning(){
   <button class="big" id="mpListen" style="background:var(--card);color:var(--gold);border:1px solid var(--line)">Pray it with me (listen)</button>
   <h3 style="margin-top:28px">Verse of the day on your phone</h3>${notifHTML("ntM")}`;
   wireNotif("ntM");
-  $("#mvListen").onclick=()=>listenRefs(mv,"acoustic");
+  $("#mvListen").onclick=()=>listenRefs(mv,"acoustic");DAYREAD=()=>listenRefs([...mv,...sv],"acoustic");
   $("#svListen").onclick=()=>listenRefs(sv,"heavenly");
   $("#mpListen").onclick=()=>{if(speaking||PAUSE.on)stopSpeak();if(!MUS.on){const prev=ls.get("musStyle","dreamy");ls.set("musStyle","heavenly");startMusic(true);ls.set("musStyle",prev)}speakText(MPRAYER)};
   openSheet("daySheet");$("#daySheet").scrollTop=0;
@@ -831,12 +831,16 @@ function showDS(id){
   $$("#dyBody [data-ds]").forEach(b=>b.onclick=()=>showDS(b.dataset.ds));
   $("#dsRead").onclick=()=>{const l=refToLoc(x.text);if(l){closeSheets();load(l.b,l.c,l.v)}};
   $("#dsShare").onclick=()=>shareText(`${x.t} (${x.text})\n\n${x.big}`);
+  DAYREAD=()=>{if(speaking){stopSpeak();return}speakText(dsSpeech(x))};
   $("#dsListen").onclick=()=>{if(speaking){stopSpeak();return}speakText(dsSpeech(x))};
   $("#dsAsk").onclick=()=>openAI(`Go deeper into the sermon "${x.t}" on ${x.text}, about ${x.topic}. Explain the passage in depth from a born-again evangelical perspective, with more scriptures, and what Billy Graham taught on it.`);
   if(vid)$("#dsWatch").onclick=()=>playSermon(vid,()=>showDS(x.id));
   openSheet("daySheet");$("#daySheet").scrollTop=0;
 }
 
+/* read-aloud button in the page header */
+let DAYREAD=null;
+$("#dySpeak").onclick=()=>{if(speaking||PAUSE.on){stopSpeak();return}if(DAYREAD)DAYREAD()};
 /* surfing with God */
 function sfSpeech(p){return `${p.h}. ${p.sub}. ... ${p.body.join(" ... ")} ... Let's pray. ${p.pray}`}
 function sfListen(text){if(speaking||PAUSE.on)stopSpeak();if(typeof SLP!=="undefined"&&SLP.on)endSleep(true);if(!MUS.on){const prev=ls.get("musStyle","dreamy");ls.set("musStyle","acoustic");startMusic(true);ls.set("musStyle",prev);try{if(typeof wavesStart==="function"&&!WAVES)wavesStart()}catch{}}speakText(text)}
@@ -845,7 +849,7 @@ function showSurf(go){
   $("#dyTitle").textContent="Surfing with God";
   $("#dyBody").innerHTML=`<div class="sfhero"><canvas id="sfC"></canvas><div><h2>${esc(D.title)}</h2><p>${esc(D.sub)}</p></div></div>
   ${D.intro.map(t=>`<p>${esc(t)}</p>`).join("")}
-  <button class="big" id="sfAll">Listen to the whole section</button>
+  <button class="big" id="sfAll">🔊 Read aloud: the whole section</button>
   <div class="toc" style="margin-top:14px">${D.parts.map((p,i)=>`<button data-go="sf-${p.id}">${i+1}. ${esc(p.h)}</button>`).join("")}<button data-go="sf-bg">Billy Graham</button></div>
   ${D.parts.map((p,i)=>`<div class="sfpart"><h3 id="sf-${p.id}">${i+1}. ${esc(p.h)}</h3><p class="sub">${esc(p.sub)}</p><button class="lbtn" data-sf="${i}">🔊 Listen to this part</button>
     ${p.body.map(t=>`<p>${esc(t)}</p>`).join("")}
@@ -859,7 +863,7 @@ function showSurf(go){
   $$("#dyBody [data-go]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
   $$("#dyBody [data-sf]").forEach(b=>b.onclick=()=>sfListen(sfSpeech(D.parts[+b.dataset.sf])));
   $("#sfAll").onclick=()=>sfListen([D.title+". "+D.sub+".",...D.intro,...D.parts.map(sfSpeech),"What Billy Graham said about creation. "+D.bg,"A blessing. "+D.blessing].join(" ... "));
-  $("#sfBless").onclick=()=>sfListen(D.blessing);
+  $("#sfBless").onclick=()=>sfListen(D.blessing);DAYREAD=()=>$("#sfAll").click();
   openSheet("daySheet");$("#daySheet").scrollTop=0;
   if(go)setTimeout(()=>{const t=document.getElementById("sf-"+go);if(t)t.scrollIntoView()},100);
   $$("#dyBody .mv").forEach(async el=>{const r=el.dataset.r;try{const t=await getPassage(r,S.tr);el.querySelector("p").textContent=t;el.onclick=()=>{const l=refToLoc(r);if(l){closeSheets();load(l.b,l.c,l.v)}}}catch{el.querySelector("p").textContent="Connect to the internet to see this verse."}});
