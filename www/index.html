@@ -462,6 +462,10 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 <script src="sermons.js"></script>
 <script src="daily-sermons.js"></script>
 <script src="surf.js"></script>
+<script src="help-more.js"></script>
+<script src="stories1.js"></script>
+<script src="stories2.js"></script>
+<script src="stories3.js"></script>
 <script src="study/sea.js"></script>
 <script src="study/song.js"></script>
 <script src="study/worry.js"></script>
@@ -940,6 +944,8 @@ const TOPICS=[
   v:["John 3:16","John 6:37","Romans 10:9-10","Ephesians 2:8-9","Romans 8:1","1 John 1:9","John 10:28-29","Romans 8:38-39","1 John 5:13"]},
  {id:"faith",t:"Struggling to believe",s:"Doubt and weak faith",
   v:["Mark 9:24","Hebrews 11:1","Romans 10:17","Matthew 17:20","Luke 17:5","John 20:29","2 Timothy 2:13","Hebrews 11:6","Psalm 13:5-6"]}];
+if(window.MORE_TOPICS)TOPICS.push(...window.MORE_TOPICS);
+const ICG={rel:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>',heart:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/>',life:'<path d="M4 20h16M6 20V10l6-5 6 5v10M10 20v-5h4v5"/>'};
 async function getPassage(ref,tr){
   const key=`p.${tr}.${ref}`;const c=ls.get(key,null);if(c)return c;
   const r=await fetch(`https://bible-api.com/${encodeURIComponent(ref)}?translation=${tr}`);if(!r.ok)throw new Error(r.status);
@@ -947,8 +953,8 @@ async function getPassage(ref,tr){
 function refToLoc(ref){const r=parseRef(ref.split("-")[0]);return r}
 function showHelp(){
   $("#hpTitle").textContent="Help";
-  const card=(x,i)=>`<button class="tp" data-i="${i}"><i><svg viewBox="0 0 24 24">${IC[x.id]}</svg></i><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></button>`;
-  $("#hpBody").innerHTML=`<h3 class="grp">The Surfer's Bible</h3><div class="tps">${TOPICS.map((x,i)=>x.g==="surf"?card(x,i):"").join("")}</div><h3 class="grp">Know you are loved</h3><div class="tps">${TOPICS.map((x,i)=>x.g==="loved"?card(x,i):"").join("")}</div><h3 class="grp">When you're going through it</h3><div class="tps">${TOPICS.map((x,i)=>x.g?"":card(x,i)).join("")}</div>`;
+  const card=(x,i)=>`<button class="tp" data-i="${i}"><i><svg viewBox="0 0 24 24">${IC[x.id]||ICG[x.g]||ICG.heart}</svg></i><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></button>`;
+  $("#hpBody").innerHTML=`<h3 class="grp">The Surfer's Bible</h3><div class="tps">${TOPICS.map((x,i)=>x.g==="surf"?card(x,i):"").join("")}</div><h3 class="grp">Know you are loved</h3><div class="tps">${TOPICS.map((x,i)=>x.g==="loved"?card(x,i):"").join("")}</div><h3 class="grp">When you're going through it</h3><div class="tps">${TOPICS.map((x,i)=>x.g?"":card(x,i)).join("")}</div>${[["rel","Love, family and relationships"],["heart","The heart and mind"],["life","Work, life and the big questions"]].map(([g,h])=>`<h3 class="grp">${h}</h3><div class="tps">${TOPICS.map((x,i)=>x.g===g?card(x,i):"").join("")}</div>`).join("")}`;
   if(0)$("#hpBody").innerHTML=`<div class="tps">${TOPICS.map((x,i)=>`<button class="tp" data-i="${i}"><i><svg viewBox="0 0 24 24">${IC[x.id]}</svg></i><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></button>`).join("")}</div>`;
   $$("#hpBody [data-i]").forEach(b=>b.onclick=()=>showTopic(TOPICS[+b.dataset.i]));
   openSheet("helpSheet");
@@ -958,8 +964,9 @@ async function showTopic(tp){
   const run=++topicRun;
   $("#hpTitle").textContent=tp.t;
   const sid=(window.TOPIC_SERMON||{})[tp.id],sm=sid&&findSermon(sid);
-  $("#hpBody").innerHTML=`<button class="back" id="hpBack">‹ All topics</button>`+(sm?`<button class="tsermon" id="tSer"><div class="th" style="background-image:url('${thumb(sid)}')"></div><div><small>Billy Graham sermon</small><b>${esc(sm[1])}</b></div></button>`:"")+tp.v.map((r,i)=>`<button class="pv" data-i="${i}"><p>${TX[S.tr+r]?esc(TX[S.tr+r]):"Loading…"}</p><div class="pr"><b>${esc(r)}</b><span class="more">What it means ›</span></div></button>`).join("");
+  $("#hpBody").innerHTML=`<button class="back" id="hpBack">‹ All topics</button>`+(tp.a?`<div class="vd"><h3 style="margin-top:4px">What the Bible says</h3>${tp.a.map(t=>`<p>${esc(t)}</p>`).join("")}<button class="lbtn" id="tpListen">🔊 Read this to me</button> <button class="lbtn" id="tpAsk">Ask AI about this</button><h3>Verses for you</h3></div>`:"")+(sm?`<button class="tsermon" id="tSer"><div class="th" style="background-image:url('${thumb(sid)}')"></div><div><small>Billy Graham sermon</small><b>${esc(sm[1])}</b></div></button>`:"")+tp.v.map((r,i)=>`<button class="pv" data-i="${i}"><p>${TX[S.tr+r]?esc(TX[S.tr+r]):"Loading…"}</p><div class="pr"><b>${esc(r)}</b><span class="more">What it means ›</span></div></button>`).join("");
   $("#hpBack").onclick=showHelp;
+  if(tp.a){$("#tpListen").onclick=()=>{if(speaking||PAUSE.on){stopSpeak();return}speakText(tp.t+". "+tp.a.join(" ... "))};$("#tpAsk").onclick=()=>openAI(`I'm struggling with: ${tp.t.toLowerCase()}. What does the Bible say, from a born-again evangelical perspective, and how can I apply it to my life?`)}
   if(sm)$("#tSer").onclick=()=>playSermon(sid,()=>{openSheet("helpSheet");showTopic(tp)});
   $("#helpSheet").scrollTop=0;
   $$("#hpBody .pv").forEach(b=>b.onclick=()=>showVerse(tp,+b.dataset.i));
@@ -988,7 +995,7 @@ async function showVerse(tp,i){
   $("#hpBody").innerHTML=`<div class="vd"><button class="back" id="vdBack">‹ ${esc(tp.t)}</button>
   <blockquote id="vdTxt">${TX[S.tr+r]?esc(TX[S.tr+r]):"Loading…"}</blockquote><div class="rf">${esc(r)} · ${TRN[S.tr]}</div>
   <div class="acts"><button id="vdSave">Save</button><button id="vdShare">Share</button><button id="vdImg">Image</button><button id="vdRead">Read</button></div><button class="big" id="vdListen" style="margin:-8px 0 10px;background:var(--card);color:var(--gold);border:1px solid var(--line)">Listen to this study</button><button class="big" id="vdAsk" style="margin:-8px 0 18px">Ask deeper about this verse</button>
-  ${studyHTML(r,n)}
+  ${studyHTML(r,n)||(tp.a?`<h3>What the Bible says about ${esc(tp.t.toLowerCase())}</h3>${tp.a.map(t=>`<p>${esc(t)}</p>`).join("")}<p class="note">Tap "Go deeper with AI" above for a full study of this verse.</p>`:"")}
   <div class="nav2"><button id="vdPrev" ${i>0?"":"disabled"}>‹ Previous verse</button><button id="vdNext" ${i<tp.v.length-1?"":"disabled"}>Next verse ›</button></div></div>`;
   $("#helpSheet").scrollTop=0;
   $("#vdBack").onclick=()=>showTopic(tp);
@@ -1247,13 +1254,17 @@ $("#main").addEventListener("touchstart",()=>{if(SCR.on){scrStop();toast("Scroll
 scrPaint();
 
 /* ===== fall asleep in peace ===== */
-const SLEEPV=["Psalm 4:8","Matthew 11:28","Psalm 23:1-3","John 14:27","Isaiah 26:3","Philippians 4:6-7","Psalm 3:5","Proverbs 3:24","Psalm 91:1-2","Psalm 121:3-4","Psalm 127:2","Psalm 46:10","Numbers 6:24-26","Psalm 62:1-2","Psalm 131:2","Deuteronomy 33:12","Psalm 29:11","2 Thessalonians 3:16","Isaiah 40:31","Romans 15:13"];
+const SLEEPV=["Psalm 4:8","Matthew 11:28","Psalm 23:1-3","John 14:27","Isaiah 26:3","Philippians 4:6-7","Psalm 3:5","Proverbs 3:24","Psalm 91:1-2","Psalm 121:3-4","Psalm 127:2","Psalm 46:10","Numbers 6:24-26","Psalm 62:1-2","Psalm 131:2","Deuteronomy 33:12","Psalm 29:11","2 Thessalonians 3:16","Isaiah 40:31","Romans 15:13","Psalm 16:8-9","Psalm 63:6-7","Psalm 42:8","Psalm 34:4","Psalm 139:11-12","Psalm 91:4-5","Isaiah 41:10","Psalm 55:22","Psalm 94:19","Lamentations 3:22-23","Psalm 116:7","Psalm 32:7","Isaiah 43:1-2","Zephaniah 3:17","Psalm 30:5","Matthew 11:29-30","Psalm 18:28","Psalm 36:7","Psalm 57:1","Psalm 61:2-4","Psalm 73:26","Psalm 103:13-14","Psalm 145:18","Isaiah 30:15","Isaiah 32:18","Isaiah 40:11","Isaiah 46:4","Isaiah 54:10","Jeremiah 31:3","Jeremiah 31:25","John 10:27-28","John 14:1-3","John 16:33","Romans 8:38-39","2 Corinthians 4:16-17","Philippians 4:19","Colossians 3:15","1 Peter 5:7","1 John 4:18","Revelation 21:4","Psalm 27:1","Psalm 27:13-14","Psalm 31:14-15","Psalm 40:1-3","Psalm 46:1-2","Psalm 56:3-4","Psalm 59:16","Psalm 84:11","Psalm 86:15","Psalm 90:1-2","Psalm 92:1-2","Psalm 103:2-5","Psalm 121:7-8","Psalm 125:2","Psalm 136:1","Psalm 139:17-18","Psalm 143:8","Psalm 147:3","Isaiah 12:2","Isaiah 25:4","Isaiah 49:15-16","Isaiah 58:11","Isaiah 26:4","Isaiah 9:6","Deuteronomy 31:8","Joshua 1:9","Exodus 14:14","Exodus 33:14","Nahum 1:7","Habakkuk 3:19","Malachi 4:2","Matthew 6:26","Matthew 28:20","Mark 4:39","Luke 12:32","John 6:37","John 8:12","John 15:9","Romans 5:5","Romans 8:28","2 Corinthians 1:3-4","2 Corinthians 12:9","Ephesians 3:17-19","Philippians 1:6","Hebrews 4:16","Hebrews 13:5-6","James 1:17","1 John 3:1","Psalm 4:6-7","Psalm 17:8","Psalm 19:1","Psalm 37:7","Psalm 65:5-8","Psalm 89:9","Psalm 93:4","Psalm 104:24","Psalm 107:29-30","Psalm 118:24","Psalm 119:105","Psalm 119:148"];
+const nightNum=()=>dayAbs(new Date(Date.now()-6*36e5));
+function tonightVerses(){const n=SLEEPV.length,k=12,start=(nightNum()*k)%n;return Array.from({length:k},(_,i)=>SLEEPV[(start+i)%n])}
 const SLP={on:false,run:0,end:0,timer:null,lock:null};
 function showSleep(){
   if(SLP.on){openSheet("sleepSheet");return}
   $("#sleepSheet").classList.remove("night");
   const mins=ls.get("slMins",30),style=ls.get("slStyle","sleepy"),speak=ls.get("slSpeak",true);
-  $("#sleepBody").innerHTML=`<div class="sl-hero"><div class="moon"></div><p>Lie down, breathe slowly, and let God's Word settle your heart.</p><p style="font-style:italic;font-family:Literata,serif">"In peace I will both lie down and sleep, for you alone, Lord, make me live in safety." (Psalm 4:8)</p></div>
+  $("#sleepBody").innerHTML=`<div class="sl-hero"><div class="moon"></div><p>Lie down, breathe slowly, and let God's Word settle your heart.</p><p style="font-style:italic;font-family:Literata,serif" id="slHeroV">"In peace I will both lie down and sleep, for you alone, Lord, make me live in safety." (Psalm 4:8)</p></div>
+  <div class="seg" id="slMode" style="margin:0 0 14px"><button data-md="verses">Peaceful verses</button><button data-md="story">Sleep story</button></div>
+  <div id="slStories"></div>
   <div class="row"><label for="slStyle">Music</label><select id="slStyle"><option value="sleepy">Sleepy piano</option><option value="acoustic">Acoustic guitar</option><option value="heavenly">Heavenly choir</option><option value="angels">Angels praising</option><option value="waves">Lapping waves only</option><option value="dreamy">Dreamy piano and guitar</option><option value="none">No music</option></select></div>
   <div class="row"><label for="slSpeak">Read the verses softly</label><input type="checkbox" id="slSpeak" style="width:26px;height:26px;accent-color:var(--gold)"></div>
   <div class="row"><label>Sleep timer</label><div class="seg" id="slMins" style="margin:0;max-width:62%;flex:1">${[15,30,45,60].map(m=>`<button data-m="${m}" class="${m===mins?"on":""}">${m}m</button>`).join("")}</div></div>
@@ -1265,26 +1276,48 @@ function showSleep(){
   $("#slSpeak").onchange=e=>ls.set("slSpeak",e.target.checked);
   $$("#slMins button").forEach(b=>b.onclick=()=>{ls.set("slMins",+b.dataset.m);$$("#slMins button").forEach(x=>x.classList.toggle("on",x===b))});
   wireSleepCtl();
+  const tv=tonightVerses();getPassage(tv[0],S.tr).then(t=>{const e=$("#slHeroV");if(e)e.textContent=`"${t}" (${tv[0]})`}).catch(()=>{});
+  const paintMode=()=>{const md=ls.get("slMode","verses");$$("#slMode button").forEach(b=>b.classList.toggle("on",b.dataset.md===md));
+    const L=window.STORIES||[];const sel=ls.get("slStory",L[nightNum()%L.length]?L[nightNum()%L.length].id:"");
+    $("#slStories").innerHTML=md==="story"?`<p class="note" style="margin:0 0 10px">About half an hour each, read slowly and gently with music. Pick one:</p>${L.map(x=>`<button class="item${x.id===sel?" on":""}" data-st="${x.id}" style="${x.id===sel?"border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset":""}"><b>${esc(x.t)}</b><p>${esc(x.sub)}</p></button>`).join("")}`:`<p class="note" style="margin:0 0 10px">Tonight's verses: ${tv.slice(0,5).map(esc).join(", ")} and more. A completely new set every night.</p>`;
+    $$("#slStories [data-st]").forEach(b=>b.onclick=()=>{ls.set("slStory",b.dataset.st);paintMode()});
+    const gl=$("#slGap")&&$("#slGap").closest("label");if(gl)gl.firstChild.textContent=md==="story"?"Pause between paragraphs ":"Pause between verses "};
+  $$("#slMode button").forEach(b=>b.onclick=()=>{ls.set("slMode",b.dataset.md);if(b.dataset.md==="story"&&ls.get("slMins",30)<45){ls.set("slMins",45);$$("#slMins button").forEach(x=>x.classList.toggle("on",+x.dataset.m===45))}paintMode()});
+  paintMode();
   $("#slGo").onclick=startSleep;
   openSheet("sleepSheet");
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function wireSleepCtl(){const r=$("#slRate"),g=$("#slGap");if(!r||!g)return;
-  const show=()=>{const v=ls.get("slRate",.62);$("#slRateV").textContent=v<.5?"· very slow":v<.65?"· slow":v<.85?"· gentle":"· normal";$("#slGapV").textContent="· "+ls.get("slGap",18)+" sec"};
-  r.value=ls.get("slRate",.62);g.value=ls.get("slGap",18);show();
-  r.oninput=()=>{ls.set("slRate",+r.value);show()};g.oninput=()=>{ls.set("slGap",+g.value);show()}}
-async function waitGap(run,extra){let t0=Date.now();while(SLP.on&&run===SLP.run&&Date.now()-t0<ls.get("slGap",18)*1000+extra){await wait(400);if(PAUSE.on)t0+=400}}
+  const show=()=>{const v=ls.get("slRate",.62);$("#slRateV").textContent=v<.5?"· very slow":v<.65?"· slow":v<.85?"· gentle":"· normal";const k=(SLP.on?SLP.story:ls.get("slMode","verses")==="story")?"stGap":"slGap";$("#slGapV").textContent="· "+ls.get(k,k==="stGap"?10:18)+" sec"};
+  const gk=()=>(SLP.on?SLP.story:ls.get("slMode","verses")==="story")?"stGap":"slGap",gd=()=>gk()==="stGap"?10:18;
+  r.value=ls.get("slRate",.62);g.value=ls.get(gk(),gd());show();
+  r.oninput=()=>{ls.set("slRate",+r.value);show()};g.oninput=()=>{ls.set(gk(),+g.value);show()}}
+async function waitGap(run,extra){let t0=Date.now();const gk=SLP.story?"stGap":"slGap",gd=SLP.story?10:18;while(SLP.on&&run===SLP.run&&Date.now()-t0<ls.get(gk,gd)*1000+extra){await wait(400);if(PAUSE.on)t0+=400}}
 async function startSleep(){
-  if(speaking||PAUSE.on)stopSpeak();const run=++SLP.run;SLP.on=true;SLP.end=Date.now()+ls.get("slMins",30)*60000;
+  if(speaking||PAUSE.on)stopSpeak();const run=++SLP.run;SLP.on=true;const STL=window.STORIES||[];SLP.story=ls.get("slMode","verses")==="story"?(STL.find(x=>x.id===ls.get("slStory",""))||STL[nightNum()%STL.length]||null):null;SLP.end=Date.now()+ls.get("slMins",30)*60000;
   try{SLP.lock=navigator.wakeLock?await navigator.wakeLock.request("screen"):null}catch{SLP.lock=null}
   $("#sleepSheet").classList.add("night");
   $("#sleepBody").innerHTML=`<div class="sl-run"><div class="sl-verse" id="slV"></div><div class="sl-ref" id="slR"></div><div class="sl-left" id="slL"></div><div class="sl-ctl"><label>Reading speed <span id="slRateV"></span><input type="range" id="slRate" min="0.4" max="1.1" step="0.05"></label><label>Pause between verses <span id="slGapV"></span><input type="range" id="slGap" min="5" max="60" step="1"></label></div><div class="sl-btns"><button class="sl-stop" id="slPause">Pause</button><button class="sl-stop" id="slStop">Stop</button></div></div>`;
-  wireSleepCtl();$("#slPause").onclick=togglePause;
+  wireSleepCtl();$("#slPause").onclick=togglePause;if(SLP.story){const gl=$("#slGap").closest("label");if(gl)gl.firstChild.textContent="Pause between paragraphs "}
   $("#slStop").onclick=()=>endSleep(true);
   const style=ls.get("slStyle","sleepy");
   if(style!=="none"){const prev=ls.get("musStyle","dreamy");ls.set("musStyle",style);if(MUS.on)stopMusic();await wait(MUS.ctx?2700:0);startMusic(false);ls.set("musStyle",prev)}
   SLP.timer=setInterval(()=>{if(PAUSE.on){SLP.end+=5000;return}const left=Math.max(0,SLP.end-Date.now());const m=Math.ceil(left/60000);const el=$("#slL");if(el)el.textContent=left>0?`${m} min left`:"";if(left<=0)endSleep(false)},5000);
-  const order=SLEEPV.slice().sort(()=>Math.random()-.5);let i=0;
+  if(SLP.story){const st=SLP.story;const v=$("#slV"),r=$("#slR");
+    if(v){v.textContent=st.t;r.textContent=st.v;v.classList.add("show");r.classList.add("show")}
+    await wait(4000);
+    for(const para of st.p){if(!SLP.on||run!==SLP.run)return;await holdPause();
+      const breathe=para.startsWith("~"),txt=para.replace(/^~/,"");
+      const v=$("#slV"),r=$("#slR");if(!v)return;
+      v.classList.remove("show");await wait(1500);v.textContent=txt;r.textContent=st.t;v.classList.add("show");await wait(800);
+      if(!SLP.on||run!==SLP.run)return;
+      window.__rateOverride=ls.get("slRate",.62);await speakText(txt);window.__rateOverride=0;
+      await waitGap(run,breathe?ls.get("stGap",10)*1500:0)}
+    if(!SLP.on||run!==SLP.run)return;
+    const ve=$("#slV"),re=$("#slR");if(ve){ve.classList.remove("show");re.classList.remove("show");await wait(1500);ve.textContent="Rest now in God's Word...";ve.classList.add("show")}
+    await waitGap(run,8000);SLP.story=null}
+  const order=tonightVerses();let i=0;
   while(SLP.on&&run===SLP.run){
     const ref=order[i%order.length];i++;let t="";
     try{t=await getPassage(ref,S.tr)}catch{continue}
@@ -1296,7 +1329,7 @@ async function startSleep(){
   }
 }
 async function endSleep(manual){
-  if(!SLP.on)return;SLP.on=false;SLP.run++;clearInterval(SLP.timer);stopSpeak();window.__rateOverride=0;
+  if(!SLP.on)return;SLP.on=false;SLP.story=null;SLP.run++;clearInterval(SLP.timer);stopSpeak();window.__rateOverride=0;
   if(MUS.on){const c=MUS.ctx;MUS.master.gain.cancelScheduledValues(c.currentTime);MUS.master.gain.setValueAtTime(MUS.master.gain.value,c.currentTime);MUS.master.gain.linearRampToValueAtTime(0,c.currentTime+(manual?2:25));setTimeout(()=>stopMusic(),manual?2100:25500)}
   try{SLP.lock&&SLP.lock.release()}catch{}SLP.lock=null;
   const b=$("#sleepBody");if(b)b.innerHTML=`<div class="sl-run"><div class="sl-verse show">Sleep well. The Lord watches over you.</div><button class="sl-stop" id="slAgain">Start again</button></div>`;
