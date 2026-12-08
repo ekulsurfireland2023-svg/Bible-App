@@ -10,7 +10,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=Cinzel:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f7f1e4;--bg2:#efe4cc;--card:rgba(255,252,244,.82);--ink:#1f1a12;--soft:#6c604c;--line:rgba(150,112,40,.22);--acc:#9a6a12;--gold:#b8860b;--gold2:#e2b552;--glow:rgba(214,166,62,.28);--hl:#f6df9a;--fs:20px}
 [data-theme=dark]{--bg:#07080f;--bg2:#121527;--card:rgba(255,255,255,.045);--ink:#f4efe4;--soft:#b3a98f;--line:rgba(232,194,122,.16);--acc:#ecc779;--gold:#e8c27a;--gold2:#fff1c9;--glow:rgba(232,194,122,.22);--hl:rgba(232,194,122,.24)}
@@ -258,6 +258,27 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 [data-theme=aura] .toast{background:linear-gradient(180deg,#0f2250,#07112b);color:#e2f4ff;border-color:rgba(124,200,255,.4);box-shadow:0 10px 30px -10px rgba(90,170,255,.5)}
 [data-theme=aura] #exBtn{color:#7cc8ff!important}
 @media (prefers-reduced-motion:reduce){[data-theme=aura] .fab{animation:none}}
+
+/* ===== Easy read: calm, low-glare, plain ===== */
+[data-theme=easy]{color-scheme:light;--bg:#f3ead6;--bg2:#f3ead6;--card:#fbf6ea;--ink:#2b261e;--soft:#5f5646;--line:#ded2b8;--acc:#7a4f22;--gold:#7a4f22;--gold2:#7a4f22;--glow:transparent;--hl:#f1dc9e}
+[data-theme=easy] body,[data-theme=easy] .sheet{background:#f3ead6!important}
+[data-theme=easy] *{text-shadow:none!important}
+[data-theme=easy] header,[data-theme=easy] nav.tabs,[data-theme=easy] .sh{background:#f3ead6!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+[data-theme=easy] h1{background:none;-webkit-text-fill-color:var(--ink);color:var(--ink);filter:none;font-family:"Atkinson Hyperlegible",Inter,sans-serif;font-weight:700;letter-spacing:0}
+[data-theme=easy] .ref,[data-theme=easy] .sh h2,[data-theme=easy] .grp,[data-theme=easy] .vd h3,[data-theme=easy] .msga h4,[data-theme=easy] .ai-hero h3{font-family:"Atkinson Hyperlegible",Inter,sans-serif;letter-spacing:0;text-transform:none;filter:none}
+[data-theme=easy] .ai-hero h3{background:none;-webkit-text-fill-color:var(--ink);color:var(--ink)}
+[data-theme=easy] .text,[data-theme=easy] .vd p,[data-theme=easy] .vd blockquote,[data-theme=easy] .pv p,[data-theme=easy] .msga,[data-theme=easy] .votd p,[data-theme=easy] .item p,[data-theme=easy] .item b,[data-theme=easy] .tp b{font-family:"Atkinson Hyperlegible",Inter,sans-serif}
+[data-theme=easy] .text{font-size:calc(var(--fs) + 1px);line-height:1.95;letter-spacing:.01em;word-spacing:.04em;max-width:62ch;margin:0 auto}
+[data-theme=easy] .v sup{color:#9a8b6e;font-weight:400}
+[data-theme=easy] .item,[data-theme=easy] .tp,[data-theme=easy] .pv,[data-theme=easy] .ser,[data-theme=easy] .tsermon,[data-theme=easy] .msga,[data-theme=easy] .vd blockquote,[data-theme=easy] .vd .bgq,[data-theme=easy] .vd .prayer,[data-theme=easy] .vd .wd,[data-theme=easy] .votd{box-shadow:none!important;backdrop-filter:none!important;background:var(--card)}
+[data-theme=easy] .vd blockquote::before,[data-theme=easy] .vd h3::before{box-shadow:none;background:var(--acc)}
+[data-theme=easy] .fab,[data-theme=easy] .composer button,[data-theme=easy] .seg button.on,[data-theme=easy] .go button,[data-theme=easy] .big{background:#7a4f22;color:#fbf6ea;box-shadow:none;animation:none}
+[data-theme=easy] .ai-orb{background:radial-gradient(circle at 35% 30%,#f6e8c8,#b88a52 60%,transparent 62%);box-shadow:none;animation:none}
+[data-theme=easy] .toast{background:#2b261e;color:#fbf6ea;border:0;box-shadow:none}
+[data-theme=easy] .scr{background:#fbf6ea;backdrop-filter:none}
+/* "In simple words" box at the end of AI answers */
+.msga h4.simple{margin-top:20px;padding-top:14px;border-top:1px dashed var(--line)}
+.msga h4.simple+p,.msga h4.simple+p+p{background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:"Atkinson Hyperlegible",Inter,sans-serif;font-size:calc(var(--fs) - 1px);line-height:1.7}
 </style>
 </head>
 <body>
@@ -303,6 +324,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
     <button data-th="paper" style="background:#f6f1e7" aria-label="Paper"></button>
     <button data-th="white" style="background:#fff" aria-label="White"></button>
     <button data-th="dark" style="background:#15130f" aria-label="Dark"></button>
+    <button data-th="easy" style="background:#f3ead6;box-shadow:inset 0 0 0 2px #c9b48c" aria-label="Easy read"></button>
     <button data-th="aura" style="background:radial-gradient(circle at 35% 30%,#8fd3ff,#1b3a8a 55%,#050a18);box-shadow:0 0 14px rgba(110,190,255,.6)" aria-label="Aura"></button></div></div>
   <div class="row"><label>Voice</label><div class="seg" id="voiceSeg" style="margin:0;max-width:62%;flex:1"><button data-vm="man">Man (deep)</button><button data-vm="woman">Woman</button></div></div>
   <div class="row"><label for="voiceSel">Pick a voice</label><select id="voiceSel"><option value="">Automatic</option></select></div>
@@ -817,6 +839,7 @@ When asked about a verse or passage, use these headings exactly, each as a line 
 Under "The verse", quote the verse text if it is provided to you; if not, give only the reference and a one-line summary rather than quoting from memory. Under "What Jesus says", connect to Jesus's own words or work with Gospel references. Under "What Billy Graham preached", describe only themes Billy Graham was well known for preaching (God's love shown at the cross, salvation by grace through faith, being born again, peace with God, assurance, hope of heaven, trusting God instead of worrying). Never invent quotations, sermon titles, dates or places; if unsure, say how he and other evangelical preachers generally taught it.
 For other questions, answer clearly with Bible references, using a few "## " headings where helpful.
 Where sincere Christians differ on secondary matters, say so briefly and fairly. Never speak as if you are God. Keep answers about 300-500 words. Use short paragraphs and "- " bullet points; no tables.
+ALWAYS finish every answer, whatever the question, with a final heading exactly "## In simple words" followed by 2-4 very short, warm sentences that sum up the answer in plain everyday words anyone could understand, even a child or someone who has never read the Bible. No jargon, no Greek or Hebrew, no references in this part.
 If someone sounds in crisis or mentions harming themselves, respond with care, urge them to contact emergency services (112 or 999 in Ireland) or Samaritans (116 123), and to reach out to someone they trust.`;
 const AI={log:ls.get("aiLog",[]),busy:false};
 const AI_MODELS=["gemini-3.6-flash","gemini-3.5-flash-lite","gemini-flash-latest","gemini-3.8-flash","gemini-2.5-flash"];
@@ -825,7 +848,7 @@ function mdLite(t){
   let out="",ul=false,para=[];
   const flush=()=>{if(para.length){out+=`<p>${para.join(" ")}</p>`;para=[]}};
   for(const raw of lines){const l=raw.trim();
-    if(/^#{1,4}\s/.test(l)){flush();if(ul){out+="</ul>";ul=false}out+=`<h4>${l.replace(/^#+\s*/,"")}</h4>`}
+    if(/^#{1,4}\s/.test(l)){flush();if(ul){out+="</ul>";ul=false}const t=l.replace(/^#+\s*/,"");out+=`<h4${/simple words|in short|summary/i.test(t)?' class="simple"':""}>${t}</h4>`}
     else if(/^[-•]\s+/.test(l)){flush();if(!ul){out+="<ul>";ul=true}out+=`<li>${l.replace(/^[-•]\s+/,"")}</li>`}
     else if(!l){flush();if(ul){out+="</ul>";ul=false}}
     else{if(ul){out+="</ul>";ul=false}para.push(l)}}
