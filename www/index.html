@@ -175,6 +175,14 @@ body.sheet-open .scr,body.sel-open .scr,body.any-sheet .scr{display:none}
 .sl-ctl label{display:grid;gap:6px;font:500 14px Inter,sans-serif;color:var(--soft)}
 #sleepSheet.night .sl-ctl label{color:#6d6656}
 .sl-ctl input{width:100%;accent-color:#b89a5c}
+.player{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(72px + env(safe-area-inset-bottom));z-index:26;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px -8px var(--glow,rgba(0,0,0,.3));opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;font:500 14px Inter,sans-serif;color:var(--ink);white-space:nowrap}
+.player.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.player .pl-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:plp 1.6s ease-in-out infinite}
+.player.paused .pl-dot{animation:none;opacity:.4}
+@keyframes plp{50%{opacity:.35}}
+.player button{min-width:44px;height:44px;padding:0 16px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--gold)}
+.player button.pl-main{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.sl-btns{display:flex;gap:12px;justify-content:center}
 .sl-stop{margin-top:18px;padding:12px 24px;border-radius:999px;border:1px solid #2b2a33;color:#8f8672;background:#0b0b10;font:600 15px Inter,sans-serif}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
@@ -420,6 +428,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 </nav>
 <button class="fab" id="fab" aria-label="Ask about any scripture"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>Ask</button>
 <div class="scr" id="scr"><button id="scrPlay" aria-label="Auto-scroll"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Scroll</span></button><button id="scrDn" aria-label="Slower">−</button><b id="scrSp"></b><button id="scrUp" aria-label="Faster">+</button></div>
+<div class="player" id="player" role="region" aria-label="Read aloud controls"><span class="pl-dot"></span><span id="plTxt">Reading aloud</span><button class="pl-main" id="plPause">Pause</button><button id="plStop">Stop</button></div>
 <div class="toast" id="toast"></div>
 
 <script src="notes.js"></script>
@@ -613,7 +622,7 @@ async function pickVoice(){const mode=ls.get("voiceMode","man");const vs=await t
   return vs.find(v=>/GB|IE/i.test(v.lang)&&!MALE.test(v.name))||null}
 const voicePitch=()=>{const m=ls.get("voiceMode","man");if(m==="woman")return 1;if(m==="custom")return .9;return VOICES&&VOICES.some(v=>MALE.test(v.name))?.86:.7};
 function chunks(t,max=350,first=0){const parts=(t.match(/[^.!?;:]+[.!?;:]*["”’]?\s*/g)||[t]).map(x=>x.trim()).filter(Boolean);const out=[];let cur="";for(const p of parts){if((cur+" "+p).length>((first&&!out.length)?first:max)&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p}if(cur)out.push(cur);return out}
-function setSpeakIcon(on){const b=$("#speakBtn");if(b)b.style.color=on?"var(--gold)":"";if(b)b.style.filter=on?"drop-shadow(0 0 8px var(--glow))":""}
+function setSpeakIcon(on){setTimeout(paintPlayer,0);const b=$("#speakBtn");if(b)b.style.color=on?"var(--gold)":"";if(b)b.style.filter=on?"drop-shadow(0 0 8px var(--glow))":""}
 /* natural AI voice (Gemini TTS) */
 const AIV_MODELS=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-3.1-flash-tts-preview","gemini-2.5-flash-preview-tts"];
 const AIV={model:null,src:null,cache:new Map()};
@@ -642,16 +651,24 @@ async function aivSpeak(text,run,voice){const cs=chunks(text,700,220);let i=0;
     for(i=0;i<cs.length;i++){const buf=await next;if(run!==speakRun)return "";next=i+1<cs.length?aivFetch(cs[i+1],voice):null;if(next)next.catch(()=>{});await aivPlay(buf);if(run!==speakRun)return ""}
     return ""}
   catch(e){if(run!==speakRun)return "";toast(e.quota?"Natural voice limit reached for today, using the phone voice":"Natural voice unavailable right now, using the phone voice");return cs.slice(i).join(" ")}}
-function stopSpeak(){speakRun++;speaking=false;setSpeakIcon(false);if(AIV.src){try{AIV.src.stop()}catch{}AIV.src=null}if(MUS.auto)stopMusic();const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
+const PAUSE={on:false};
+async function holdPause(){while(PAUSE.on)await new Promise(r=>setTimeout(r,250))}
+function pauseSpeak(){if(PAUSE.on)return;PAUSE.on=true;try{MUS.ctx&&MUS.ctx.suspend()}catch{}const T=ttsNative();if(T&&!AIV.src){try{T.stop()}catch{}}if(window.speechSynthesis){try{speechSynthesis.pause()}catch{}}paintPlayer()}
+function resumeSpeak(){if(!PAUSE.on)return;PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}if(window.speechSynthesis){try{speechSynthesis.resume()}catch{}}paintPlayer()}
+function togglePause(){PAUSE.on?resumeSpeak():pauseSpeak()}
+function paintPlayer(){const sl=typeof SLP!=="undefined"&&SLP.on;const p=$("#player");if(p){p.classList.toggle("show",speaking&&!sl);p.classList.toggle("paused",PAUSE.on)}
+  const b=$("#plPause");if(b)b.textContent=PAUSE.on?"Play":"Pause";const t=$("#plTxt");if(t)t.textContent=PAUSE.on?"Paused":"Reading aloud";
+  const sp=$("#slPause");if(sp)sp.textContent=PAUSE.on?"Play":"Pause"}
+function stopSpeak(){speakRun++;speaking=false;if(PAUSE.on){PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}try{speechSynthesis.resume()}catch{}}setSpeakIcon(false);if(AIV.src){try{AIV.src.stop()}catch{}AIV.src=null}if(MUS.auto)stopMusic();const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
 async function speakText(text){
-  const run=++speakRun;speaking=true;setSpeakIcon(true);
+  const run=++speakRun;speaking=true;if(PAUSE.on){PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}}setSpeakIcon(true);
   if(ls.get("musRead",true)&&!MUS.on&&!(typeof SLP!=="undefined"&&SLP.on))startMusic(true);
   const T=ttsNative();const nv=aiVoice();
   if(nv!=="off"&&musInit()){MUS.ctx.resume&&MUS.ctx.resume();text=await aivSpeak(text,run,nv);if(run!==speakRun)return;
     if(!text){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic();return}}
   try{
     const V=await pickVoice();
-    if(T){for(const c of chunks(text)){if(run!==speakRun)return;await T.speak({text:c,lang:V?V.lang:"en-GB",voice:V?V.i:undefined,rate:window.__rateOverride||ls.get("rate",.75),pitch:voicePitch(),volume:1,category:"playback"})}}
+    if(T){const cs=chunks(text);for(let i=0;i<cs.length;i++){const c=cs[i];if(run!==speakRun)return;await holdPause();if(run!==speakRun)return;try{await T.speak({text:c,lang:V?V.lang:"en-GB",voice:V?V.i:undefined,rate:window.__rateOverride||ls.get("rate",.75),pitch:voicePitch(),volume:1,category:"playback"})}catch(e){if(!PAUSE.on)throw e}if(run!==speakRun)return;if(PAUSE.on){await holdPause();i--}}}
     else if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){
       await new Promise(res=>{const cs=chunks(text);cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="en-GB";u.rate=window.__rateOverride||ls.get("rate",.75);u.pitch=voicePitch();if(V){const sv=speechSynthesis.getVoices().find(x=>x.name===V.name);if(sv)u.voice=sv}if(i===cs.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})});
     }else{toast("Read aloud needs the latest version of the app");}
@@ -662,9 +679,11 @@ $("#speakBtn").onclick=()=>{
   if(speaking){stopSpeak();toast("Stopped");return}
   const words=S.sel.size?selText().txt:S.verses.map(([,t])=>t).join(" ");
   if(!words){toast("Nothing to read yet");return}
-  toast("Reading… tap the speaker again to stop");speakText(words);
+  speakText(words);
 };
 
+$("#plPause").onclick=togglePause;
+$("#plStop").onclick=()=>{stopSpeak();toast("Stopped")};
 /* sheets */
 function openSheet(id){document.body.classList.toggle("any-sheet",!!id);document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function closeSheets(){openSheet(null)}
@@ -1079,25 +1098,25 @@ function wireSleepCtl(){const r=$("#slRate"),g=$("#slGap");if(!r||!g)return;
   const show=()=>{const v=ls.get("slRate",.62);$("#slRateV").textContent=v<.5?"· very slow":v<.65?"· slow":v<.85?"· gentle":"· normal";$("#slGapV").textContent="· "+ls.get("slGap",18)+" sec"};
   r.value=ls.get("slRate",.62);g.value=ls.get("slGap",18);show();
   r.oninput=()=>{ls.set("slRate",+r.value);show()};g.oninput=()=>{ls.set("slGap",+g.value);show()}}
-async function waitGap(run,extra){const t0=Date.now();while(SLP.on&&run===SLP.run&&Date.now()-t0<ls.get("slGap",18)*1000+extra)await wait(400)}
+async function waitGap(run,extra){let t0=Date.now();while(SLP.on&&run===SLP.run&&Date.now()-t0<ls.get("slGap",18)*1000+extra){await wait(400);if(PAUSE.on)t0+=400}}
 async function startSleep(){
-  const run=++SLP.run;SLP.on=true;SLP.end=Date.now()+ls.get("slMins",30)*60000;
+  if(speaking||PAUSE.on)stopSpeak();const run=++SLP.run;SLP.on=true;SLP.end=Date.now()+ls.get("slMins",30)*60000;
   try{SLP.lock=navigator.wakeLock?await navigator.wakeLock.request("screen"):null}catch{SLP.lock=null}
   $("#sleepSheet").classList.add("night");
-  $("#sleepBody").innerHTML=`<div class="sl-run"><div class="sl-verse" id="slV"></div><div class="sl-ref" id="slR"></div><div class="sl-left" id="slL"></div><div class="sl-ctl"><label>Reading speed <span id="slRateV"></span><input type="range" id="slRate" min="0.4" max="1.1" step="0.05"></label><label>Pause between verses <span id="slGapV"></span><input type="range" id="slGap" min="5" max="60" step="1"></label></div><button class="sl-stop" id="slStop">Stop</button></div>`;
-  wireSleepCtl();
+  $("#sleepBody").innerHTML=`<div class="sl-run"><div class="sl-verse" id="slV"></div><div class="sl-ref" id="slR"></div><div class="sl-left" id="slL"></div><div class="sl-ctl"><label>Reading speed <span id="slRateV"></span><input type="range" id="slRate" min="0.4" max="1.1" step="0.05"></label><label>Pause between verses <span id="slGapV"></span><input type="range" id="slGap" min="5" max="60" step="1"></label></div><div class="sl-btns"><button class="sl-stop" id="slPause">Pause</button><button class="sl-stop" id="slStop">Stop</button></div></div>`;
+  wireSleepCtl();$("#slPause").onclick=togglePause;
   $("#slStop").onclick=()=>endSleep(true);
   const style=ls.get("slStyle","sleepy");
   if(style!=="none"){const prev=ls.get("musStyle","dreamy");ls.set("musStyle",style);if(MUS.on)stopMusic();await wait(MUS.ctx?2700:0);startMusic(false);ls.set("musStyle",prev)}
-  SLP.timer=setInterval(()=>{const left=Math.max(0,SLP.end-Date.now());const m=Math.ceil(left/60000);const el=$("#slL");if(el)el.textContent=left>0?`${m} min left`:"";if(left<=0)endSleep(false)},5000);
+  SLP.timer=setInterval(()=>{if(PAUSE.on){SLP.end+=5000;return}const left=Math.max(0,SLP.end-Date.now());const m=Math.ceil(left/60000);const el=$("#slL");if(el)el.textContent=left>0?`${m} min left`:"";if(left<=0)endSleep(false)},5000);
   const order=SLEEPV.slice().sort(()=>Math.random()-.5);let i=0;
   while(SLP.on&&run===SLP.run){
     const ref=order[i%order.length];i++;let t="";
     try{t=await getPassage(ref,S.tr)}catch{continue}
     const v=$("#slV"),r=$("#slR");if(!v)break;
-    v.classList.remove("show");r.classList.remove("show");await wait(3000);if(!SLP.on||run!==SLP.run)break;
+    v.classList.remove("show");r.classList.remove("show");await wait(3000);await holdPause();if(!SLP.on||run!==SLP.run)break;
     v.textContent=t;r.textContent=ref;v.classList.add("show");r.classList.add("show");
-    if(ls.get("slSpeak",true)){await wait(2500);if(!SLP.on||run!==SLP.run)break;window.__rateOverride=ls.get("slRate",.62);await speakText(t+". "+ref.replace(/(\d+):(\d+)-(\d+)/,"$1, verses $2 to $3").replace(/(\d+):(\d+)/,"$1, verse $2"));window.__rateOverride=0;await waitGap(run,0)}
+    if(ls.get("slSpeak",true)){await wait(2500);await holdPause();if(!SLP.on||run!==SLP.run)break;window.__rateOverride=ls.get("slRate",.62);await speakText(t+". "+ref.replace(/(\d+):(\d+)-(\d+)/,"$1, verses $2 to $3").replace(/(\d+):(\d+)/,"$1, verse $2"));window.__rateOverride=0;await waitGap(run,0)}
     else await waitGap(run,12000);
   }
 }
