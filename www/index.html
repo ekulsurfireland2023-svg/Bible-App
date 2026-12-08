@@ -1095,7 +1095,9 @@ const APP_BUILD=Number("__BUILD__")||0;
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(NATIVE){
   // the phone app updates itself, so no web caching inside it
-  if(/github\.io$/.test(location.hostname)){if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}else{
+  if(/github\.io$/.test(location.hostname)){if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{try{r.update()}catch{}}).catch(()=>{});let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded)return;reloaded=true;location.reload()});
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
+    fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(v=>{if(v.build>APP_BUILD&&!sessionStorage.getItem("rl"+v.build)){sessionStorage.setItem("rl"+v.build,1);location.reload()}}).catch(()=>{})}}else{
   try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()))}catch{}
   try{window.caches&&caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)))}catch{}}
   const U=window.Capacitor.Plugins.CapacitorUpdater;
