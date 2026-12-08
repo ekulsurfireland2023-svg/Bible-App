@@ -161,6 +161,17 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1
 .scr #scrDn,.scr #scrUp,.scr b{display:none}.scr.on #scrDn,.scr.on #scrUp,.scr.on b{display:flex}.scr.on #scrPlay span{display:none}
 .scr b{font:600 13px Inter,sans-serif;color:var(--soft);min-width:22px;justify-content:center}
 body.sheet-open .scr,body.sel-open .scr,body.any-sheet .scr{display:none}
+#sleepSheet.night{background:#000!important}
+#sleepSheet.night .sh{background:#000!important;opacity:.5}
+.sl-hero{text-align:center;padding:10px 6px 4px}.sl-hero .moon{width:84px;height:84px;margin:4px auto 14px;border-radius:50%;background:radial-gradient(circle at 62% 38%,transparent 34%,#f5e6c0 35%,#d8b46a 70%);box-shadow:0 0 60px 6px rgba(232,194,122,.25)}
+.sl-hero p{color:var(--soft);margin:0 0 6px}
+.sl-start{width:100%;min-height:60px;border-radius:999px;font:700 18px Inter,sans-serif;margin-top:18px;background:linear-gradient(135deg,#2a2f55,#1a1d38);color:#f1e7cf;border:1px solid rgba(232,194,122,.35);box-shadow:0 0 30px -8px rgba(232,194,122,.35)}
+.sl-run{min-height:calc(100vh - 220px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 8px}
+.sl-verse{font:400 25px/1.7 Literata,Georgia,serif;color:#cdbf9f;max-width:30ch;transition:opacity 3s ease;opacity:0}
+.sl-verse.show{opacity:.9}
+.sl-ref{margin-top:14px;font:600 13px Inter,sans-serif;color:#7b7260;letter-spacing:.08em;text-transform:uppercase;transition:opacity 3s;opacity:0}.sl-ref.show{opacity:.8}
+.sl-left{margin-top:34px;color:#5e574a;font:500 14px Inter,sans-serif}
+.sl-stop{margin-top:18px;padding:12px 24px;border-radius:999px;border:1px solid #2b2a33;color:#8f8672;background:#0b0b10;font:600 15px Inter,sans-serif}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 
@@ -330,7 +341,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
   <div class="row"><label for="voiceSel">Pick a voice</label><select id="voiceSel"><option value="">Automatic</option></select></div>
   <div class="row"><label for="rateIn">Reading speed</label><div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end"><input type="range" id="rateIn" min="0.4" max="1.2" step="0.05" style="width:55%;accent-color:var(--gold)"><span id="rateVal" style="min-width:42px;text-align:right"></span></div></div>
   <button class="big" id="rateTest" style="margin-top:6px;background:var(--card);color:var(--gold);border:1px solid var(--line)">Test the voice</button>
-  <div class="row"><label>Music style</label><select id="musStyleSel"><option value="angels">Angels praising</option><option value="heavenly">Heavenly choir</option><option value="waves">Lapping waves only</option><option value="sleepy">Sleepy piano</option><option value="dreamy">Dreamy piano and guitar</option></select></div>
+  <div class="row"><label>Music style</label><select id="musStyleSel"><option value="acoustic">Acoustic guitar</option><option value="angels">Angels praising</option><option value="heavenly">Heavenly choir</option><option value="waves">Lapping waves only</option><option value="sleepy">Sleepy piano</option><option value="dreamy">Dreamy piano and guitar</option></select></div>
   <div class="row"><label for="wavesOn">Gentle waves</label><input type="checkbox" id="wavesOn" style="width:26px;height:26px;accent-color:var(--gold)"></div>
   <div class="row"><label for="musVol">Music volume</label><input type="range" id="musVol" min="0.02" max="0.5" step="0.02" style="width:55%;accent-color:var(--gold)"></div>
   <div class="row"><label for="musRead">Music with read aloud</label><input type="checkbox" id="musRead" style="width:26px;height:26px;accent-color:var(--gold)"></div>
@@ -360,6 +371,12 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
   <div class="row"><label for="mkDark">Darken photo</label><input type="range" id="mkDark" min="0" max="80" value="35"></div>
   <button class="big" id="mkSave">Save or share image</button>
   <p class="note">Tap "Your photo" to pick any picture from your gallery.</p>
+</section>
+
+<!-- Sleep sheet -->
+<section class="sheet" id="sleepSheet">
+  <div class="sh"><h2>Fall asleep in peace</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="sleepBody"></div>
 </section>
 
 <!-- AI sheet -->
@@ -509,7 +526,20 @@ function guitar(t,m,vel){const c=MUS.ctx,sr=c.sampleRate,N=Math.round(sr/mhz(m))
   const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=.22*vel;const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=2400;s.connect(f);f.connect(g);g.connect(MUS.bus);s.start(t)}
 function bass(t,m){const c=MUS.ctx;const o=c.createOscillator();o.type="sine";o.frequency.value=mhz(m-12);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.4);g.gain.exponentialRampToValueAtTime(.001,t+6);o.connect(g);g.connect(MUS.bus);o.start(t);o.stop(t+6.2)}
 const musStyle=()=>ls.get("musStyle","dreamy");
-const barLen=()=>musStyle()==="sleepy"?10:musStyle()==="heavenly"?12:musStyle()==="angels"?8:6.4;
+const ACOU=[[43,50,55,59,62,67],[48,52,55,60,64,67],[38,45,50,54,57,62],[40,47,52,55,59,64],[45,52,57,60,64,69],[48,55,60,64,67,72],[43,47,50,55,59,62],[38,45,50,57,62,66]];
+function aguitar(t,m,vel){const c=MUS.ctx,sr=c.sampleRate,N=Math.round(sr/mhz(m)),len=Math.round(sr*3.2);const b=c.createBuffer(1,len,sr),d=b.getChannelData(0);
+  for(let i=0;i<N;i++)d[i]=(Math.random()*2-1)*.6*(1-i/N*.3);let prev=0;for(let i=N;i<len;i++){const v=(d[i-N]*.55+d[i-N+1]*.45)*.4992;d[i]=v*.85+prev*.15;prev=v}
+  const s=c.createBufferSource();s.buffer=b;const body=c.createBiquadFilter();body.type="peaking";body.frequency.value=190;body.Q.value=1.2;body.gain.value=6;
+  const air=c.createBiquadFilter();air.type="highshelf";air.frequency.value=3000;air.gain.value=-6;const g=c.createGain();g.gain.value=.9*vel;
+  const pan=c.createStereoPanner?c.createStereoPanner():null;s.connect(body);body.connect(air);air.connect(g);if(pan){pan.pan.value=(m-55)/40;g.connect(pan);pan.connect(MUS.bus)}else g.connect(MUS.bus);s.start(t)}
+function scheduleAcoustic(t){const E=.42,BAR=E*16,ch=ACOU[MUS.bar%ACOU.length];MUS.bar++;
+  const bassA=ch[0],bassB=ch[1],hi=[ch[3],ch[4],ch[5]];
+  for(let half=0;half<2;half++){const t0=t+half*E*8;
+    aguitar(t0,bassA,.9);aguitar(t0+E*2,bassB,.75);aguitar(t0+E*4,bassA,.8);aguitar(t0+E*6,bassB,.7);
+    aguitar(t0+E,hi[2],.55);aguitar(t0+E*3,hi[1],.5);aguitar(t0+E*5,hi[0],.5);aguitar(t0+E*7,hi[1],.45);
+    if(Math.random()<.5)aguitar(t0+E*4+.02,hi[2]+(Math.random()<.5?2:0),.5)}
+}
+const barLen=()=>musStyle()==="acoustic"?.42*16:musStyle()==="sleepy"?10:musStyle()==="heavenly"?12:musStyle()==="angels"?8:6.4;
 const ANGEL=[[50,57,62,66,69],[55,59,62,67,71],[57,61,64,69,73],[47,54,59,62,66],[55,59,62,67,74],[50,57,62,66,69],[52,59,64,67,71],[57,61,64,69,76]];
 function scheduleAngels(t){const BAR=8,ch=ANGEL[MUS.bar%ANGEL.length];MUS.bar++;
   bass(t,ch[0]);pad(t,ch[0]+12,BAR+1);
@@ -541,6 +571,7 @@ function scheduleBar(t){
   if(musStyle()==="sleepy")return scheduleSleepy(t);
   if(musStyle()==="heavenly")return scheduleHeavenly(t);
   if(musStyle()==="angels")return scheduleAngels(t);
+  if(musStyle()==="acoustic")return scheduleAcoustic(t);
   const BAR=6.4,ch=CHORDS[MUS.bar%CHORDS.length];MUS.bar++;
   bass(t,ch[0]);ch.slice(1,4).forEach(n=>pad(t,n,BAR));
   const up=ch.slice(1).map(n=>n+12);const beats=[0,.8,1.6,2.4,3.2,4.0,4.8,5.6];
@@ -553,7 +584,7 @@ function setMusicIcon(){const b=$("#musicBtn");if(b){b.style.color=MUS.on?"var(-
 function startMusic(auto){
   if(MUS.on)return;if(!musInit()){toast("Music isn't supported on this device");return}
   const c=MUS.ctx;c.resume&&c.resume();MUS.on=true;MUS.auto=!!auto;
-  const st=musStyle();MUS.warm.frequency.setValueAtTime(st==="sleepy"?1700:st==="heavenly"?3200:st==="angels"?4200:3800,c.currentTime);MUS.wet.gain.setValueAtTime(st==="sleepy"?.8:st==="heavenly"||st==="angels"?1:.55,c.currentTime);
+  const st=musStyle();MUS.warm.frequency.setValueAtTime(st==="acoustic"?6000:st==="sleepy"?1700:st==="heavenly"?3200:st==="angels"?4200:3800,c.currentTime);MUS.wet.gain.setValueAtTime(st==="acoustic"?.32:st==="sleepy"?.8:st==="heavenly"||st==="angels"?1:.55,c.currentTime);
   MUS.next=c.currentTime+.1;MUS.master.gain.cancelScheduledValues(c.currentTime);MUS.master.gain.setValueAtTime(MUS.master.gain.value,c.currentTime);MUS.master.gain.linearRampToValueAtTime(musVolume()*4,c.currentTime+3);
   musTick();MUS.timer=setInterval(musTick,1000);setMusicIcon();
   if(musStyle()==="waves"||ls.get("waves",true))wavesStart();
@@ -581,13 +612,13 @@ function setSpeakIcon(on){const b=$("#speakBtn");if(b)b.style.color=on?"var(--go
 function stopSpeak(){speakRun++;speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic();const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
 async function speakText(text){
   const run=++speakRun;speaking=true;setSpeakIcon(true);
-  if(ls.get("musRead",true)&&!MUS.on)startMusic(true);
+  if(ls.get("musRead",true)&&!MUS.on&&!(typeof SLP!=="undefined"&&SLP.on))startMusic(true);
   const T=ttsNative();
   try{
     const V=await pickVoice();
-    if(T){for(const c of chunks(text)){if(run!==speakRun)return;await T.speak({text:c,lang:V?V.lang:"en-GB",voice:V?V.i:undefined,rate:ls.get("rate",.75),pitch:voicePitch(),volume:1,category:"playback"})}}
+    if(T){for(const c of chunks(text)){if(run!==speakRun)return;await T.speak({text:c,lang:V?V.lang:"en-GB",voice:V?V.i:undefined,rate:window.__rateOverride||ls.get("rate",.75),pitch:voicePitch(),volume:1,category:"playback"})}}
     else if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){
-      await new Promise(res=>{const cs=chunks(text);cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="en-GB";u.rate=ls.get("rate",.75);u.pitch=voicePitch();if(V){const sv=speechSynthesis.getVoices().find(x=>x.name===V.name);if(sv)u.voice=sv}if(i===cs.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})});
+      await new Promise(res=>{const cs=chunks(text);cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="en-GB";u.rate=window.__rateOverride||ls.get("rate",.75);u.pitch=voicePitch();if(V){const sv=speechSynthesis.getVoices().find(x=>x.name===V.name);if(sv)u.voice=sv}if(i===cs.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})});
     }else{toast("Read aloud needs the latest version of the app");}
   }catch(e){if(run===speakRun)toast("Couldn't read aloud. Check your phone's text-to-speech settings.")}
   if(run===speakRun){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic()}
@@ -630,7 +661,7 @@ function showSaved(){
 }
 async function showHome(){
   const last=`${bk(S.b)[1]} ${S.c}`;
-  $("#homeBody").innerHTML=`<button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
+  $("#homeBody").innerHTML=`<button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
   <button class="item" data-q="PSA 23"><b>Psalm 23</b><p>The Lord is my shepherd</p></button>
   <button class="item" data-q="MAT 5"><b>Matthew 5</b><p>The Sermon on the Mount</p></button>
   <button class="item" data-q="1CO 13"><b>1 Corinthians 13</b><p>The love chapter</p></button>
@@ -638,6 +669,7 @@ async function showHome(){
   $("#cont").onclick=closeSheets;
   $("#surfCard").onclick=showHelp;
   $("#serCard").onclick=showSermons;
+  $("#sleepCard").onclick=showSleep;
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5);
@@ -985,6 +1017,55 @@ $("#scrDn").onclick=()=>{ls.set("scrSpeed",Math.max(1,scrSpeed()-1));scrPaint()}
 $("#main").addEventListener("touchstart",()=>{if(SCR.on){scrStop();toast("Scrolling paused")}},{passive:true});
 scrPaint();
 
+/* ===== fall asleep in peace ===== */
+const SLEEPV=["Psalm 4:8","Matthew 11:28","Psalm 23:1-3","John 14:27","Isaiah 26:3","Philippians 4:6-7","Psalm 3:5","Proverbs 3:24","Psalm 91:1-2","Psalm 121:3-4","Psalm 127:2","Psalm 46:10","Numbers 6:24-26","Psalm 62:1-2","Psalm 131:2","Deuteronomy 33:12","Psalm 29:11","2 Thessalonians 3:16","Isaiah 40:31","Romans 15:13"];
+const SLP={on:false,run:0,end:0,timer:null,lock:null};
+function showSleep(){
+  if(SLP.on){openSheet("sleepSheet");return}
+  $("#sleepSheet").classList.remove("night");
+  const mins=ls.get("slMins",30),style=ls.get("slStyle","sleepy"),speak=ls.get("slSpeak",true);
+  $("#sleepBody").innerHTML=`<div class="sl-hero"><div class="moon"></div><p>Lie down, breathe slowly, and let God's Word settle your heart.</p><p style="font-style:italic;font-family:Literata,serif">"In peace I will both lie down and sleep, for you alone, Lord, make me live in safety." (Psalm 4:8)</p></div>
+  <div class="row"><label for="slStyle">Music</label><select id="slStyle"><option value="sleepy">Sleepy piano</option><option value="acoustic">Acoustic guitar</option><option value="heavenly">Heavenly choir</option><option value="angels">Angels praising</option><option value="waves">Lapping waves only</option><option value="dreamy">Dreamy piano and guitar</option><option value="none">No music</option></select></div>
+  <div class="row"><label for="slSpeak">Read the verses softly</label><input type="checkbox" id="slSpeak" style="width:26px;height:26px;accent-color:var(--gold)"></div>
+  <div class="row"><label>Sleep timer</label><div class="seg" id="slMins" style="margin:0;max-width:62%;flex:1">${[15,30,45,60].map(m=>`<button data-m="${m}" class="${m===mins?"on":""}">${m}m</button>`).join("")}</div></div>
+  <button class="sl-start" id="slGo">Begin</button>
+  <p class="note">Turn your screen brightness right down. The screen stays on, very dim, while it plays, then everything fades out when the timer ends.</p>`;
+  $("#slStyle").value=style;$("#slSpeak").checked=speak;
+  $("#slStyle").onchange=e=>ls.set("slStyle",e.target.value);
+  $("#slSpeak").onchange=e=>ls.set("slSpeak",e.target.checked);
+  $$("#slMins button").forEach(b=>b.onclick=()=>{ls.set("slMins",+b.dataset.m);$$("#slMins button").forEach(x=>x.classList.toggle("on",x===b))});
+  $("#slGo").onclick=startSleep;
+  openSheet("sleepSheet");
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function startSleep(){
+  const run=++SLP.run;SLP.on=true;SLP.end=Date.now()+ls.get("slMins",30)*60000;
+  try{SLP.lock=navigator.wakeLock?await navigator.wakeLock.request("screen"):null}catch{SLP.lock=null}
+  $("#sleepSheet").classList.add("night");
+  $("#sleepBody").innerHTML=`<div class="sl-run"><div class="sl-verse" id="slV"></div><div class="sl-ref" id="slR"></div><div class="sl-left" id="slL"></div><button class="sl-stop" id="slStop">Stop</button></div>`;
+  $("#slStop").onclick=()=>endSleep(true);
+  const style=ls.get("slStyle","sleepy");
+  if(style!=="none"){const prev=ls.get("musStyle","dreamy");ls.set("musStyle",style);if(MUS.on)stopMusic();await wait(MUS.ctx?2700:0);startMusic(false);ls.set("musStyle",prev)}
+  SLP.timer=setInterval(()=>{const left=Math.max(0,SLP.end-Date.now());const m=Math.ceil(left/60000);const el=$("#slL");if(el)el.textContent=left>0?`${m} min left`:"";if(left<=0)endSleep(false)},5000);
+  const order=SLEEPV.slice().sort(()=>Math.random()-.5);let i=0;
+  while(SLP.on&&run===SLP.run){
+    const ref=order[i%order.length];i++;let t="";
+    try{t=await getPassage(ref,S.tr)}catch{continue}
+    const v=$("#slV"),r=$("#slR");if(!v)break;
+    v.classList.remove("show");r.classList.remove("show");await wait(3000);if(!SLP.on||run!==SLP.run)break;
+    v.textContent=t;r.textContent=ref;v.classList.add("show");r.classList.add("show");
+    if(ls.get("slSpeak",true)){await wait(2500);if(!SLP.on||run!==SLP.run)break;window.__rateOverride=Math.min(ls.get("rate",.75),.62);await speakText(t+". "+ref.replace(/(\d+):(\d+)-(\d+)/,"$1, verses $2 to $3").replace(/(\d+):(\d+)/,"$1, verse $2"));window.__rateOverride=0;await wait(18000)}
+    else await wait(30000);
+  }
+}
+async function endSleep(manual){
+  if(!SLP.on)return;SLP.on=false;SLP.run++;clearInterval(SLP.timer);stopSpeak();window.__rateOverride=0;
+  if(MUS.on){const c=MUS.ctx;MUS.master.gain.cancelScheduledValues(c.currentTime);MUS.master.gain.setValueAtTime(MUS.master.gain.value,c.currentTime);MUS.master.gain.linearRampToValueAtTime(0,c.currentTime+(manual?2:25));setTimeout(()=>stopMusic(),manual?2100:25500)}
+  try{SLP.lock&&SLP.lock.release()}catch{}SLP.lock=null;
+  const b=$("#sleepBody");if(b)b.innerHTML=`<div class="sl-run"><div class="sl-verse show">Sleep well. The Lord watches over you.</div><button class="sl-stop" id="slAgain">Start again</button></div>`;
+  const a=$("#slAgain");if(a)a.onclick=()=>{$("#sleepSheet").classList.remove("night");showSleep()};
+}
+
 /* settings */
 $("#trSel").onchange=e=>{S.tr=e.target.value;ls.set("tr",S.tr);load(S.b,S.c)};
 $("#fsUp").onclick=()=>{S.fs=Math.min(32,S.fs+1);ls.set("fs",S.fs);applyLook()};
@@ -1050,7 +1131,7 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
  mr.onchange=()=>ls.set("musRead",mr.checked);
  const wo=$("#wavesOn");wo.checked=ls.get("waves",true);wo.onchange=()=>{ls.set("waves",wo.checked);if(MUS.on){if(wo.checked)wavesStart();else if(musStyle()!=="waves")wavesStop()}};
  const ms=$("#musStyleSel");ms.value=musStyle();
- ms.onchange=()=>{ls.set("musStyle",ms.value);const names={angels:"Angels praising",heavenly:"Heavenly choir",waves:"Lapping waves",sleepy:"Sleepy piano",dreamy:"Dreamy music"};if(MUS.on){const a=MUS.auto;stopMusic();setTimeout(()=>startMusic(a),2700)}else startMusic(false);toast(names[ms.value]+" on")};}
+ ms.onchange=()=>{ls.set("musStyle",ms.value);const names={acoustic:"Acoustic guitar",angels:"Angels praising",heavenly:"Heavenly choir",waves:"Lapping waves",sleepy:"Sleepy piano",dreamy:"Dreamy music"};if(MUS.on){const a=MUS.auto;stopMusic();setTimeout(()=>startMusic(a),2700)}else startMusic(false);toast(names[ms.value]+" on")};}
 {const paint=()=>{const m=ls.get("voiceMode","man");$$("#voiceSeg button").forEach(b=>b.classList.toggle("on",b.dataset.vm===m||(m==="custom"&&false)))};paint();
  const say=async()=>{const V=await pickVoice();toast(V?("Voice: "+V.name):(ls.get("voiceMode","man")==="man"?"No male voice on this phone. Using a deeper setting.":"Using the phone's default voice"));if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want.")};
  $$("#voiceSeg button").forEach(b=>b.onclick=()=>{ls.set("voiceMode",b.dataset.vm);ls.set("voiceName","");$("#voiceSel").value="";paint();say()});
