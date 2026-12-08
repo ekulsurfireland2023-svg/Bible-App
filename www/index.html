@@ -341,7 +341,8 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
     <button data-th="dark" style="background:#15130f" aria-label="Dark"></button>
     <button data-th="easy" style="background:#f3ead6;box-shadow:inset 0 0 0 2px #c9b48c" aria-label="Easy read"></button>
     <button data-th="aura" style="background:radial-gradient(circle at 35% 30%,#8fd3ff,#1b3a8a 55%,#050a18);box-shadow:0 0 14px rgba(110,190,255,.6)" aria-label="Aura"></button></div></div>
-  <div class="row"><label>Voice</label><div class="seg" id="voiceSeg" style="margin:0;max-width:62%;flex:1"><button data-vm="man">Man (deep)</button><button data-vm="woman">Woman</button></div></div>
+  <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option><option value="off">Off (use the phone's voice)</option></select></div>
+  <div class="row"><label>Phone voice</label><div class="seg" id="voiceSeg" style="margin:0;max-width:62%;flex:1"><button data-vm="man">Man (deep)</button><button data-vm="woman">Woman</button></div></div>
   <div class="row"><label for="voiceSel">Pick a voice</label><select id="voiceSel"><option value="">Automatic</option></select></div>
   <div class="row"><label for="rateIn">Reading speed</label><div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end"><input type="range" id="rateIn" min="0.4" max="1.2" step="0.05" style="width:55%;accent-color:var(--gold)"><span id="rateVal" style="min-width:42px;text-align:right"></span></div></div>
   <button class="big" id="rateTest" style="margin-top:6px;background:var(--card);color:var(--gold);border:1px solid var(--line)">Test the voice</button>
@@ -611,13 +612,43 @@ async function pickVoice(){const mode=ls.get("voiceMode","man");const vs=await t
   if(mode==="man"){const gb=vs.filter(v=>/GB|IE/i.test(v.lang));return gb.find(v=>MALE.test(v.name))||vs.find(v=>MALE.test(v.name))||null}
   return vs.find(v=>/GB|IE/i.test(v.lang)&&!MALE.test(v.name))||null}
 const voicePitch=()=>{const m=ls.get("voiceMode","man");if(m==="woman")return 1;if(m==="custom")return .9;return VOICES&&VOICES.some(v=>MALE.test(v.name))?.86:.7};
-function chunks(t){const parts=(t.match(/[^.!?;:]+[.!?;:]*["”’]?\s*/g)||[t]).map(x=>x.trim()).filter(Boolean);const out=[];let cur="";for(const p of parts){if((cur+" "+p).length>350&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p}if(cur)out.push(cur);return out}
+function chunks(t,max=350,first=0){const parts=(t.match(/[^.!?;:]+[.!?;:]*["”’]?\s*/g)||[t]).map(x=>x.trim()).filter(Boolean);const out=[];let cur="";for(const p of parts){if((cur+" "+p).length>((first&&!out.length)?first:max)&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p}if(cur)out.push(cur);return out}
 function setSpeakIcon(on){const b=$("#speakBtn");if(b)b.style.color=on?"var(--gold)":"";if(b)b.style.filter=on?"drop-shadow(0 0 8px var(--glow))":""}
-function stopSpeak(){speakRun++;speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic();const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
+/* natural AI voice (Gemini TTS) */
+const AIV_MODELS=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-3.1-flash-tts-preview","gemini-2.5-flash-preview-tts"];
+const AIV={model:null,src:null,cache:new Map()};
+function aiVoice(){if(window.__phoneOnly)return "off";return ls.get("aikey","")?ls.get("aiVoice","Algieba"):"off"}
+function paceStyle(){const r=window.__rateOverride||ls.get("rate",.75);return r<.6?"Read very slowly, softly and peacefully, like a calm late-night Bible reading, with gentle pauses between sentences":r<.85?"Read slowly, warmly and reverently, like a gentle audiobook narrator reading Scripture":r<1.05?"Read warmly and naturally at a relaxed pace":"Read warmly at a natural, steady pace"}
+function b64bytes(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+async function aivDecode(bytes,mime){const c=MUS.ctx;
+  if((bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70)||/wav/i.test(mime||""))return await c.decodeAudioData(bytes.buffer.slice(0));
+  const rate=+((mime||"").match(/rate=(\d+)/)||[0,24000])[1];const n=bytes.length>>1,dv=new DataView(bytes.buffer),buf=c.createBuffer(1,n,rate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=dv.getInt16(i*2,true)/32768;return buf}
+function aivFetch(text,voice){const style=paceStyle();const ck=voice+"|"+style+"|"+text;if(AIV.cache.has(ck))return AIV.cache.get(ck);
+  const p=(async()=>{const key=ls.get("aikey","");const models=AIV.model?[AIV.model,...AIV_MODELS.filter(m=>m!==AIV.model)]:AIV_MODELS;let quota=false;
+    for(const m of models){const is38=/3\.8/.test(m);
+      const body=is38?{contents:[{role:"user",parts:[{text,speech_metadata:{style}}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{voice}}}}
+        :{contents:[{role:"user",parts:[{text:style+": "+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}};
+      let r;try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)})}catch(e){throw new Error("net")}
+      if(r.status===429){quota=true;continue}
+      if(!r.ok)continue;
+      const j=await r.json();const part=(((j.candidates||[])[0]||{}).content||{}).parts||[];const a=part.find(x=>x.inlineData||x.inline_data);if(!a)continue;
+      const inl=a.inlineData||a.inline_data;AIV.model=m;return await aivDecode(b64bytes(inl.data),inl.mimeType||inl.mime_type)}
+    const e=new Error(quota?"quota":"fail");e.quota=quota;throw e})();
+  p.catch(()=>AIV.cache.delete(ck));AIV.cache.set(ck,p);if(AIV.cache.size>40)AIV.cache.delete(AIV.cache.keys().next().value);return p}
+function aivPlay(buf){return new Promise(res=>{const c=MUS.ctx;c.resume&&c.resume();const s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1.15;s.connect(g);g.connect(c.destination);AIV.src=s;s.onended=()=>{if(AIV.src===s)AIV.src=null;res()};s.start()})}
+async function aivSpeak(text,run,voice){const cs=chunks(text,700,220);let i=0;
+  try{let next=aivFetch(cs[0],voice);
+    for(i=0;i<cs.length;i++){const buf=await next;if(run!==speakRun)return "";next=i+1<cs.length?aivFetch(cs[i+1],voice):null;if(next)next.catch(()=>{});await aivPlay(buf);if(run!==speakRun)return ""}
+    return ""}
+  catch(e){if(run!==speakRun)return "";toast(e.quota?"Natural voice limit reached for today, using the phone voice":"Natural voice unavailable right now, using the phone voice");return cs.slice(i).join(" ")}}
+function stopSpeak(){speakRun++;speaking=false;setSpeakIcon(false);if(AIV.src){try{AIV.src.stop()}catch{}AIV.src=null}if(MUS.auto)stopMusic();const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
 async function speakText(text){
   const run=++speakRun;speaking=true;setSpeakIcon(true);
   if(ls.get("musRead",true)&&!MUS.on&&!(typeof SLP!=="undefined"&&SLP.on))startMusic(true);
-  const T=ttsNative();
+  const T=ttsNative();const nv=aiVoice();
+  if(nv!=="off"&&musInit()){MUS.ctx.resume&&MUS.ctx.resume();text=await aivSpeak(text,run,nv);if(run!==speakRun)return;
+    if(!text){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic();return}}
   try{
     const V=await pickVoice();
     if(T){for(const c of chunks(text)){if(run!==speakRun)return;await T.speak({text:c,lang:V?V.lang:"en-GB",voice:V?V.i:undefined,rate:window.__rateOverride||ls.get("rate",.75),pitch:voicePitch(),volume:1,category:"playback"})}}
@@ -1147,10 +1178,11 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
  const ms=$("#musStyleSel");ms.value=musStyle();
  ms.onchange=()=>{ls.set("musStyle",ms.value);const names={acoustic:"Acoustic guitar",angels:"Angels praising",heavenly:"Heavenly choir",waves:"Lapping waves",sleepy:"Sleepy piano",dreamy:"Dreamy music"};if(MUS.on){const a=MUS.auto;stopMusic();setTimeout(()=>startMusic(a),2700)}else startMusic(false);toast(names[ms.value]+" on")};}
 {const paint=()=>{const m=ls.get("voiceMode","man");$$("#voiceSeg button").forEach(b=>b.classList.toggle("on",b.dataset.vm===m||(m==="custom"&&false)))};paint();
- const say=async()=>{const V=await pickVoice();toast(V?("Voice: "+V.name):(ls.get("voiceMode","man")==="man"?"No male voice on this phone. Using a deeper setting.":"Using the phone's default voice"));if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want.")};
+ const say=async()=>{const V=await pickVoice();toast(V?("Voice: "+V.name):(ls.get("voiceMode","man")==="man"?"No male voice on this phone. Using a deeper setting.":"Using the phone's default voice"));if(speaking)stopSpeak();window.__phoneOnly=true;speakText("The Lord is my shepherd; I shall not want.").finally(()=>window.__phoneOnly=false)};
  $$("#voiceSeg button").forEach(b=>b.onclick=()=>{ls.set("voiceMode",b.dataset.vm);ls.set("voiceName","");$("#voiceSel").value="";paint();say()});
  const fill=async()=>{const vs=await ttsVoices();const sel=$("#voiceSel");sel.innerHTML='<option value="">Automatic</option>'+vs.map(v=>`<option value="${esc(v.name)}">${MALE.test(v.name)?"Man · ":""}${esc(v.name.replace(/^en[-_]/i,"").slice(0,40))} (${esc(v.lang)})</option>`).join("")+(vs.length?"":'<option disabled>No English voices found</option>');sel.value=ls.get("voiceMode","man")==="custom"?ls.get("voiceName",""):""};
  $("#aaBtn").addEventListener("click",()=>setTimeout(fill,50));
+ {const av=$("#aiVoiceSel");av.value=ls.get("aiVoice","Algieba");av.onchange=()=>{ls.set("aiVoice",av.value);if(av.value!=="off"&&!ls.get("aikey","")){toast("Add your Gemini key in Ask first, then the natural voice works");return}if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures. He leads me beside still waters. He restores my soul.")}}
  $("#voiceSel").onchange=e=>{const v=e.target.value;if(v){ls.set("voiceMode","custom");ls.set("voiceName",v)}else{ls.set("voiceMode","man")}paint();say()};}
 applyLook();load(S.b,S.c);showHome();
 }
