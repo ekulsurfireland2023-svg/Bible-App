@@ -10,5 +10,10 @@
       "autoUpdate": false,
       "resetWhenUpdate": true
     }
+  },
+  "server": {
+    "url": "https://ekulsurfireland2023-svg.github.io/Bible-App/",
+    "errorPath": "offline.html",
+    "cleartext": false
   }
 }
