@@ -171,6 +171,10 @@ body.sheet-open .scr,body.sel-open .scr,body.any-sheet .scr{display:none}
 .sl-verse.show{opacity:.9}
 .sl-ref{margin-top:14px;font:600 13px Inter,sans-serif;color:#7b7260;letter-spacing:.08em;text-transform:uppercase;transition:opacity 3s;opacity:0}.sl-ref.show{opacity:.8}
 .sl-left{margin-top:34px;color:#5e574a;font:500 14px Inter,sans-serif}
+.sl-ctl{width:100%;max-width:420px;margin:26px auto 0;display:grid;gap:14px;text-align:left}
+.sl-ctl label{display:grid;gap:6px;font:500 14px Inter,sans-serif;color:var(--soft)}
+#sleepSheet.night .sl-ctl label{color:#6d6656}
+.sl-ctl input{width:100%;accent-color:#b89a5c}
 .sl-stop{margin-top:18px;padding:12px 24px;border-radius:999px;border:1px solid #2b2a33;color:#8f8672;background:#0b0b10;font:600 15px Inter,sans-serif}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
@@ -1028,21 +1032,29 @@ function showSleep(){
   <div class="row"><label for="slStyle">Music</label><select id="slStyle"><option value="sleepy">Sleepy piano</option><option value="acoustic">Acoustic guitar</option><option value="heavenly">Heavenly choir</option><option value="angels">Angels praising</option><option value="waves">Lapping waves only</option><option value="dreamy">Dreamy piano and guitar</option><option value="none">No music</option></select></div>
   <div class="row"><label for="slSpeak">Read the verses softly</label><input type="checkbox" id="slSpeak" style="width:26px;height:26px;accent-color:var(--gold)"></div>
   <div class="row"><label>Sleep timer</label><div class="seg" id="slMins" style="margin:0;max-width:62%;flex:1">${[15,30,45,60].map(m=>`<button data-m="${m}" class="${m===mins?"on":""}">${m}m</button>`).join("")}</div></div>
+  <div class="sl-ctl"><label>Reading speed <span id="slRateV"></span><input type="range" id="slRate" min="0.4" max="1.1" step="0.05"></label><label>Pause between verses <span id="slGapV"></span><input type="range" id="slGap" min="5" max="60" step="1"></label></div>
   <button class="sl-start" id="slGo">Begin</button>
   <p class="note">Turn your screen brightness right down. The screen stays on, very dim, while it plays, then everything fades out when the timer ends.</p>`;
   $("#slStyle").value=style;$("#slSpeak").checked=speak;
   $("#slStyle").onchange=e=>ls.set("slStyle",e.target.value);
   $("#slSpeak").onchange=e=>ls.set("slSpeak",e.target.checked);
   $$("#slMins button").forEach(b=>b.onclick=()=>{ls.set("slMins",+b.dataset.m);$$("#slMins button").forEach(x=>x.classList.toggle("on",x===b))});
+  wireSleepCtl();
   $("#slGo").onclick=startSleep;
   openSheet("sleepSheet");
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function wireSleepCtl(){const r=$("#slRate"),g=$("#slGap");if(!r||!g)return;
+  const show=()=>{const v=ls.get("slRate",.62);$("#slRateV").textContent=v<.5?"· very slow":v<.65?"· slow":v<.85?"· gentle":"· normal";$("#slGapV").textContent="· "+ls.get("slGap",18)+" sec"};
+  r.value=ls.get("slRate",.62);g.value=ls.get("slGap",18);show();
+  r.oninput=()=>{ls.set("slRate",+r.value);show()};g.oninput=()=>{ls.set("slGap",+g.value);show()}}
+async function waitGap(run,extra){const t0=Date.now();while(SLP.on&&run===SLP.run&&Date.now()-t0<ls.get("slGap",18)*1000+extra)await wait(400)}
 async function startSleep(){
   const run=++SLP.run;SLP.on=true;SLP.end=Date.now()+ls.get("slMins",30)*60000;
   try{SLP.lock=navigator.wakeLock?await navigator.wakeLock.request("screen"):null}catch{SLP.lock=null}
   $("#sleepSheet").classList.add("night");
-  $("#sleepBody").innerHTML=`<div class="sl-run"><div class="sl-verse" id="slV"></div><div class="sl-ref" id="slR"></div><div class="sl-left" id="slL"></div><button class="sl-stop" id="slStop">Stop</button></div>`;
+  $("#sleepBody").innerHTML=`<div class="sl-run"><div class="sl-verse" id="slV"></div><div class="sl-ref" id="slR"></div><div class="sl-left" id="slL"></div><div class="sl-ctl"><label>Reading speed <span id="slRateV"></span><input type="range" id="slRate" min="0.4" max="1.1" step="0.05"></label><label>Pause between verses <span id="slGapV"></span><input type="range" id="slGap" min="5" max="60" step="1"></label></div><button class="sl-stop" id="slStop">Stop</button></div>`;
+  wireSleepCtl();
   $("#slStop").onclick=()=>endSleep(true);
   const style=ls.get("slStyle","sleepy");
   if(style!=="none"){const prev=ls.get("musStyle","dreamy");ls.set("musStyle",style);if(MUS.on)stopMusic();await wait(MUS.ctx?2700:0);startMusic(false);ls.set("musStyle",prev)}
@@ -1054,8 +1066,8 @@ async function startSleep(){
     const v=$("#slV"),r=$("#slR");if(!v)break;
     v.classList.remove("show");r.classList.remove("show");await wait(3000);if(!SLP.on||run!==SLP.run)break;
     v.textContent=t;r.textContent=ref;v.classList.add("show");r.classList.add("show");
-    if(ls.get("slSpeak",true)){await wait(2500);if(!SLP.on||run!==SLP.run)break;window.__rateOverride=Math.min(ls.get("rate",.75),.62);await speakText(t+". "+ref.replace(/(\d+):(\d+)-(\d+)/,"$1, verses $2 to $3").replace(/(\d+):(\d+)/,"$1, verse $2"));window.__rateOverride=0;await wait(18000)}
-    else await wait(30000);
+    if(ls.get("slSpeak",true)){await wait(2500);if(!SLP.on||run!==SLP.run)break;window.__rateOverride=ls.get("slRate",.62);await speakText(t+". "+ref.replace(/(\d+):(\d+)-(\d+)/,"$1, verses $2 to $3").replace(/(\d+):(\d+)/,"$1, verse $2"));window.__rateOverride=0;await waitGap(run,0)}
+    else await waitGap(run,12000);
   }
 }
 async function endSleep(manual){
