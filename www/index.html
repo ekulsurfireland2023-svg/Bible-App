@@ -175,14 +175,24 @@ body.sheet-open .scr,body.sel-open .scr,body.any-sheet .scr{display:none}
 .sl-ctl label{display:grid;gap:6px;font:500 14px Inter,sans-serif;color:var(--soft)}
 #sleepSheet.night .sl-ctl label{color:#6d6656}
 .sl-ctl input{width:100%;accent-color:#b89a5c}
-.player{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(72px + env(safe-area-inset-bottom));z-index:26;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px -8px var(--glow,rgba(0,0,0,.3));opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;font:500 14px Inter,sans-serif;color:var(--ink);white-space:nowrap}
-.player.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
-.player .pl-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:plp 1.6s ease-in-out infinite}
-.player.paused .pl-dot{animation:none;opacity:.4}
+.rplayer{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(72px + env(safe-area-inset-bottom));z-index:26;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px -8px var(--glow,rgba(0,0,0,.3));opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;font:500 14px Inter,sans-serif;color:var(--ink);white-space:nowrap}
+.rplayer.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.rplayer .pl-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:plp 1.6s ease-in-out infinite}
+.rplayer.paused .pl-dot{animation:none;opacity:.4}
 @keyframes plp{50%{opacity:.35}}
-.player button{min-width:44px;height:44px;padding:0 16px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--gold)}
-.player button.pl-main{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.rplayer button{min-width:44px;height:44px;padding:0 16px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--gold)}
+.rplayer button.pl-main{background:var(--gold);color:var(--bg);border-color:var(--gold)}
 .sl-btns{display:flex;gap:12px;justify-content:center}
+.sun{width:84px;height:84px;margin:4px auto 14px;border-radius:50%;background:radial-gradient(circle,#fff6d8 0,#f7d68a 40%,#e8a54a 75%);box-shadow:0 0 70px 14px rgba(247,200,110,.35)}
+.mv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.mv p{margin:0 0 6px;font:400 1.05em/1.6 Literata,Georgia,serif}.mv small{color:var(--gold);font-weight:600}
+.chip{display:inline-block;font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:999px;padding:4px 10px;margin-bottom:10px}
+.ds h2.t{font:600 28px/1.2 Literata,Georgia,serif;margin:2px 0 6px}
+.ds .bigidea{font:italic 1.12em/1.55 Literata,Georgia,serif;border-left:3px solid var(--gold);padding:6px 0 6px 14px;margin:14px 0}
+.ds .pt small{display:block;color:var(--gold);font-weight:600;margin:-6px 0 6px}
+.ds ul{padding-left:20px}.ds li{margin-bottom:8px}
+.ntbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin:14px 0}
+.ntbox .row{border:0}
 .sl-stop{margin-top:18px;padding:12px 24px;border-radius:999px;border:1px solid #2b2a33;color:#8f8672;background:#0b0b10;font:600 15px Inter,sans-serif}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
@@ -349,6 +359,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
     <button data-th="dark" style="background:#15130f" aria-label="Dark"></button>
     <button data-th="easy" style="background:#f3ead6;box-shadow:inset 0 0 0 2px #c9b48c" aria-label="Easy read"></button>
     <button data-th="aura" style="background:radial-gradient(circle at 35% 30%,#8fd3ff,#1b3a8a 55%,#050a18);box-shadow:0 0 14px rgba(110,190,255,.6)" aria-label="Aura"></button></div></div>
+  <div id="ntAa"></div>
   <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option><option value="off">Off (use the phone's voice)</option></select></div>
   <div class="row"><label>Phone voice</label><div class="seg" id="voiceSeg" style="margin:0;max-width:62%;flex:1"><button data-vm="man">Man (deep)</button><button data-vm="woman">Woman</button></div></div>
   <div class="row"><label for="voiceSel">Pick a voice</label><select id="voiceSel"><option value="">Automatic</option></select></div>
@@ -405,6 +416,10 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 </section>
 
 <!-- Help sheet -->
+<section class="sheet" id="daySheet">
+  <div class="sh"><h2 id="dyTitle">Morning</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="dyBody" class="vd ds"></div>
+</section>
 <section class="sheet" id="helpSheet">
   <div class="sh"><h2 id="hpTitle">Help</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="hpBody"></div>
@@ -428,11 +443,12 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 </nav>
 <button class="fab" id="fab" aria-label="Ask about any scripture"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>Ask</button>
 <div class="scr" id="scr"><button id="scrPlay" aria-label="Auto-scroll"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Scroll</span></button><button id="scrDn" aria-label="Slower">−</button><b id="scrSp"></b><button id="scrUp" aria-label="Faster">+</button></div>
-<div class="player" id="player" role="region" aria-label="Read aloud controls"><span class="pl-dot"></span><span id="plTxt">Reading aloud</span><button class="pl-main" id="plPause">Pause</button><button id="plStop">Stop</button></div>
+<div class="rplayer" id="player" role="region" aria-label="Read aloud controls"><span class="pl-dot"></span><span id="plTxt">Reading aloud</span><button class="pl-main" id="plPause">Pause</button><button id="plStop">Stop</button></div>
 <div class="toast" id="toast"></div>
 
 <script src="notes.js"></script>
 <script src="sermons.js"></script>
+<script src="daily-sermons.js"></script>
 <script src="study/sea.js"></script>
 <script src="study/song.js"></script>
 <script src="study/worry.js"></script>
@@ -685,7 +701,7 @@ $("#speakBtn").onclick=()=>{
 $("#plPause").onclick=togglePause;
 $("#plStop").onclick=()=>{stopSpeak();toast("Stopped")};
 /* sheets */
-function openSheet(id){document.body.classList.toggle("any-sheet",!!id);document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
+function openSheet(id){document.body.classList.toggle("any-sheet",!!id);document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={daySheet:"home",booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function closeSheets(){openSheet(null)}
 $$("[data-close]").forEach(b=>b.onclick=closeSheets);
 $$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome();if(t==="help")showHelp();if(t==="sermons")showSermons()});
@@ -715,7 +731,8 @@ function showSaved(){
 }
 async function showHome(){
   const last=`${bk(S.b)[1]} ${S.c}`;
-  $("#homeBody").innerHTML=`<button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
+  const ds=dsToday();
+  $("#homeBody").innerHTML=`<button class="item" id="mornCard"><b>☀ Morning reflection</b><p>Beautiful verses to start your day, and verses to keep you safe</p></button><button class="item" id="dsCard"><b>Sermon of the day · ${esc(ds.topic)}</b><p>${esc(ds.t)} (${esc(ds.text)})</p></button><button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
   <button class="item" data-q="PSA 23"><b>Psalm 23</b><p>The Lord is my shepherd</p></button>
   <button class="item" data-q="MAT 5"><b>Matthew 5</b><p>The Sermon on the Mount</p></button>
   <button class="item" data-q="1CO 13"><b>1 Corinthians 13</b><p>The love chapter</p></button>
@@ -723,15 +740,111 @@ async function showHome(){
   $("#cont").onclick=closeSheets;
   $("#surfCard").onclick=showHelp;
   $("#serCard").onclick=showSermons;
-  $("#sleepCard").onclick=showSleep;
+  $("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#dsCard").onclick=()=>showDS(ds.id);
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
-  const d=new Date(),day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5);
+  const d=new Date(),day=dayNum(d);
   const [b,cv]=VOTD[day%VOTD.length].split(" "),[c,v]=cv.split(":").map(Number);
   const box=$("#votd p");
   try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;const ref=`${bk(b)[1]} ${c}:${v}`;$("#votd small").textContent=`Verse of the day · ${ref}`;$("#vRead").onclick=()=>{closeSheets();load(b,c,v)};$("#vShare").onclick=()=>shareText(`"${t}" — ${ref} (${TRN[S.tr]})`);$("#vImg").onclick=()=>openMaker(t,ref);votdScene=sceneFor(t,day);drawVotdBg()}
   catch{box.textContent="Connect to the internet to see today's verse."}
 }
+
+/* day helpers */
+function dayNum(d){return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5)}
+function dayAbs(d){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function spokenRef(r){return r.replace(/(\d+):(\d+)-(\d+)/,"$1, verses $2 to $3").replace(/(\d+):(\d+)/,"$1, verse $2")}
+async function listenRefs(refs,style){
+  if(speaking||PAUSE.on)stopSpeak();if(typeof SLP!=="undefined"&&SLP.on)endSleep(true);
+  toast("Getting the verses ready…");
+  const txts=await Promise.all(refs.map(r=>getPassage(r,S.tr).catch(()=>"")));
+  const text=refs.map((r,i)=>txts[i]?`${spokenRef(r)}. ${txts[i]}`:"").filter(Boolean).join(" ... ");
+  if(!text){toast("Connect to the internet to listen");return}
+  if(!MUS.on&&style!=="none"){const prev=ls.get("musStyle","dreamy");ls.set("musStyle",style);startMusic(true);ls.set("musStyle",prev)}
+  speakText(text)}
+
+/* morning reflection */
+const MORNV=["Lamentations 3:22-23","Psalm 5:3","Psalm 118:24","Psalm 143:8","Psalm 90:14","Isaiah 50:4","Psalm 59:16","Psalm 30:5","Zephaniah 3:17","Psalm 19:1","Isaiah 60:1","Mark 1:35","Psalm 63:1","Psalm 92:1-2","Psalm 46:5","Isaiah 33:2","Psalm 57:8","Romans 13:12","Isaiah 43:19","2 Corinthians 4:16"];
+const SAFEV=["Psalm 91:1-2","Psalm 91:11","Psalm 121:7-8","Isaiah 41:10","Deuteronomy 31:8","Psalm 46:1","Proverbs 18:10","2 Thessalonians 3:3","Psalm 32:7","Isaiah 43:2","Psalm 27:1","Numbers 6:24-26","Psalm 34:7","Psalm 5:11","Joshua 1:9","Psalm 125:2"];
+const MTHOUGHT=["His mercies are new this morning. Yesterday's failures don't get the first word today. God does.","Before the phone, before the news, before the waves report: give the first moment of the day to the One who made the day.","You don't walk into today alone. The Lord goes before you, walks beside you, and stands behind you.","Today is a gift you've never opened before. Ask God what He has prepared for you to do in it.","Whatever today holds, it is already held. Breathe in His peace and breathe out your worry.","God isn't waiting for you to get it all right today. He's inviting you to walk with Him in it.","The sun rose this morning because He told it to. The same faithful God is watching over you."];
+const MPRAYER="Good morning, Lord. Thank You for this new day and for Your mercies that are new every morning. I give You this day: my plans, my work, my words and my heart. Go before me and keep me safe. Guard my mind from fear and my heart from sin. Fill me with Your Holy Spirit, so that I can love people well and point them to You. Let me notice Your beauty in creation and Your hand in the small things. Whatever comes, I trust You. In Jesus' name, Amen.";
+function pickN(arr,n,seed){const out=[];for(let i=0;i<n&&i<arr.length;i++)out.push(arr[(seed*n+i)%arr.length]);return out}
+async function showMorning(){
+  const d=new Date(),seed=dayAbs(d),h=d.getHours();
+  const hi=h<12?"Good morning":h<18?"Good afternoon":"Good evening";
+  const mv=pickN(MORNV,5,seed),sv=pickN(SAFEV,5,seed);
+  $("#dyTitle").textContent="Morning";
+  $("#dyBody").innerHTML=`<div class="sl-hero"><div class="sun"></div><h2 class="t" style="font:600 26px Literata,Georgia,serif;margin:0 0 6px">${hi}</h2><p class="lead" style="font-family:Literata,serif;font-style:italic">${esc(MTHOUGHT[seed%MTHOUGHT.length])}</p></div>
+  <h3>Morning reflection</h3><div id="mvList">${mv.map(r=>`<div class="mv" data-r="${esc(r)}"><p>Loading…</p><small>${esc(r)}</small></div>`).join("")}</div>
+  <button class="big" id="mvListen">Listen to the morning verses</button>
+  <h3 style="margin-top:28px">Keep me safe today</h3><p class="lead">Promises of God's protection to carry with you through the day.</p>
+  <div id="svList">${sv.map(r=>`<div class="mv" data-r="${esc(r)}"><p>Loading…</p><small>${esc(r)}</small></div>`).join("")}</div>
+  <button class="big" id="svListen">Listen: verses to keep you safe</button>
+  <h3 style="margin-top:28px">A morning prayer</h3><p class="prayer">${esc(MPRAYER)}</p>
+  <button class="big" id="mpListen" style="background:var(--card);color:var(--gold);border:1px solid var(--line)">Pray it with me (listen)</button>
+  <h3 style="margin-top:28px">Verse of the day on your phone</h3>${notifHTML("ntM")}`;
+  wireNotif("ntM");
+  $("#mvListen").onclick=()=>listenRefs(mv,"acoustic");
+  $("#svListen").onclick=()=>listenRefs(sv,"heavenly");
+  $("#mpListen").onclick=()=>{if(speaking||PAUSE.on)stopSpeak();if(!MUS.on){const prev=ls.get("musStyle","dreamy");ls.set("musStyle","heavenly");startMusic(true);ls.set("musStyle",prev)}speakText(MPRAYER)};
+  openSheet("daySheet");$("#daySheet").scrollTop=0;
+  $$("#dyBody .mv").forEach(async el=>{const r=el.dataset.r;try{const t=await getPassage(r,S.tr);el.querySelector("p").textContent=t;el.onclick=()=>{const l=refToLoc(r);if(l){closeSheets();load(l.b,l.c,l.v)}}}catch{el.querySelector("p").textContent="Connect to the internet to see this verse."}});
+}
+
+/* sermon of the day */
+function dsToday(){const L=window.DSERMONS||[];return L[dayAbs(new Date())%L.length]||{id:"",topic:"",t:"",text:""}}
+function dsSpeech(x){return [x.t+". A sermon on "+x.topic+". From "+spokenRef(x.text)+".",x.big,x.intro,...x.pts.map((p,i)=>`Point ${i+1}. ${p[0]} ${spokenRef(p[1])}. ${p[2]}`),"What Billy Graham preached. "+x.bg,"What God says about "+x.topic+". "+x.god,"Living it out. "+x.apply.join(" "),"Let's pray. "+x.pr].join(" ... ")}
+function showDS(id){
+  const L=window.DSERMONS||[];const x=L.find(s=>s.id===id)||dsToday();const today=dsToday().id===x.id;
+  $("#dyTitle").textContent="Sermon";
+  const vid=x.vid&&(window.TOPIC_SERMON||{})[x.vid];
+  const toc=[["ds-intro","Introduction"],...x.pts.map((p,i)=>["ds-p"+i,"Point "+(i+1)]),["ds-bg","Billy Graham"],["ds-god","What God says"],["ds-apply","Living it out"],["ds-pr","Prayer"]];
+  $("#dyBody").innerHTML=`<span class="chip">${today?"Sermon of the day · ":""}${esc(x.topic)}</span><h2 class="t">${esc(x.t)}</h2><div class="rf">${esc(x.text)}</div>
+  <p class="bigidea">${esc(x.big)}</p>
+  <div class="acts"><button id="dsRead">Read passage</button><button id="dsShare">Share</button></div>
+  <button class="big" id="dsListen" style="margin:6px 0 10px">Listen to this sermon</button><button class="big" id="dsAsk" style="margin:0 0 16px;background:var(--card);color:var(--gold);border:1px solid var(--line)">Go deeper with AI</button>
+  <div class="toc">${toc.map(([k,t])=>`<button data-go="${k}">${t}</button>`).join("")}</div>
+  <h3 id="ds-intro">Introduction</h3><p>${esc(x.intro)}</p>
+  ${x.pts.map((p,i)=>`<div class="pt"><h3 id="ds-p${i}">${i+1}. ${esc(p[0])}</h3><small>${esc(p[1])}</small><p>${esc(p[2])}</p></div>`).join("")}
+  <h3 id="ds-bg">What Billy Graham preached</h3><p class="bgq">${esc(x.bg)}</p>
+  <h3 id="ds-god">What God says about ${esc(x.topic.toLowerCase())}</h3><p>${esc(x.god)}</p>
+  <h3 id="ds-apply">Living it out</h3><ul>${x.apply.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>
+  <h3 id="ds-pr">Let's pray</h3><p class="prayer">${esc(x.pr)}</p>
+  ${vid?`<button class="big" id="dsWatch" style="background:var(--card);color:var(--gold);border:1px solid var(--line)">▶ Watch Billy Graham preach on this</button>`:""}
+  <h3 style="margin-top:30px">All sermons</h3>${L.map(s=>`<button class="item" data-ds="${s.id}"><b>${esc(s.t)}</b><p>${esc(s.topic)} · ${esc(s.text)}</p></button>`).join("")}
+  <p class="note">Sermons written for this app from a born-again, evangelical perspective. A new one each day. The Billy Graham sections summarise themes he preached often, in our own words.</p>`;
+  $$("#dyBody [data-go]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
+  $$("#dyBody [data-ds]").forEach(b=>b.onclick=()=>showDS(b.dataset.ds));
+  $("#dsRead").onclick=()=>{const l=refToLoc(x.text);if(l){closeSheets();load(l.b,l.c,l.v)}};
+  $("#dsShare").onclick=()=>shareText(`${x.t} (${x.text})\n\n${x.big}`);
+  $("#dsListen").onclick=()=>{if(speaking){stopSpeak();return}speakText(dsSpeech(x))};
+  $("#dsAsk").onclick=()=>openAI(`Go deeper into the sermon "${x.t}" on ${x.text}, about ${x.topic}. Explain the passage in depth from a born-again evangelical perspective, with more scriptures, and what Billy Graham taught on it.`);
+  if(vid)$("#dsWatch").onclick=()=>playSermon(vid,()=>showDS(x.id));
+  openSheet("daySheet");$("#daySheet").scrollTop=0;
+}
+
+/* verse-of-the-day notifications */
+function LNP(){const C=window.Capacitor;const P=C&&C.Plugins;return C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.LocalNotifications?P.LocalNotifications:null}
+const APK_URL="https://github.com/ekulsurfireland2023-svg/Bible-App/releases/latest/download/Bible.apk";
+function notifHTML(id){return `<div class="ntbox" id="${id}"><div class="row"><label for="${id}On">Daily verse notification</label><input type="checkbox" id="${id}On" style="width:26px;height:26px;accent-color:var(--gold)"></div><div class="row"><label for="${id}Tm">Time</label><input type="time" id="${id}Tm" style="font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></div><p class="note" id="${id}Msg" style="margin:0 0 8px"></p></div>`}
+function wireNotif(id){const on=$("#"+id+"On"),tm=$("#"+id+"Tm"),msg=$("#"+id+"Msg");if(!on)return;
+  on.checked=ls.get("ntOn",false);tm.value=ls.get("ntTime","08:00");
+  const say=()=>{msg.innerHTML=!LNP()?`To get notifications, install the new version of the app once (it installs over the top, nothing is lost): <a href="${APK_URL}" style="color:var(--gold)">download Bible.apk</a>`:(on.checked?`A new verse arrives every day at ${esc(tm.value)}.`:"Turn on to get the verse of the day on your phone.")};say();
+  on.onchange=async()=>{if(!LNP()){on.checked=false;say();return}
+    if(on.checked){const L=LNP();let r;try{r=await L.requestPermissions()}catch{r={display:"denied"}}
+      if(r.display!=="granted"){on.checked=false;toast("Allow notifications for Bible in your phone's settings");say();return}}
+    ls.set("ntOn",on.checked);ls.set("ntDay",0);await scheduleNotifs(true);say();toast(on.checked?"Verse of the day notifications on":"Notifications off")};
+  tm.onchange=async()=>{ls.set("ntTime",tm.value||"08:00");ls.set("ntDay",0);await scheduleNotifs(true);say();if(on.checked)toast("Notification time set to "+tm.value)}}
+async function scheduleNotifs(force){const L=LNP();if(!L)return;
+  const today=dayAbs(new Date());if(!force&&ls.get("ntDay",0)===today)return;
+  try{const p=await L.getPending();const ids=(p.notifications||[]).map(n=>({id:n.id}));if(ids.length)await L.cancel({notifications:ids})}catch{}
+  if(!ls.get("ntOn",false)){ls.set("ntDay",today);return}
+  const [hh,mm]=String(ls.get("ntTime","08:00")).split(":").map(Number);const now=new Date();const list=[];
+  for(let k=0;k<21;k++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k,hh||8,mm||0,0);if(d<=now)continue;
+    const [b,cv]=VOTD[dayNum(d)%VOTD.length].split(" ");const ref=bk(b)[1]+" "+cv;let t="";try{t=await getPassage(ref,S.tr)}catch{}
+    list.push({id:7000+k,title:"Verse of the day · "+ref,body:t||"Tap to read today's verse",largeBody:t||undefined,summaryText:"Verse of the day",schedule:{at:d,allowWhileIdle:true},smallIcon:"ic_stat_bible",iconColor:"#E8C27A",extra:{go:"home"}})}
+  try{if(list.length)await L.schedule({notifications:list});ls.set("ntDay",today)}catch(e){toast("Couldn't set the notification")}}
+{const L=LNP();if(L){try{L.addListener("localNotificationActionPerformed",()=>setTimeout(showHome,300))}catch{}setTimeout(()=>scheduleNotifs(false),4000)}}
 
 /* go to reference */
 function parseRef(q){
@@ -1201,6 +1314,7 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
  $$("#voiceSeg button").forEach(b=>b.onclick=()=>{ls.set("voiceMode",b.dataset.vm);ls.set("voiceName","");$("#voiceSel").value="";paint();say()});
  const fill=async()=>{const vs=await ttsVoices();const sel=$("#voiceSel");sel.innerHTML='<option value="">Automatic</option>'+vs.map(v=>`<option value="${esc(v.name)}">${MALE.test(v.name)?"Man · ":""}${esc(v.name.replace(/^en[-_]/i,"").slice(0,40))} (${esc(v.lang)})</option>`).join("")+(vs.length?"":'<option disabled>No English voices found</option>');sel.value=ls.get("voiceMode","man")==="custom"?ls.get("voiceName",""):""};
  $("#aaBtn").addEventListener("click",()=>setTimeout(fill,50));
+ $("#aaBtn").addEventListener("click",()=>{$("#ntAa").innerHTML=notifHTML("ntA");wireNotif("ntA")});
  {const av=$("#aiVoiceSel");av.value=ls.get("aiVoice","Algieba");av.onchange=()=>{ls.set("aiVoice",av.value);if(av.value!=="off"&&!ls.get("aikey","")){toast("Add your Gemini key in Ask first, then the natural voice works");return}if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures. He leads me beside still waters. He restores my soul.")}}
  $("#voiceSel").onchange=e=>{const v=e.target.value;if(v){ls.set("voiceMode","custom");ls.set("voiceName",v)}else{ls.set("voiceMode","man")}paint();say()};}
 applyLook();load(S.b,S.c);showHome();
