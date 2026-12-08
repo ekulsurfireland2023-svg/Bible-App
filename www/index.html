@@ -9,6 +9,10 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bible">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=Cinzel:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -193,6 +197,7 @@ body.sheet-open .scr,body.sel-open .scr,body.any-sheet .scr{display:none}
 .ds ul{padding-left:20px}.ds li{margin-bottom:8px}
 .ntbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px;margin:14px 0}
 .ntbox .row{border:0}
+@media(min-width:820px){.sheet{padding-left:max(16px,calc(50% - 380px));padding-right:max(16px,calc(50% - 380px))}nav.tabs{padding-left:calc(50% - 380px);padding-right:calc(50% - 380px)}}
 .sl-stop{margin-top:18px;padding:12px 24px;border-radius:999px;border:1px solid #2b2a33;color:#8f8672;background:#0b0b10;font:600 15px Inter,sans-serif}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
@@ -359,6 +364,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
     <button data-th="dark" style="background:#15130f" aria-label="Dark"></button>
     <button data-th="easy" style="background:#f3ead6;box-shadow:inset 0 0 0 2px #c9b48c" aria-label="Easy read"></button>
     <button data-th="aura" style="background:radial-gradient(circle at 35% 30%,#8fd3ff,#1b3a8a 55%,#050a18);box-shadow:0 0 14px rgba(110,190,255,.6)" aria-label="Aura"></button></div></div>
+  <div id="getApp"></div>
   <div id="ntAa"></div>
   <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option><option value="off">Off (use the phone's voice)</option></select></div>
   <div class="row"><label>Phone voice</label><div class="seg" id="voiceSeg" style="margin:0;max-width:62%;flex:1"><button data-vm="man">Man (deep)</button><button data-vm="woman">Woman</button></div></div>
@@ -661,6 +667,7 @@ function aivFetch(text,voice){const style=paceStyle();const ck=voice+"|"+style+"
       const inl=a.inlineData||a.inline_data;AIV.model=m;return await aivDecode(b64bytes(inl.data),inl.mimeType||inl.mime_type)}
     const e=new Error(quota?"quota":"fail");e.quota=quota;throw e})();
   p.catch(()=>AIV.cache.delete(ck));AIV.cache.set(ck,p);if(AIV.cache.size>40)AIV.cache.delete(AIV.cache.keys().next().value);return p}
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
 function aivPlay(buf){return new Promise(res=>{const c=MUS.ctx;c.resume&&c.resume();const s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1.15;s.connect(g);g.connect(c.destination);AIV.src=s;s.onended=()=>{if(AIV.src===s)AIV.src=null;res()};s.start()})}
 async function aivSpeak(text,run,voice){const cs=chunks(text,700,220);let i=0;
   try{let next=aivFetch(cs[0],voice);
@@ -829,7 +836,9 @@ const APK_URL="https://github.com/ekulsurfireland2023-svg/Bible-App/releases/lat
 function notifHTML(id){return `<div class="ntbox" id="${id}"><div class="row"><label for="${id}On">Daily verse notification</label><input type="checkbox" id="${id}On" style="width:26px;height:26px;accent-color:var(--gold)"></div><div class="row"><label for="${id}Tm">Time</label><input type="time" id="${id}Tm" style="font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></div><p class="note" id="${id}Msg" style="margin:0 0 8px"></p></div>`}
 function wireNotif(id){const on=$("#"+id+"On"),tm=$("#"+id+"Tm"),msg=$("#"+id+"Msg");if(!on)return;
   on.checked=ls.get("ntOn",false);tm.value=ls.get("ntTime","08:00");
-  const say=()=>{msg.innerHTML=!LNP()?`To get notifications, install the new version of the app once (it installs over the top, nothing is lost): <a href="${APK_URL}" style="color:var(--gold)">download Bible.apk</a>`:(on.checked?`A new verse arrives every day at ${esc(tm.value)}.`:"Turn on to get the verse of the day on your phone.")};say();
+  const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),AND=/Android/i.test(navigator.userAgent);
+  if(!LNP()&&!AND){on.closest('.row').style.display='none';tm.closest('.row').style.display='none'}
+  const say=()=>{msg.innerHTML=!LNP()&&!AND?(IOS?"Phone notifications are only in the Android app for now. On iPhone, add the app to your Home Screen and open Morning each day.":"Phone notifications work in the Android app."):!LNP()?`To get notifications, install the new version of the app once (it installs over the top, nothing is lost): <a href="${APK_URL}" style="color:var(--gold)">download Bible.apk</a>`:(on.checked?`A new verse arrives every day at ${esc(tm.value)}.`:"Turn on to get the verse of the day on your phone.")};say();
   on.onchange=async()=>{if(!LNP()){on.checked=false;say();return}
     if(on.checked){const L=LNP();let r;try{r=await L.requestPermissions()}catch{r={display:"denied"}}
       if(r.display!=="granted"){on.checked=false;toast("Allow notifications for Bible in your phone's settings");say();return}}
@@ -1314,7 +1323,10 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
  $$("#voiceSeg button").forEach(b=>b.onclick=()=>{ls.set("voiceMode",b.dataset.vm);ls.set("voiceName","");$("#voiceSel").value="";paint();say()});
  const fill=async()=>{const vs=await ttsVoices();const sel=$("#voiceSel");sel.innerHTML='<option value="">Automatic</option>'+vs.map(v=>`<option value="${esc(v.name)}">${MALE.test(v.name)?"Man · ":""}${esc(v.name.replace(/^en[-_]/i,"").slice(0,40))} (${esc(v.lang)})</option>`).join("")+(vs.length?"":'<option disabled>No English voices found</option>');sel.value=ls.get("voiceMode","man")==="custom"?ls.get("voiceName",""):""};
  $("#aaBtn").addEventListener("click",()=>setTimeout(fill,50));
- $("#aaBtn").addEventListener("click",()=>{$("#ntAa").innerHTML=notifHTML("ntA");wireNotif("ntA")});
+ $("#aaBtn").addEventListener("click",()=>{$("#ntAa").innerHTML=notifHTML("ntA");wireNotif("ntA");
+  const g=$("#getApp");const N=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform();const SA=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/i.test(navigator.userAgent);
+  g.innerHTML=N||SA?"":`<div class="ntbox" style="padding:12px 14px"><b>Get the app</b><p class="note" style="margin:6px 0 0">${ios?"On iPhone: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. The Bible opens full screen like an app and updates itself.":and?`On Android: <a href="${APK_URL}" style="color:var(--gold)">download Bible.apk</a> for the full app with notifications.`:"Bookmark this page, or install it from your browser's menu (Install app). Open it on your iPhone in Safari and tap Share, then Add to Home Screen."}</p></div>`});
  {const av=$("#aiVoiceSel");av.value=ls.get("aiVoice","Algieba");av.onchange=()=>{ls.set("aiVoice",av.value);if(av.value!=="off"&&!ls.get("aikey","")){toast("Add your Gemini key in Ask first, then the natural voice works");return}if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures. He leads me beside still waters. He restores my soul.")}}
  $("#voiceSel").onchange=e=>{const v=e.target.value;if(v){ls.set("voiceMode","custom");ls.set("voiceName",v)}else{ls.set("voiceMode","man")}paint();say()};}
 applyLook();load(S.b,S.c);showHome();
