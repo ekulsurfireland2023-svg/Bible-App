@@ -270,6 +270,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 .msga h4{font:600 14px Cinzel,Literata,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:16px 0 6px;text-shadow:0 0 12px var(--glow)}
 .msga h4:first-child{margin-top:0}
 .msga p{margin:0 0 10px}.msga ul{margin:0 0 10px;padding-left:20px}
+.msga .say2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.msga .say2 button{min-height:44px;padding:0 16px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent)}.msga .say2 button[data-say1]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1408;border:0;box-shadow:0 6px 20px -10px var(--glow)}
 .msga .acts2{display:flex;gap:8px;margin-top:8px}.msga .acts2 button{font:600 13px Inter,sans-serif;color:var(--soft);padding:6px 2px;min-height:34px}
 .typing{display:inline-flex;gap:5px;padding:4px 0}.typing i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--glow);animation:blink 1.2s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
@@ -1111,7 +1112,7 @@ function aiView(){
    $("#keySave").onclick=()=>{const k=$("#keyIn").value.trim();if(k.length<20){toast("That key looks too short");return}ls.set("aikey",k);aiView()};return}
   const chips=["Go deeper on Psalm 23:1","What does it mean to be born again?","Explain John 14:27","How can I be sure I'm saved?","What does the Bible say about the sea?"];
   $("#aiBody").innerHTML=`<div class="ai-hero"><div class="ai-orb"></div><h3>Ask the Word</h3><p>Any verse, any question, answered from a born-again evangelical perspective.</p>${AI.log.length?"":`<div class="chips">${chips.map(c=>`<button data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>`}</div>
-  <div id="aiLog">${AI.log.map(m=>m.r==="user"?`<div class="msgq">${esc(m.t)}</div>`:`<div class="msga">${mdLite(m.t)}<div class="acts2"><button data-copy>Copy</button><button data-share>Share</button><button data-say>Listen</button></div></div>`).join("")}</div>
+  <div id="aiLog">${AI.log.map(m=>m.r==="user"?`<div class="msgq">${esc(m.t)}</div>`:`<div class="msga"><div class="say2"><button data-say1>🔊 Read it to me</button>${/in simple words/i.test(m.t)?"<button data-say2>Just the simple summary</button>":""}</div>${mdLite(m.t)}<div class="acts2"><button data-copy>Copy</button><button data-share>Share</button><button data-say>Listen</button></div></div>`).join("")}</div>
   <div class="composer"><textarea id="aiIn" rows="1" placeholder="Ask about any verse or question…"></textarea><button id="aiSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   <div class="ai-foot"><button id="aiClear">${AI.log.length?"Start a new conversation":""}</button><button id="aiKey">Change AI key</button></div>
   <p class="note">AI answers can make mistakes. Always weigh them against Scripture itself.</p>`;
@@ -1124,9 +1125,13 @@ function aiView(){
   $$("#aiLog .msga").forEach((el,i)=>{const msgs=AI.log.filter(m=>m.r!=="user");const t=(msgs[i]||{}).t||"";
     el.querySelector("[data-copy]").onclick=async()=>{try{await navigator.clipboard.writeText(t);toast("Copied")}catch{toast("Couldn't copy")}};
     el.querySelector("[data-share]").onclick=()=>shareText(t);
-    el.querySelector("[data-say]").onclick=()=>{if(speaking){stopSpeak();return}speakText(t.replace(/#+\s*/g,"").replace(/\*+/g,""))}});
+    const read=x=>{if(speaking||PAUSE.on)stopSpeak();speakText(sayClean(x))};
+    el.querySelector("[data-say]").onclick=()=>read(t);
+    el.querySelector("[data-say1]").onclick=()=>read(t);
+    const s2=el.querySelector("[data-say2]");if(s2)s2.onclick=()=>{const m=t.split(/^.*in simple words.*$/im);read("In simple words. "+(m[m.length-1]||t))}});
   const sh=$("#aiSheet");setTimeout(()=>{sh.scrollTop=sh.scrollHeight},30);
 }
+function sayClean(t){return t.replace(/```[\s\S]*?```/g,"").replace(/^#+\s*(.*)$/gm,"$1.").replace(/\*+|_{2,}|`/g,"").replace(/^\s*[-•]\s+/gm,"").replace(/^\s*\d+\.\s+/gm,"").replace(/\[(.*?)\]\(.*?\)/g,"$1").replace(/\n{2,}/g," ... ").replace(/\n/g," ").replace(/\.\.\s*$/,".")}
 function openAI(prefill){openSheet("aiSheet");aiView();if(prefill&&ls.get("aikey",""))aiAsk(prefill)}
 async function aiCall(contents,onText){
   const key=ls.get("aikey","");let last;
