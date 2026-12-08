@@ -400,7 +400,8 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
   <div class="row"><label>Position</label><div class="seg" id="mkPos"><button data-p="top">Top</button><button data-p="mid" class="on">Middle</button><button data-p="bot">Bottom</button></div></div>
   <div class="row"><label>Lettering</label><div class="seg" id="mkFont"><button data-f="serif" class="on">Classic</button><button data-f="sans">Modern</button></div></div>
   <div class="row"><label for="mkDark">Darken photo</label><input type="range" id="mkDark" min="0" max="80" value="35"></div>
-  <button class="big" id="mkSave">Save or share image</button>
+  <div class="row" id="mkVotdRow" hidden><label for="mkVotdKeep">Use my photo for the verse of the day every day</label><input type="checkbox" id="mkVotdKeep" style="width:26px;height:26px;accent-color:var(--gold);flex:none"></div>
+  <button class="big" id="mkSave">Share or save image</button>
   <p class="note">Tap "Your photo" to pick any picture from your gallery.</p>
 </section>
 
@@ -435,7 +436,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 <!-- Home sheet -->
 <section class="sheet" id="homeSheet">
   <div class="sh"><h2>Today</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="votd" id="votd"><canvas id="votdBg"></canvas><small>Verse of the day</small><p>Loading…</p><div class="vact"><button id="vRead">Read</button><button id="vImg">Make image</button><button id="vShare">Share</button></div></div>
+  <div class="votd" id="votd"><canvas id="votdBg"></canvas><small>Verse of the day</small><p>Loading…</p><div class="vact"><button id="vRead">Read</button><button id="vImg">Change picture</button><button id="vShare">Share</button></div></div>
   <div class="go"><input id="goIn" placeholder="Go to… e.g. John 3:16 or Psalm 23" autocomplete="off"><button id="goBtn">Go</button></div>
   <div id="homeBody"></div>
 </section>
@@ -754,7 +755,7 @@ async function showHome(){
   const d=new Date(),day=dayNum(d);
   const [b,cv]=VOTD[day%VOTD.length].split(" "),[c,v]=cv.split(":").map(Number);
   const box=$("#votd p");
-  try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;const ref=`${bk(b)[1]} ${c}:${v}`;$("#votd small").textContent=`Verse of the day · ${ref}`;$("#vRead").onclick=()=>{closeSheets();load(b,c,v)};$("#vShare").onclick=()=>shareText(`"${t}" — ${ref} (${TRN[S.tr]})`);$("#vImg").onclick=()=>openMaker(t,ref);votdScene=sceneFor(t,day);drawVotdBg()}
+  try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;const ref=`${bk(b)[1]} ${c}:${v}`;$("#votd small").textContent=`Verse of the day · ${ref}`;$("#vRead").onclick=()=>{closeSheets();load(b,c,v)};$("#vShare").onclick=()=>shareVotd(t,ref);$("#vImg").onclick=()=>openMaker(t,ref,true);votdScene=sceneFor(t,day);await votdPhotoImg();drawVotdBg()}
   catch{box.textContent="Connect to the internet to see today's verse."}
 }
 
@@ -984,7 +985,7 @@ const SCENES={
 const SCENE_IDS=Object.keys(SCENES);
 function sceneFor(t,day){t=(t||"").toLowerCase();const k=[[/shepherd|pasture|green|sheep|still waters/,"hills"],[/light|lamp|sun|morning|new every|dawn/,"rays"],[/sea|water|waves|storm|river/,"sea"],[/night|star|heaven|darkness/,"stars"],[/eagle|strength|mountain|hills|rock|fortress|refuge/,"mount"],[/tree|fruit|root|grow|seed/,"forest"],[/hope|future|plan|joy|peace/,"dawn"]];for(const[r,s]of k)if(r.test(t))return s;return SCENE_IDS[day%SCENE_IDS.length]}
 let votdScene="dawn";
-function drawVotdBg(){const c=$("#votdBg");if(!c)return;const r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);c.width=Math.max(1,r.width*dpr);c.height=Math.max(1,r.height*dpr);const x=c.getContext("2d");SCENES[votdScene].d(x,c.width,c.height);x.fillStyle=grad(x,0,c.height,[[0,"rgba(0,0,0,.05)"],[.45,"rgba(0,0,0,.15)"],[1,"rgba(0,0,0,.6)"]]);x.fillRect(0,0,c.width,c.height)}
+function drawVotdBg(){const c=$("#votdBg");if(!c)return;const r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);c.width=Math.max(1,r.width*dpr);c.height=Math.max(1,r.height*dpr);const x=c.getContext("2d");if(VOTDIMG&&ls.get("votdPhoto","")){const im=VOTDIMG,k=Math.max(c.width/im.width,c.height/im.height);x.drawImage(im,(c.width-im.width*k)/2,(c.height-im.height*k)/2,im.width*k,im.height*k)}else SCENES[votdScene].d(x,c.width,c.height);x.fillStyle=grad(x,0,c.height,[[0,"rgba(0,0,0,.05)"],[.45,"rgba(0,0,0,.15)"],[1,"rgba(0,0,0,.6)"]]);x.fillRect(0,0,c.width,c.height)}
 addEventListener("resize",()=>{if($("#homeSheet").classList.contains("open"))drawVotdBg()});
 
 /* ===== verse image maker ===== */
@@ -1005,12 +1006,14 @@ function drawMaker(){
 }
 function renderBgs(){
   $("#bgs").innerHTML=`<button class="ph ${MK.photo?"on":""}" id="phBtn">Your<br>photo</button>`+SCENE_IDS.map(id=>`<button data-bg="${id}" class="${!MK.photo&&MK.bg===id?"on":""}" aria-label="${SCENES[id].n}"><canvas width="128" height="160"></canvas></button>`).join("");
-  $$("#bgs [data-bg]").forEach(b=>{SCENES[b.dataset.bg].d(b.querySelector("canvas").getContext("2d"),128,160);b.onclick=()=>{MK.photo=null;MK.bg=b.dataset.bg;renderBgs();drawMaker()}});
+  $$("#bgs [data-bg]").forEach(b=>{SCENES[b.dataset.bg].d(b.querySelector("canvas").getContext("2d"),128,160);b.onclick=()=>{MK.photo=null;MK.bg=b.dataset.bg;renderBgs();drawMaker();if(MK.votd&&$("#mkVotdKeep").checked){$("#mkVotdKeep").checked=false;ls.set("votdPhoto","");VOTDIMG=null}}});
   $("#phBtn").onclick=()=>$("#photoIn").click();
 }
-$("#photoIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{MK.photo=im;if(MK.dark<35)MK.dark=35;$("#mkDark").value=MK.dark;renderBgs();drawMaker()};im.onerror=()=>toast("Couldn't open that photo");im.src=url;e.target.value=""};
-async function openMaker(txt,ref){
-  MK.txt=txt;MK.ref=ref;MK.photo=null;MK.bg=sceneFor(txt,Date.now()/864e5|0);
+$("#photoIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{MK.photo=im;if(MK.dark<35)MK.dark=35;$("#mkDark").value=MK.dark;renderBgs();drawMaker();if(MK.votd&&$("#mkVotdKeep").checked)keepVotdPhoto()};im.onerror=()=>toast("Couldn't open that photo");im.src=url;e.target.value=""};
+async function openMaker(txt,ref,votd){
+  if(votd){await prepVotdMaker(txt,ref);$("#mkDark").value=MK.dark;$$("#mkPos button").forEach(y=>y.classList.toggle("on",y.dataset.p===MK.pos));$$("#mkFont button").forEach(y=>y.classList.toggle("on",y.dataset.f===MK.font))}
+  else{MK.votd=false;MK.txt=txt;MK.ref=ref;MK.photo=null;MK.bg=sceneFor(txt,Date.now()/864e5|0)}
+  $("#mkVotdRow").hidden=!MK.votd;$("#mkVotdKeep").checked=!!(MK.votd&&ls.get("votdPhoto",""));
   $("#mkTxt").value=txt;$("#mkRef").value=ref;renderBgs();openSheet("mkSheet");$("#mkSheet").scrollTop=0;
   try{await Promise.all([document.fonts.load('400 60px Literata'),document.fonts.load('600 60px Inter')])}catch{}
   drawMaker();
@@ -1022,7 +1025,7 @@ $("#mkDn").onclick=()=>{MK.scale=Math.max(.6,MK.scale-.1);drawMaker()};
 $$("#mkPos button").forEach(b=>b.onclick=()=>{MK.pos=b.dataset.p;$$("#mkPos button").forEach(y=>y.classList.toggle("on",y===b));drawMaker()});
 $$("#mkFont button").forEach(b=>b.onclick=()=>{MK.font=b.dataset.f;$$("#mkFont button").forEach(y=>y.classList.toggle("on",y===b));drawMaker()});
 $("#mkDark").oninput=e=>{MK.dark=+e.target.value;drawMaker()};
-$("#mkSave").onclick=async()=>{
+async function shareCanvas(){
   const c=$("#mkC"),name=`verse-${Date.now()}.jpg`,dataUrl=c.toDataURL("image/jpeg",.92);
   const P=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?window.Capacitor.Plugins:null;
   try{
@@ -1031,7 +1034,15 @@ $("#mkSave").onclick=async()=>{
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
     const a=document.createElement("a");a.href=dataUrl;a.download=name;document.body.appendChild(a);a.click();a.remove();toast("Image saved")
   }catch(err){if(!(err&&/cancel|abort/i.test(String(err.message||err))))toast("Couldn't save the image")}
-};
+}
+$("#mkSave").onclick=()=>{if(MK.votd&&$("#mkVotdKeep").checked&&MK.photo)ls.set("votdStyle",{scale:MK.scale,pos:MK.pos,font:MK.font,dark:MK.dark});shareCanvas()};
+function photoData(im){const m=1350,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.85)}
+function keepVotdPhoto(){if(!MK.photo)return;try{localStorage.setItem("bible.votdPhoto",JSON.stringify(photoData(MK.photo)));ls.set("votdStyle",{scale:MK.scale,pos:MK.pos,font:MK.font,dark:MK.dark});VOTDIMG=null;toast("Your photo is now your verse of the day background")}catch{toast("That photo is too big to keep. Try a smaller one.")}}
+$("#mkVotdKeep").onchange=e=>{if(e.target.checked){if(!MK.photo){e.target.checked=false;toast("Tap Your photo first and pick a picture");return}keepVotdPhoto()}else{ls.set("votdPhoto","");VOTDIMG=null;toast("Back to the daily picture")}};
+let VOTDIMG=null;
+function votdPhotoImg(){return new Promise(r=>{if(VOTDIMG)return r(VOTDIMG);const d=ls.get("votdPhoto","");if(!d)return r(null);const im=new Image();im.onload=()=>{VOTDIMG=im;r(im)};im.onerror=()=>r(null);im.src=d})}
+async function prepVotdMaker(t,ref){MK.txt=t;MK.ref=ref;MK.votd=true;const st=ls.get("votdStyle",null);if(st)Object.assign(MK,st);MK.photo=await votdPhotoImg();MK.bg=votdScene}
+async function shareVotd(t,ref){toast("Making your verse picture…");await prepVotdMaker(t,ref);try{await Promise.all([document.fonts.load('400 60px Literata'),document.fonts.load('600 60px Inter')])}catch{}drawMaker();await shareCanvas()}
 $("#imBtn").onclick=()=>{const s=selText();openMaker(s.txt,`${s.ref} (${TRN[S.tr]})`.replace(/ \(.*\)$/,""));clearSel()};
 
 /* ===== sermons ===== */
