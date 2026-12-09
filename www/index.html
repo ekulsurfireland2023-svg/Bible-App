@@ -999,21 +999,42 @@ function parseRef(q){
 function go(){const q=$("#goIn").value.trim();const r=parseRef(q);if(!r){if(q.length>=3){findVerse(q)}else toast("Try John 3:16, a few words of a verse, or a topic like love");return}$("#goIn").value="";closeSheets();load(r.b,r.c,r.v)}
 $("#goBtn").onclick=go;
 /* speak instead of typing */
-function SRP(){const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.SpeechRecognition||null}
+function SRP(){const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;if(C.isPluginAvailable&&!C.isPluginAvailable("SpeechRecognition"))return null;return C.Plugins&&C.Plugins.SpeechRecognition||null}
 let LISTEN=null;
 async function listen(input,btn,done){
   if(LISTEN){try{LISTEN.stop()}catch{}LISTEN=null;btn.classList.remove("on");return}
   if(speaking||PAUSE.on)stopSpeak();
   const P=SRP();
-  if(P){try{
-      const a=await P.available().catch(()=>({available:true}));if(a&&a.available===false){toast("Voice typing isn't available on this phone. Install Google's speech services from the Play Store.");return}
+  if(P){
+    const errMsg=e=>String((e&&(e.message||e.errorMessage))||e||"unknown");
+    const quiet=m=>/cancel|no match|didn.t understand|not understand|^7$|^11$|No speech/i.test(m);
+    try{
+      const a=await P.available().catch(()=>({available:true}));
+      if(a&&a.available===false){toast("Voice typing isn't available on this phone. Install or update the Google app from the Play Store.");return}
       let perm=await P.checkPermissions().catch(()=>({speechRecognition:"prompt"}));
-      if(perm.speechRecognition!=="granted"){perm=await P.requestPermissions();if(perm.speechRecognition!=="granted"){toast("Allow the microphone for Bible in your phone's settings");return}}
-      btn.classList.add("on");
-      const res=await P.start({language:"en-GB",maxResults:1,prompt:"Speak now",partialResults:false,popup:true});
-      btn.classList.remove("on");
-      const t=((res&&res.matches)||[])[0]||"";if(t){input.value=t;input.dispatchEvent(new Event("input"));done(t)}}
-    catch(e){btn.classList.remove("on");if(!/cancel|no match|didn.t|not understand|7|11/i.test(String(e&&e.message||e)))toast("Couldn't hear that. Tap the mic and try again.")}
+      if(perm.speechRecognition!=="granted"){perm=await P.requestPermissions().catch(()=>({}));
+        if(perm.speechRecognition!=="granted"){toast("Allow the microphone for Bible: Settings, Apps, Bible, Permissions, Microphone");return}}
+    }catch(e){toast("Mic problem: "+errMsg(e));return}
+    /* listen inside the app, words appear as you speak */
+    let txt="",ended=false,hs=[];
+    const finish=()=>{if(ended)return;ended=true;btn.classList.remove("on");LISTEN=null;hs.forEach(h=>{try{h.remove()}catch{}});const t=(txt||input.value||"").trim();if(t)done(t);else toast("I didn't catch that. Tap the mic and try again.")};
+    try{
+      hs.push(await P.addListener("partialResults",d=>{const m=(d&&d.matches&&d.matches[0])||"";if(m){txt=m;input.value=m;input.dispatchEvent(new Event("input"))}}));
+      hs.push(await P.addListener("listeningState",d=>{if(d&&d.status==="stopped")setTimeout(finish,400)}));
+      btn.classList.add("on");toast("Listening… speak now");
+      LISTEN={stop:()=>{P.stop().catch(()=>{});setTimeout(finish,600)}};
+      const res=await P.start({language:"en-GB",maxResults:1,partialResults:true,popup:false});
+      const m=res&&res.matches&&res.matches[0];if(m){txt=m;input.value=m}
+      setTimeout(()=>{if(!ended&&!txt){/* still nothing after 12s: stop */try{P.stop()}catch{}finish()}},12000);
+    }catch(e){
+      hs.forEach(h=>{try{h.remove()}catch{}});hs=[];btn.classList.remove("on");LISTEN=null;ended=true;
+      const m=errMsg(e);if(txt){input.value=txt;done(txt);return}
+      if(quiet(m)){toast("I didn't catch that. Tap the mic and try again.");return}
+      /* backup: Google's own pop-up */
+      try{btn.classList.add("on");const res=await P.start({language:"en-GB",maxResults:1,prompt:"Speak now",partialResults:false,popup:true});btn.classList.remove("on");
+        const t=((res&&res.matches)||[])[0]||"";if(t){input.value=t;input.dispatchEvent(new Event("input"));done(t)}}
+      catch(e2){btn.classList.remove("on");const m2=errMsg(e2);if(!quiet(m2))toast("Mic problem: "+m+" / "+m2)}
+    }
     return}
   const C0=window.Capacitor,NAT=C0&&C0.isNativePlatform&&C0.isNativePlatform();
   if(NAT&&/Android/i.test(navigator.userAgent)){$("#findBg").classList.add("show");$("#findOut").innerHTML=`<p><b>One quick step:</b> speaking needs the newest version of the app on your phone. Install it once. It goes over the top, so nothing is lost.</p><a class="big" style="display:block;text-align:center;text-decoration:none;padding:14px;margin:10px 0" href="${APK_URL}">Download the new Bible app</a><ol style="padding-left:20px;line-height:1.6"><li>Tap the button above. The file downloads.</li><li>Open it from your notifications or Downloads and tap <b>Install</b> (then <b>Update</b> if asked).</li><li>Open the Bible app, tap the 🎤 and tap <b>Allow</b> for the microphone.</li></ol><p class="note">Until then, you can tap the microphone on your keyboard.</p>`;return}
