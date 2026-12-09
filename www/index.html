@@ -420,7 +420,7 @@ main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
 }
 
 /* selection bar: six even buttons with icons */
-#bar.open{display:grid!important}#bar{grid-template-columns:repeat(6,1fr)!important;gap:2px!important;padding:6px!important;align-items:stretch}
+#bar.open{display:grid!important}#bar{grid-template-columns:repeat(7,1fr)!important;gap:2px!important;padding:6px!important;align-items:stretch}
 #bar button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0!important;padding:6px 2px!important;border-radius:12px;font:600 11.5px Inter,sans-serif!important;white-space:nowrap;color:var(--ink)}
 #bar button svg{width:21px;height:21px}
 #bar{background:#12131b!important;border:1px solid color-mix(in srgb,var(--gold) 30%,var(--line))!important;box-shadow:0 14px 40px -10px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.03) inset!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:18px!important}
@@ -429,6 +429,32 @@ main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
 #bar button.ai{color:#fff!important;background:linear-gradient(135deg,#7c5cff,#4f8bff 60%,#22d3ee);box-shadow:0 0 16px -4px rgba(124,92,255,.7)}
 [data-theme=paper] #bar,[data-theme=white] #bar,[data-theme=easy] #bar{background:#fffdf8!important}[data-theme=paper] #bar button:not(.ai),[data-theme=white] #bar button:not(.ai),[data-theme=easy] #bar button:not(.ai){color:#2a241a!important}
 #bar button:active{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+
+/* highlights and notes */
+.v.hl-y{background:rgba(250,204,21,.28);box-shadow:0 0 0 2px rgba(250,204,21,.28)}.v.hl-g{background:rgba(74,222,128,.25);box-shadow:0 0 0 2px rgba(74,222,128,.25)}
+.v.hl-b{background:rgba(96,165,250,.28);box-shadow:0 0 0 2px rgba(96,165,250,.28)}.v.hl-p{background:rgba(244,114,182,.26);box-shadow:0 0 0 2px rgba(244,114,182,.26)}
+.v[class*=hl-]{border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.nmk{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:4px;vertical-align:middle;border-radius:50%;background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--gold);font-size:13px;line-height:1;border:0}
+.mpop{position:fixed;left:12px;right:12px;max-width:520px;margin:0 auto;bottom:calc(158px + env(safe-area-inset-bottom));z-index:9;background:#12131b;border:1px solid color-mix(in srgb,var(--gold) 30%,var(--line));border-radius:18px;padding:12px;display:none;align-items:center;gap:10px;box-shadow:0 14px 40px -10px rgba(0,0,0,.85)}
+.mpop.open{display:flex}
+.mpop .sw{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.25);flex:none}
+.mpop .tx{margin-left:auto;display:flex;gap:6px}.mpop .tx button{min-height:38px;padding:0 12px;border-radius:999px;font:600 13px Inter,sans-serif;color:#fff;border:1px solid rgba(255,255,255,.25)}
+.svtabs{display:flex;gap:6px;margin:4px 0 12px}.svtabs button{flex:1;min-height:40px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid var(--line);color:var(--soft)}.svtabs button.on{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.hlitem{border-left:4px solid var(--gold)!important}
+/* talk it through */
+.talkbg{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(30px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom));background:radial-gradient(80% 60% at 50% 35%,rgba(79,70,229,.35),transparent 70%),#07080f;color:#fff;text-align:center}
+.talkbg.show{display:flex}
+.torb{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4b5fd,#7c5cff 45%,#3b82f6 75%,#0891b2);box-shadow:0 0 60px -6px rgba(124,92,255,.8);border:0;transition:transform .3s}
+.talkbg[data-st=listening] .torb{animation:tlisten 1.4s ease-in-out infinite}
+.talkbg[data-st=thinking] .torb{animation:tthink 1s linear infinite;filter:saturate(.8)}
+.talkbg[data-st=speaking] .torb{animation:tspeak .6s ease-in-out infinite alternate}
+@keyframes tlisten{50%{transform:scale(1.08);box-shadow:0 0 90px 0 rgba(124,92,255,.95)}}
+@keyframes tthink{to{filter:hue-rotate(360deg)}}
+@keyframes tspeak{to{transform:scale(1.05)}}
+.tstat{font:700 13px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c4b5fd}
+.tsay{max-width:560px;max-height:34vh;overflow:auto;font:400 17px/1.55 Literata,Georgia,serif;opacity:.95}
+.tyou{font:500 14px Inter,sans-serif;color:#a5b4fc;max-width:560px}
+.tbtns{display:flex;gap:10px}.tbtns button{min-height:46px;padding:0 20px;border-radius:999px;font:600 15px Inter,sans-serif;border:1px solid rgba(255,255,255,.3);color:#fff}
 </style>
 </head>
 <body>
@@ -444,6 +470,7 @@ main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
 
 <div class="bar" id="bar">
   <button id="exBtn" class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span>Explain</span></button>
+  <button id="mkBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>Mark</span></button>
   <button id="bmBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save</span></button>
   <button id="cpBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy</span></button>
   <button id="shBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Share</span></button>
@@ -590,6 +617,8 @@ main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
 <div class="castbg" id="findBg" role="dialog" aria-label="Find a verse"><div class="castbox">
   <div style="display:flex;align-items:center;justify-content:space-between"><h2>Find in the Bible</h2><button class="ib" id="findX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="findOut"></div></div></div>
+<div class="mpop" id="mpop"><button class="sw" data-hl="y" style="background:#facc15" aria-label="Yellow"></button><button class="sw" data-hl="g" style="background:#4ade80" aria-label="Green"></button><button class="sw" data-hl="b" style="background:#60a5fa" aria-label="Blue"></button><button class="sw" data-hl="p" style="background:#f472b6" aria-label="Pink"></button><div class="tx"><button id="mpNote">📝 Note</button><button id="mpClear">Clear</button></div></div>
+<div class="talkbg" id="talkBg" data-st="idle"><div class="tstat" id="tStat">Talk it through</div><button class="torb" id="talkOrb" aria-label="Tap to speak"></button><div class="tyou" id="tYou">Tap the circle and ask anything about God, the Bible or life.</div><div class="tsay" id="tSay"></div><input id="talkIn" type="hidden"><div class="tbtns"><button id="tStop">End conversation</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="notes.js"></script>
@@ -597,6 +626,8 @@ main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
 <script src="daily-sermons.js"></script>
 <script src="surf.js"></script>
 <script src="christmas.js"></script>
+<script src="truth.js"></script>
+<script src="gospel.js"></script>
 <script src="help-more.js"></script>
 <script src="stories1.js"></script>
 <script src="stories2.js"></script>
@@ -643,7 +674,7 @@ async function load(b,c,scrollTo){
   try{
     S.verses=await getChapter(b,c,S.tr);
     const i=bi(b),prev=c>1||i>0,next=c<n||i<B.length-1;
-    $("#main").innerHTML=`<h1><span>${esc(name)}</span>Chapter ${c}</h1><a class="niv" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(name+" "+c)}&version=NIV" target="_blank" rel="noopener">Read this chapter in the NIV ›</a><div class="text">${S.verses.map(([v,t])=>`<span class="v" data-v="${v}"><sup>${v}</sup>${esc(t)}</span> `).join("")}</div>
+    $("#main").innerHTML=`<h1><span>${esc(name)}</span>Chapter ${c}</h1><a class="niv" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(name+" "+c)}&version=NIV" target="_blank" rel="noopener">Read this chapter in the NIV ›</a><div class="text">${S.verses.map(([v,t])=>`<span class="v${mkCls(S.b,c,v)}" data-v="${v}"><sup>${v}</sup>${esc(t)}${mkNote(S.b,c,v)}</span> `).join("")}</div>
     <div class="pager"><button id="pv" ${prev?"":"disabled"}>‹ Previous</button><button id="nx" ${next?"":"disabled"}>Next ›</button></div>`;
     $("#pv").onclick=()=>step(-1);$("#nx").onclick=()=>step(1);
     if(scrollTo){const el=document.querySelector(`.v[data-v="${scrollTo}"]`);if(el){el.classList.add("sel");S.sel.add(+scrollTo);bar();el.scrollIntoView({block:"center"});return}}
@@ -660,7 +691,27 @@ function step(d){let i=bi(S.b),c=S.c+d;if(c<1){i--;if(i<0)return;c=B[i][2]}else 
 $("#main").addEventListener("click",e=>{const v=e.target.closest(".v");if(!v)return;const n=+v.dataset.v;if(S.sel.has(n)){S.sel.delete(n);v.classList.remove("sel")}else{S.sel.add(n);v.classList.add("sel")}bar()});
 function selText(){const vs=[...S.sel].sort((a,b)=>a-b);const name=bk(S.b)[1];const txt=S.verses.filter(([v])=>S.sel.has(+v)).map(([,t])=>t).join(" ");const range=vs.length>1&&vs[vs.length-1]-vs[0]===vs.length-1?`${vs[0]}-${vs[vs.length-1]}`:vs.join(",");return{ref:`${name} ${S.c}:${range}`,txt,first:vs[0]}}
 function bar(){$("#bar").classList.toggle("open",S.sel.size>0);document.body.classList.toggle("sel-open",S.sel.size>0)}
-function clearSel(){S.sel.clear();$$(".v.sel").forEach(v=>v.classList.remove("sel"));bar()}
+/* ===== highlights and notes ===== */
+const mkKey=(b,c,v)=>`${b}.${c}.${v}`;
+function MKS(){return ls.get("marks",{})||{}}
+function mkCls(b,c,v){const m=MKS()[mkKey(b,c,v)];return m&&m.h?" hl-"+m.h:""}
+function mkNote(b,c,v){const m=MKS()[mkKey(b,c,v)];return m&&m.n?`<button class="nmk" data-nv="${v}" aria-label="Your note">✎</button>`:""}
+function repaintMarks(){$$("#main .v").forEach(el=>{const v=+el.dataset.v;el.classList.remove("hl-y","hl-g","hl-b","hl-p");const m=MKS()[mkKey(S.b,S.c,v)];if(m&&m.h)el.classList.add("hl-"+m.h);const old=el.querySelector(".nmk");if(old)old.remove();if(m&&m.n)el.insertAdjacentHTML("beforeend",`<button class="nmk" data-nv="${v}" aria-label="Your note">✎</button>`)})}
+function saveMark(b,c,v,patch){const all=MKS(),k=mkKey(b,c,v),m=Object.assign({},all[k]||{},patch,{t:Date.now(),tr:S.tr});if(!m.h&&!m.n)delete all[k];else all[k]=m;ls.set("marks",all)}
+function verseText(v){const x=S.verses.find(([n])=>+n===+v);return x?x[1]:""}
+$("#mkBtn").onclick=()=>$("#mpop").classList.toggle("open");
+$$("#mpop [data-hl]").forEach(b=>b.onclick=()=>{const h=b.dataset.hl;[...S.sel].forEach(v=>saveMark(S.b,S.c,v,{h,x:verseText(v)}));$("#mpop").classList.remove("open");clearSel();repaintMarks();toast("Highlighted")});
+$("#mpClear").onclick=()=>{[...S.sel].forEach(v=>saveMark(S.b,S.c,v,{h:""}));$("#mpop").classList.remove("open");clearSel();repaintMarks();toast("Highlight cleared")};
+$("#mpNote").onclick=()=>{const vs=[...S.sel].sort((a,b)=>a-b);if(!vs.length)return;const s0=selText();$("#mpop").classList.remove("open");noteDialog(S.b,S.c,vs[0],s0.ref,s0.txt);clearSel()};
+function noteDialog(b,c,v,ref,txt){const m=MKS()[mkKey(b,c,v)]||{};$("#findBg").classList.add("show");$("#findBg h2").textContent="Your note";
+  $("#findOut").innerHTML=`<p class="note" style="margin:0 0 4px;font-weight:700;color:var(--gold)">${esc(m.r||ref)}</p><p style="font:italic 1em/1.6 Literata,Georgia,serif;margin:0 0 12px">${esc(txt||m.x||"")}</p>
+  <textarea id="ntIn" rows="6" placeholder="What is God saying to you here? A thought, a prayer, a question…" style="width:100%;font:16px/1.5 Inter,sans-serif;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)">${esc(m.n||"")}</textarea>
+  <button class="big" id="ntSave" style="margin-top:12px">Save note</button>${m.n?`<button class="lbtn" id="ntDel" style="margin-top:8px;color:#e5484d">Delete note</button>`:""}`;
+  setTimeout(()=>{const t=$("#ntIn");t&&t.focus()},200);
+  $("#ntSave").onclick=()=>{const n=$("#ntIn").value.trim();saveMark(b,c,v,{n,r:m.r||ref,x:m.x||txt});closeFind();if(b===S.b&&c===S.c)repaintMarks();toast(n?"Note saved":"Note removed")};
+  if($("#ntDel"))$("#ntDel").onclick=()=>{saveMark(b,c,v,{n:""});closeFind();if(b===S.b&&c===S.c)repaintMarks();toast("Note deleted")}}
+document.addEventListener("click",e=>{const n=e.target.closest&&e.target.closest(".nmk");if(!n)return;e.stopPropagation();e.preventDefault();const v=+n.dataset.nv;noteDialog(S.b,S.c,v,`${bk(S.b)[1]} ${S.c}:${v}`,verseText(v))},true);
+function clearSel(){$("#mpop")&&$("#mpop").classList.remove("open");S.sel.clear();$$(".v.sel").forEach(v=>v.classList.remove("sel"));bar()}
 $("#clBtn").onclick=clearSel;
 $("#cpBtn").onclick=async()=>{const s=selText();try{await navigator.clipboard.writeText(`"${s.txt}" — ${s.ref} (${TRN[S.tr]})`);toast("Copied")}catch{toast("Couldn't copy")}clearSel()};
 $("#shBtn").onclick=async()=>{const s=selText();const t=`"${s.txt}" — ${s.ref} (${TRN[S.tr]})`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast("Copied to share")}}catch{}clearSel()};
@@ -934,9 +985,21 @@ function showChapters([id,name,n]){
   $("#bkBack").onclick=showBooks;
   $$("#bkBody [data-c]").forEach(x=>x.onclick=()=>{closeSheets();load(id,+x.dataset.c)});
 }
-function showSaved(){
-  $("#savedBody").innerHTML=S.bm.length?S.bm.map((x,i)=>`<button class="item" data-i="${i}"><span class="del" data-del="${i}">Remove</span><b>${esc(x.ref)}</b><p>${esc(x.txt.length>160?x.txt.slice(0,160)+"…":x.txt)}</p></button>`).join(""):'<div class="msg">No bookmarks yet.<br>Tap a verse while reading, then tap Bookmark.</div>';
-  $$("#savedBody [data-i]").forEach(x=>x.onclick=e=>{const i=+x.dataset.i;if(e.target.dataset.del!=null){S.bm.splice(i,1);ls.set("bm",S.bm);showSaved();return}const m=S.bm[i];closeSheets();load(m.b,m.c,m.v)});
+function showSaved(tab){tab=tab||ls.get("svTab","bm");ls.set("svTab",tab);
+  const all=MKS(),marks=Object.entries(all).map(([k,m])=>{const [b,c,v]=k.split(".");return {k,b,c:+c,v:+v,...m}}).sort((a,b)=>b.t-a.t);
+  const q=($("#svQ")&&$("#svQ").value||"").toLowerCase();
+  const head=`<div class="svtabs"><button data-tab="bm" class="${tab==="bm"?"on":""}">Bookmarks (${S.bm.length})</button><button data-tab="hl" class="${tab==="hl"?"on":""}">Highlights & notes (${marks.length})</button></div>`;
+  let body="";
+  if(tab==="bm")body=S.bm.length?S.bm.map((x,i)=>`<button class="item" data-i="${i}"><span class="del" data-del="${i}">Remove</span><b>${esc(x.ref)}</b><p>${esc(x.txt.length>160?x.txt.slice(0,160)+"…":x.txt)}</p></button>`).join(""):'<div class="msg">No bookmarks yet.<br>Tap a verse while reading, then tap Save.</div>';
+  else{const f=marks.filter(m=>!q||((m.r||"")+" "+bk(m.b)[1]+" "+(m.x||"")+" "+(m.n||"")).toLowerCase().includes(q));
+    const col={y:"#facc15",g:"#4ade80",b:"#60a5fa",p:"#f472b6"};
+    body=`<input id="svQ" placeholder="Search your highlights and notes" value="${esc(q)}" style="width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:12px">`+
+      (f.length?f.map(m=>`<button class="item hlitem" data-mk="${esc(m.k)}" style="border-left-color:${col[m.h]||"var(--gold)"}!important"><b>${esc(m.r||`${bk(m.b)[1]} ${m.c}:${m.v}`)}</b><p>${esc((m.x||"").slice(0,180))}</p>${m.n?`<p style="color:var(--ink)!important;margin-top:8px!important">✎ ${esc(m.n)}</p>`:""}</button>`).join(""):`<div class="msg">${marks.length?"Nothing matches that search.":"No highlights or notes yet.<br>Tap a verse while reading, then tap Mark."}</div>`)}
+  $("#savedBody").innerHTML=head+body;
+  $$("#savedBody [data-tab]").forEach(b=>b.onclick=()=>showSaved(b.dataset.tab));
+  const sq=$("#svQ");if(sq){sq.oninput=()=>{const pos=sq.selectionStart;showSaved("hl");const n=$("#svQ");n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}
+  $$("#savedBody [data-i]").forEach(x=>x.onclick=e=>{const i=+x.dataset.i;if(e.target.dataset.del!=null){S.bm.splice(i,1);ls.set("bm",S.bm);showSaved("bm");return}const m=S.bm[i];closeSheets();load(m.b,m.c,m.v)});
+  $$("#savedBody [data-mk]").forEach(x=>x.onclick=()=>{const [b,c,v]=x.dataset.mk.split(".");closeSheets();load(b,+c,+v)});
   openSheet("savedSheet");
 }
 async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date().toLocaleDateString("en-IE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
@@ -944,7 +1007,8 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   const ds=dsToday();
   const xm=(()=>{const d=new Date(),m=d.getMonth(),dd=d.getDate();return (m===10&&dd>=20)||m===11||(m===0&&dd<=6)})();
   const xcard=`<button class="item" id="xmasCard" style="${xm?"border-color:color-mix(in srgb,var(--gold) 55%,transparent)!important;box-shadow:0 0 30px -12px var(--glow)":""}"><b>⭐ The Meaning of Christmas</b><p>The Son of God was born, walked this earth, and came to save us</p></button>`;
-  $("#homeBody").innerHTML=(xm?xcard:"")+`<button class="item" id="planCard"><b>📖 Reading plans</b><p>${planContinueText()}</p></button><button class="item" id="surfCard"><b>🌊 Surfing with God</b><p>Catching waves, sitting out the back, sunsets, and the God who made the sea</p></button><button class="item" id="mornCard"><b>☀ Morning reflection</b><p>Beautiful verses to start your day, and verses to keep you safe</p></button><button class="item" id="dsCard"><b>Sermon of the day · ${esc(ds.topic)}</b><p>${esc(ds.t)} (${esc(ds.text)})</p></button><button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
+  const ws=weekSermon();
+  $("#homeBody").innerHTML=(xm?xcard:"")+`<button class="item" id="talkCard"><b>🎙 Talk it through</b><p>Have a spoken conversation about God, the Bible or life, hands-free</p></button><button class="item" id="wsCard"><b>▶ Billy Graham sermon of the week</b><p>${ws?esc(ws[1]):""}</p></button><button class="item" id="truthCard"><b>✝ The Truth</b><p>The truth will set you free: not religion, but knowing Jesus</p></button><button class="item" id="gospelCard"><b>🕊 Share the gospel</b><p>The good news simply explained, and how to share it with friends</p></button><button class="item" id="planCard"><b>📖 Reading plans</b><p>${planContinueText()}</p></button><button class="item" id="surfCard"><b>🌊 Surfing with God</b><p>Catching waves, sitting out the back, sunsets, and the God who made the sea</p></button><button class="item" id="mornCard"><b>☀ Morning reflection</b><p>Beautiful verses to start your day, and verses to keep you safe</p></button><button class="item" id="dsCard"><b>Sermon of the day · ${esc(ds.topic)}</b><p>${esc(ds.t)} (${esc(ds.text)})</p></button><button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
   <button class="item" data-q="PSA 23"><b>Psalm 23</b><p>The Lord is my shepherd</p></button>
   <button class="item" data-q="MAT 5"><b>Matthew 5</b><p>The Sermon on the Mount</p></button>
   <button class="item" data-q="1CO 13"><b>1 Corinthians 13</b><p>The love chapter</p></button>
@@ -952,7 +1016,7 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   $("#cont").onclick=closeSheets;
   $("#surfCard").onclick=showHelp;
   $("#serCard").onclick=showSermons;
-  $("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
+  $("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#talkCard").onclick=talkStart;$("#wsCard").onclick=()=>showWeekSermon(0);$("#truthCard").onclick=()=>showTruth();$("#gospelCard").onclick=()=>showGospel();if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=dayNum(d);
@@ -1122,11 +1186,57 @@ Write today's in-depth study with these headings: ## Where we are in ${name}, ##
     const head=`${name}, day ${i+1}. ${spokenRef(ref)}.`;const body=vs.map(x=>x[2]).join(" ");
     speakText(head+" ... "+body+(study?" ... Today's study. ... "+sayClean(study):""))};
   PN.read=hear;$("#pdHear").onclick=hear;if(autoRead)hear()}
+/* ===== Billy Graham sermon of the week ===== */
+function allSermons(){const out=[];for(const g of window.SERMONS||[])for(const it of g.items)out.push([...it,g.g]);return out}
+function weekNum(d){return Math.floor((dayAbs(d||new Date())+3)/7)}
+function weekSermon(off){const L=allSermons();if(!L.length)return null;const w=weekNum()-(off||0);return L[((w*7)%L.length+L.length)%L.length]}
+function showWeekSermon(off){off=typeof off==="number"?off:0;const x=weekSermon(off);if(!x)return;const [id,t,desc,grp]=x;
+  $("#dyTitle").textContent="Sermon of the week";
+  $("#dyBody").innerHTML=`<span class="chip">${off?"From "+off+" week"+(off>1?"s":"")+" ago":"This week"} · ${esc(grp)}</span><h2 class="t">${esc(t)}</h2><p class="note" style="margin:0 0 12px">Billy Graham · ${esc(desc)}</p>
+  <button id="wsPlay" style="position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000 url('https://i.ytimg.com/vi/${id}/hqdefault.jpg') center/cover"><span style="position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.25)"><span style="width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:#111;font-size:26px;padding-left:5px">▶</span></span></button>
+  <button class="big" id="wsWatch" style="margin:14px 0 6px">Watch the sermon</button>
+  <h3>Study guide for the week</h3><div id="wsGuide"></div>
+  <h3>Earlier weeks</h3>${[1,2,3,4].map(k=>{const y=weekSermon(off+k);return y?`<button class="item" data-wk="${off+k}"><b>${esc(y[1])}</b><p>${esc(y[3])} · ${esc(y[2])}</p></button>`:""}).join("")}
+  <p class="note">The study guide is written by AI on this sermon's theme. It doesn't quote the sermon itself, so watch the video for Billy Graham's own words.</p>`;
+  const play=()=>playSermon(id,()=>showWeekSermon(off));$("#wsPlay").onclick=play;$("#wsWatch").onclick=play;
+  $$("#dyBody [data-wk]").forEach(b=>b.onclick=()=>showWeekSermon(+b.dataset.wk));
+  DAYREAD=()=>{const g=ls.get("planAI.BG."+id,"");if(g)speakText(t+". Study guide. "+sayClean(g));else toast("Open the study guide first")};
+  const prompt=`Write a study guide for a week of reflection on the Billy Graham sermon titled "${t}" (${desc}), in the theme "${grp}". You don't have the transcript, so do not claim to know exactly what he said in this sermon and never invent quotes. Base it on the title, its theme and the Bible passages that fit it, and on themes Billy Graham was widely known for. Use these headings: ## The big theme, ## Key Bible passages (with references and a line on each), ## What Billy Graham often emphasised on this, ## Questions to think about or discuss (5 questions), ## Living it this week (one practical step for each day, Monday to Sunday), ## A prayer, ## In simple words.`;
+  const el=$("#wsGuide");if(ls.get("planAI.BG."+id,""))planAI("BG",id,prompt,el);else{el.innerHTML=`<button class="lbtn" id="wsG">Open this week's study guide</button>`;$("#wsG").onclick=()=>planAI("BG",id,prompt,el)}
+  openSheet("daySheet");$("#daySheet").scrollTop=0}
+
+/* ===== Talk it through: spoken conversation ===== */
+const TALK_SYS=`You are a warm, wise Christian friend having a spoken conversation about God, the Bible and life, from an evangelical, born-again perspective, faithful to Scripture, in plain everyday Irish/UK English. Your words will be read aloud, so: no headings, no bullet points, no markdown, no emojis. Keep each reply to about 60 to 140 words, in natural spoken sentences. Say Bible references the way people speak them, like "John chapter 3, verse 16". Be kind, honest and encouraging; gently point people to Jesus. When it fits, end with one short, gentle question to keep the conversation going. If someone sounds in crisis or mentions harming themselves, respond with care and urge them to call 112 or 999, or Samaritans on 116 123, and to reach out to someone they trust.`;
+const TALK={on:false,hist:[],busy:false};
+function setTalk(st,stat,you,say){const bg=$("#talkBg");bg.dataset.st=st;$("#tStat").textContent=stat;if(you!=null)$("#tYou").textContent=you;if(say!=null)$("#tSay").textContent=say}
+function talkStart(){if(!ls.get("aikey","")){keyDialog(false);toast("Talk it through uses your free AI key. Add it once to start.");return}
+  if(speaking||PAUSE.on)stopSpeak();TALK.on=true;TALK.hist=[];$("#talkBg").classList.add("show");setTalk("idle","Talk it through","Tap the circle and ask anything about God, the Bible or life.","");setTimeout(talkListen,500)}
+function talkEnd(){TALK.on=false;try{LISTEN&&LISTEN.stop()}catch{}LISTEN=null;stopSpeak();$("#talkBg").classList.remove("show");$("#talkOrb").classList.remove("on")}
+function talkListen(){if(!TALK.on||TALK.busy)return;setTalk("listening","Listening…",null,null);
+  listen($("#talkIn"),$("#talkOrb"),t=>talkReply(t));
+  setTimeout(()=>{if(TALK.on&&$("#talkBg").dataset.st==="listening"&&!LISTEN&&!TALK.busy)setTalk("idle","Tap the circle to speak",null,null)},2500)}
+async function talkReply(q){if(!TALK.on)return;TALK.busy=true;setTalk("thinking","Thinking…","You: "+q,"");
+  TALK.hist.push({role:"user",parts:[{text:q}]});
+  try{const a=await aiCall(TALK.hist.slice(-12),t=>{$("#tSay").textContent=t.replace(/[#*_`]/g,"")},TALK_SYS);
+    TALK.hist.push({role:"model",parts:[{text:a}]});if(!TALK.on){TALK.busy=false;return}
+    setTalk("speaking","Speaking… tap the circle to interrupt",null,a.replace(/[#*_`]/g,""));
+    await speakText(sayClean(a));}
+  catch(e){setTalk("idle","Something went wrong",null,/quota|429/i.test(e.message)?"You've hit today's free AI limit. It resets around 8am.":"Couldn't get an answer: "+e.message);TALK.busy=false;return}
+  TALK.busy=false;if(TALK.on)setTimeout(talkListen,400)}
+$("#talkOrb").onclick=()=>{if(!TALK.on)return;const st=$("#talkBg").dataset.st;if(st==="speaking"){stopSpeak();TALK.busy=false;setTimeout(talkListen,300);return}if(st==="thinking")return;if(LISTEN){try{LISTEN.stop()}catch{}return}talkListen()};
+$("#tStop").onclick=talkEnd;
+
 /* surfing with God */
 function sfSpeech(p){return `${p.h}. ${p.sub}. ... ${p.body.join(" ... ")} ... Let's pray. ${p.pray}`}
 let SFMUS="acoustic";
 function sfListen(text){if(speaking||PAUSE.on)stopSpeak();if(typeof SLP!=="undefined"&&SLP.on)endSleep(true);if(!MUS.on){const prev=ls.get("musStyle","dreamy");ls.set("musStyle",SFMUS);startMusic(true);ls.set("musStyle",prev);try{if(SFMUS==="acoustic"&&typeof wavesStart==="function"&&!WAVES)wavesStart()}catch{}}speakText(text)}
 function showSurf(go){showDev(window.SURFDEV,"sea","acoustic","What Billy Graham said about creation",go)}
+function showTruth(go){showDev(window.TRUTHDEV,"rays","heavenly","What Billy Graham preached about the truth",go)}
+function showGospel(go){showDev(window.GOSPELDEV,"dawn","heavenly","How Billy Graham shared the gospel",go);
+  const h=$("#dyBody");h.insertAdjacentHTML("beforeend",`<div class="sfpart"><h3>Send the good news to a friend</h3><p>Share a short message about Jesus, or make a picture of John 3:16 to send.</p>
+  <button class="big" id="gsSend">Send the gospel message</button><button class="lbtn" id="gsCard" style="margin-top:10px">Make a John 3:16 picture</button></div>`);
+  $("#gsSend").onclick=()=>shareText("I wanted to share something that changed my life. God loves you and made you to know Him (John 3:16). We've all gone our own way and that separates us from Him (Romans 3:23). But Jesus died on the cross for our sins and rose again to bring us back to God (1 Peter 3:18). If you turn to Him and trust Him, He forgives you and gives you a new life that lasts forever (Romans 10:9). If you ever want to chat about it, I'd love to. 🙏");
+  $("#gsCard").onclick=async()=>{let t="For God so loved the world that He gave His one and only Son, that everyone who believes in Him shall not perish but have eternal life.";try{t=await getPassage("John 3:16",S.tr)}catch{}openMaker(t,"John 3:16")}}
 function showXmas(go){showDev(window.XMASDEV,"stars","heavenly","What Billy Graham preached about Christmas",go)}
 function showDev(D,scene,music,bgTitle,go){
   if(!D)return;SFMUS=music;
@@ -1141,7 +1251,7 @@ function showDev(D,scene,music,bgTitle,go){
     ${p.refs.map(r=>`<div class="mv" data-r="${esc(r)}"><p>Loading…</p><small>${esc(r)}</small></div>`).join("")}
     <p class="prayer">${esc(p.pray)}</p></div>`).join("")}
   <div class="sfpart"><h3 id="sf-bg">${esc(bgTitle)}</h3><p class="bgq">${esc(D.bg)}</p></div>
-  <div class="sfpart"><h3>${D.id==="xmas"?"A Christmas blessing":"A blessing for the water"}</h3><p class="prayer">${esc(D.blessing)}</p><button class="lbtn" id="sfBless">🔊 Listen to the blessing</button></div>
+  <div class="sfpart"><h3>${D.blessTitle||(D.id==="xmas"?"A Christmas blessing":"A blessing for the water")}</h3><p class="prayer">${esc(D.blessing)}</p><button class="lbtn" id="sfBless">🔊 Listen to the blessing</button></div>
   <p class="note">Written for this app from a born-again, evangelical perspective. The Billy Graham section summarises themes he spoke about, in our own words.</p>`;
   const c=$("#sfC");requestAnimationFrame(()=>{const r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;SCENES[scene].d(c.getContext("2d"),c.width,c.height)});
   $$("#dyBody [data-go]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
@@ -1546,11 +1656,13 @@ function aiView(){
   const chips=["🔎 loneliness","for God so loved the world","Go deeper on Psalm 23:1","What does it mean to be born again?","Explain John 14:27","How can I be sure I'm saved?","What does the Bible say about the sea?"];
   $("#aiBody").innerHTML=`<div class="ai-hero"><div class="ai-orb"></div><h3>Ask the Word</h3><p>Any verse, any question, answered from a born-again evangelical perspective.</p>${AI.log.length?"":`<div class="chips">${chips.map(c=>`<button data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>`}</div>
   <div id="aiLog">${AI.log.map(m=>m.r==="user"?`<div class="msgq">${esc(m.t)}</div>`:`<div class="msga"><div class="say2"><button data-say1>🔊 Read it to me</button>${/in simple words/i.test(m.t)?"<button data-say2>Just the simple summary</button>":""}</div>${mdLite(m.t)}<div class="acts2"><button data-copy>Copy</button><button data-share>Share</button><button data-say>Listen</button></div></div>`).join("")}</div>
+  <button class="lbtn" id="aiTalk" style="display:block;margin:14px auto 0">🎙 Talk it through (hands-free)</button>
   <div class="composer"><button class="micb" id="aiMic" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><textarea id="aiIn" rows="1" placeholder="Ask anything…"></textarea><button id="aiFind" aria-label="Find this verse in the Bible" title="Find this verse" style="background:transparent;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button id="aiSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   <div class="ai-foot"><button id="aiClear">${AI.log.length?"Start a new conversation":""}</button><button id="aiKey">Your AI key</button></div>
   <p class="note">AI answers can make mistakes. Always weigh them against Scripture itself.</p>`;
   $$("#aiBody [data-q]").forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q.startsWith("🔎 "))findVerse(q.slice(3));else aiAsk(q)});
   $("#aiSend").onclick=()=>aiAsk($("#aiIn").value);
+  $("#aiTalk").onclick=talkStart;
   $("#aiMic").onclick=()=>listen($("#aiIn"),$("#aiMic"),t=>aiAsk(t));
   $("#aiFind").onclick=()=>{const q=$("#aiIn").value.trim();if(!q){toast("Type or say a topic or a few words of a verse first");$("#aiIn").focus();return}const pr=parseRef(q);if(pr){closeSheets();load(pr.b,pr.c,pr.v);return}findVerse(q)};
   $("#aiIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();aiAsk($("#aiIn").value)}});
