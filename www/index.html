@@ -186,6 +186,12 @@ body.sheet-open .scr,body.sel-open .scr,body.any-sheet .scr{display:none}
 @keyframes plp{50%{opacity:.35}}
 .rplayer button{min-width:44px;height:44px;padding:0 16px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--gold)}
 .rplayer button.pl-main{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.castbg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.castbg.show{display:flex}
+.castbox{width:100%;max-width:560px;max-height:85vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.castbox h2{font:600 22px Literata,Georgia,serif;margin:0 0 4px}.castbox h3{margin:18px 0 6px;color:var(--gold);font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.castbox ol{padding-left:20px;margin:0}.castbox li{margin-bottom:6px;line-height:1.5}
+.castbtn{display:inline-flex;align-items:center;gap:6px}
 .sl-btns{display:flex;gap:12px;justify-content:center}
 .sun{width:84px;height:84px;margin:4px auto 14px;border-radius:50%;background:radial-gradient(circle,#fff6d8 0,#f7d68a 40%,#e8a54a 75%);box-shadow:0 0 70px 14px rgba(247,200,110,.35)}
 .mv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
@@ -329,7 +335,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
   <button class="ref" id="refBtn" aria-label="Choose book and chapter"><span id="refTxt">Loading…</span><small id="trTxt"></small></button>
   <button class="ib" id="darkBtn" aria-label="Dark or light"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
   <button class="ib" id="musicBtn" aria-label="Relaxing music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
-  <button class="ib" id="speakBtn" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+  <button class="ib" id="speakBtn" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button class="ib" id="castBtn" aria-label="Play on a speaker"><svg viewBox="0 0 24 24"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg></button>
   <button class="ib" id="aaBtn" aria-label="Text settings"><svg viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M5.8 14h6.4M15 19l3-8 3 8M16 16.5h4"/></svg></button>
 </header>
 
@@ -369,6 +375,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
     <button data-th="dark" style="background:#15130f" aria-label="Dark"></button>
     <button data-th="easy" style="background:#f3ead6;box-shadow:inset 0 0 0 2px #c9b48c" aria-label="Easy read"></button>
     <button data-th="aura" style="background:radial-gradient(circle at 35% 30%,#8fd3ff,#1b3a8a 55%,#050a18);box-shadow:0 0 14px rgba(110,190,255,.6)" aria-label="Aura"></button></div></div>
+  <button class="lbtn castbtn" id="aaCast" style="margin:6px 0 10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg> Play on a speaker (Echo, Bluetooth, Nest)</button>
   <div id="getApp"></div>
   <div id="ntAa"></div>
   <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option><option value="off">Off (use the phone's voice)</option></select></div>
@@ -457,7 +464,21 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 </nav>
 <button class="fab" id="fab" aria-label="Ask about any scripture"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>Ask</button>
 <div class="scr" id="scr"><button id="scrPlay" aria-label="Auto-scroll"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Scroll</span></button><button id="scrDn" aria-label="Slower">−</button><b id="scrSp"></b><button id="scrUp" aria-label="Faster">+</button></div>
-<div class="rplayer" id="player" role="region" aria-label="Read aloud controls"><span class="pl-dot"></span><span id="plTxt">Reading aloud</span><button class="pl-main" id="plPause">Pause</button><button id="plStop">Stop</button></div>
+<div class="rplayer" id="player" role="region" aria-label="Read aloud controls"><span class="pl-dot"></span><span id="plTxt">Reading aloud</span><button class="pl-main" id="plPause">Pause</button><button id="plCast" aria-label="Play on a speaker" class="castbtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg></button><button id="plStop">Stop</button></div>
+<div class="castbg" id="castBg" role="dialog" aria-label="Play on a speaker"><div class="castbox">
+  <div style="display:flex;align-items:center;justify-content:space-between"><h2>Play on a speaker</h2><button class="ib" id="castX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p class="note" style="margin:0">Everything the app plays (the voice, the music and the waves) will come out of the speaker, even with your screen off.</p>
+  <h3>Amazon Echo / Echo Dot</h3>
+  <ol><li>First time only: say <b>"Alexa, pair"</b>. Alexa says it's ready to pair.</li>
+  <li>On your phone, open <b>Bluetooth</b> (swipe down from the top and long-press the Bluetooth icon), and tap <b>Echo Dot</b> in the list.</li>
+  <li>After that, any time, just say <b>"Alexa, connect to my phone"</b>.</li>
+  <li>Come back here and press play. To stop, say <b>"Alexa, disconnect"</b>.</li></ol>
+  <h3>Google Nest or Chromecast speaker</h3>
+  <ol><li>Open the <b>Google Home</b> app and tap your speaker.</li><li>Tap <b>Cast my audio</b>, then come back here and press play.</li></ol>
+  <h3>Any Bluetooth speaker or car</h3>
+  <ol><li>Turn the speaker on in pairing mode, connect it in your phone's Bluetooth settings, and press play here.</li></ol>
+  <button class="big" id="castTest" style="margin-top:18px">Play a test on the speaker</button>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script src="notes.js"></script>
@@ -764,6 +785,11 @@ $("#speakBtn").onclick=()=>{
 };
 
 $("#plPause").onclick=togglePause;
+function openCast(){$("#castBg").classList.add("show")}
+function closeCast(){$("#castBg").classList.remove("show")}
+$("#plCast").onclick=openCast;$("#castBtn").onclick=openCast;$("#aaCast").onclick=openCast;$("#castX").onclick=closeCast;
+$("#castBg").onclick=e=>{if(e.target.id==="castBg")closeCast()};
+$("#castTest").onclick=()=>{closeCast();if(speaking||PAUSE.on)stopSpeak();if(!MUS.on){startMusic(true)}speakText("Peace be with you. If you can hear this on your speaker, you're all set.")};
 $("#plStop").onclick=()=>{stopSpeak();toast("Stopped")};
 /* sheets */
 function openSheet(id){document.body.classList.toggle("any-sheet",!!id);document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={daySheet:"home",booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
@@ -1345,8 +1371,8 @@ async function startSleep(){
   if(speaking||PAUSE.on)stopSpeak();const run=++SLP.run;SLP.on=true;const STL=window.STORIES||[];SLP.story=ls.get("slMode","verses")==="story"?(STL.find(x=>x.id===ls.get("slStory",""))||STL[nightNum()%STL.length]||null):null;SLP.end=Date.now()+ls.get("slMins",30)*60000;
   try{SLP.lock=navigator.wakeLock?await navigator.wakeLock.request("screen"):null}catch{SLP.lock=null}
   $("#sleepSheet").classList.add("night");
-  $("#sleepBody").innerHTML=`<div class="sl-run"><div class="sl-verse" id="slV"></div><div class="sl-ref" id="slR"></div><div class="sl-left" id="slL"></div><div class="sl-ctl"><label>Reading speed <span id="slRateV"></span><input type="range" id="slRate" min="0.4" max="1.1" step="0.05"></label><label>Pause between verses <span id="slGapV"></span><input type="range" id="slGap" min="5" max="60" step="1"></label></div><div class="sl-btns"><button class="sl-stop" id="slPause">Pause</button><button class="sl-stop" id="slStop">Stop</button></div></div>`;
-  wireSleepCtl();$("#slPause").onclick=togglePause;if(SLP.story){const gl=$("#slGap").closest("label");if(gl)gl.firstChild.textContent="Pause between paragraphs "}
+  $("#sleepBody").innerHTML=`<div class="sl-run"><div class="sl-verse" id="slV"></div><div class="sl-ref" id="slR"></div><div class="sl-left" id="slL"></div><div class="sl-ctl"><label>Reading speed <span id="slRateV"></span><input type="range" id="slRate" min="0.4" max="1.1" step="0.05"></label><label>Pause between verses <span id="slGapV"></span><input type="range" id="slGap" min="5" max="60" step="1"></label></div><div class="sl-btns"><button class="sl-stop" id="slPause">Pause</button><button class="sl-stop" id="slStop">Stop</button><button class="sl-stop castbtn" id="slCast" aria-label="Play on a speaker"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg></button></div></div>`;
+  wireSleepCtl();$("#slPause").onclick=togglePause;$("#slCast").onclick=openCast;if(SLP.story){const gl=$("#slGap").closest("label");if(gl)gl.firstChild.textContent="Pause between paragraphs "}
   $("#slStop").onclick=()=>endSleep(true);
   const style=ls.get("slStyle","sleepy");
   if(style!=="none"){const prev=ls.get("musStyle","dreamy");ls.set("musStyle",style);if(MUS.on)stopMusic();await wait(MUS.ctx?2700:0);startMusic(false);ls.set("musStyle",prev)}
