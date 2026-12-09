@@ -372,6 +372,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
   <div id="getApp"></div>
   <div id="ntAa"></div>
   <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option><option value="off">Off (use the phone's voice)</option></select></div>
+  <p class="note" style="margin:-4px 0 12px">Google gives a small amount of free natural voice each day (it resets around 8am). Anything you've heard once is saved on your phone and replays free, so stories and sermons only use it the first time. When it runs out, your phone's own voice takes over.</p>
   <div class="row"><label>Phone voice</label><div class="seg" id="voiceSeg" style="margin:0;max-width:62%;flex:1"><button data-vm="man">Man (deep)</button><button data-vm="woman">Woman</button></div></div>
   <div class="row"><label for="voiceSel">Pick a voice</label><select id="voiceSel"><option value="">Automatic</option></select></div>
   <div class="row"><label for="rateIn">Reading speed</label><div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end"><input type="range" id="rateIn" min="0.4" max="1.2" step="0.05" style="width:55%;accent-color:var(--gold)"><span id="rateVal" style="min-width:42px;text-align:right"></span></div></div>
@@ -651,8 +652,9 @@ const MALE=/(gbd|rjs|gbg|gbb|iom|iol|tpd|tpf|smtm|smt-?m|\bm\d{1,2}\b|-m\d|male|
 async function ttsVoices(){if(VOICES)return VOICES;const T=ttsNative();try{if(T){const r=await T.getSupportedVoices();VOICES=(r.voices||[]).map((v,i)=>({i,name:v.name||v.voiceURI||"",lang:v.lang||""}))}else if(window.speechSynthesis){VOICES=speechSynthesis.getVoices().map((v,i)=>({i,name:v.name,lang:v.lang}))}}catch{VOICES=[]}VOICES=(VOICES||[]).filter(v=>/^en/i.test(v.lang));return VOICES}
 async function pickVoice(){const mode=ls.get("voiceMode","man");const vs=await ttsVoices();const chosen=ls.get("voiceName","");
   if(mode==="custom"&&chosen){const v=vs.find(v=>v.name===chosen);if(v)return v}
-  if(mode==="man"){const gb=vs.filter(v=>/GB|IE/i.test(v.lang));return gb.find(v=>MALE.test(v.name))||vs.find(v=>MALE.test(v.name))||null}
-  return vs.find(v=>/GB|IE/i.test(v.lang)&&!MALE.test(v.name))||null}
+  const net=v=>/network/i.test(v.name)?0:1,best=a=>a.slice().sort((x,y)=>net(x)-net(y))[0]||null;
+  if(mode==="man"){const gb=vs.filter(v=>/GB|IE/i.test(v.lang));return best(gb.filter(v=>MALE.test(v.name)))||best(vs.filter(v=>/en/i.test(v.lang)&&MALE.test(v.name)))||null}
+  return best(vs.filter(v=>/GB|IE/i.test(v.lang)&&!MALE.test(v.name)))}
 const voicePitch=()=>{const m=ls.get("voiceMode","man");if(m==="woman")return 1;if(m==="custom")return .9;return VOICES&&VOICES.some(v=>MALE.test(v.name))?.86:.7};
 function chunks(t,max=350,first=0){const parts=(t.match(/[^.!?;:]+[.!?;:]*["”’]?\s*/g)||[t]).map(x=>x.trim()).filter(Boolean);const out=[];let cur="";for(const p of parts){if((cur+" "+p).length>((first&&!out.length)?first:max)&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p}if(cur)out.push(cur);return out}
 function setSpeakIcon(on){setTimeout(paintPlayer,0);const b=$("#speakBtn");if(b)b.style.color=on?"var(--gold)":"";if(b)b.style.filter=on?"drop-shadow(0 0 8px var(--glow))":""}
@@ -666,25 +668,50 @@ async function aivDecode(bytes,mime){const c=MUS.ctx;
   if((bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70)||/wav/i.test(mime||""))return await c.decodeAudioData(bytes.buffer.slice(0));
   const rate=+((mime||"").match(/rate=(\d+)/)||[0,24000])[1];const n=bytes.length>>1,dv=new DataView(bytes.buffer),buf=c.createBuffer(1,n,rate),d=buf.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=dv.getInt16(i*2,true)/32768;return buf}
+/* daily allowance tracking: Google resets at midnight Pacific (about 8am in Ireland) */
+const AIV_DAY=()=>new Date(Date.now()-8*36e5).toISOString().slice(0,10);
+function aivDead(m){return (ls.get("aivDead",{})||{})[m]===AIV_DAY()}
+function aivKill(m){const o=ls.get("aivDead",{})||{};o[m]=AIV_DAY();ls.set("aivDead",o)}
+function aivAllDead(){return AIV_MODELS.every(aivDead)}
+function natOK(){return aiVoice()!=="off"&&!aivAllDead()}
+/* saved voice audio on the phone, so anything heard once replays for free */
+let ADBP=null;
+function adb(){return ADBP||(ADBP=new Promise(res=>{try{const r=indexedDB.open("bible-voice",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch{res(null)}}))}
+async function adbGet(k){const db=await adb();if(!db)return null;return new Promise(r=>{try{const q=db.transaction("a").objectStore("a").get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch{r(null)}})}
+async function adbPut(k,v){const db=await adb();if(!db)return;try{db.transaction("a","readwrite").objectStore("a").put(v,k);
+  const ix=ls.get("aivIdx",[])||[];ix.push([k,v.b.byteLength]);let tot=ix.reduce((a,x)=>a+x[1],0);
+  while(tot>350e6&&ix.length>1){const [ok,sz]=ix.shift();tot-=sz;try{db.transaction("a","readwrite").objectStore("a").delete(ok)}catch{}}
+  ls.set("aivIdx",ix)}catch{}}
 function aivFetch(text,voice){const style=paceStyle();const ck=voice+"|"+style+"|"+text;if(AIV.cache.has(ck))return AIV.cache.get(ck);
-  const p=(async()=>{const key=ls.get("aikey","");const models=AIV.model?[AIV.model,...AIV_MODELS.filter(m=>m!==AIV.model)]:AIV_MODELS;let quota=false;
-    for(const m of models){const is38=/3\.8/.test(m);
+  const p=(async()=>{
+    const saved=await adbGet(ck);if(saved){try{return await aivDecode(new Uint8Array(saved.b),saved.m)}catch{}}
+    const key=ls.get("aikey","");const order=AIV.model?[AIV.model,...AIV_MODELS.filter(m=>m!==AIV.model)]:AIV_MODELS;let quota=false;
+    for(const m of order){if(aivDead(m)){quota=true;continue}const is38=/3\.8/.test(m);
       const body=is38?{contents:[{role:"user",parts:[{text,speech_metadata:{style}}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{voice}}}}
         :{contents:[{role:"user",parts:[{text:style+": "+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}};
-      let r;try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)})}catch(e){throw new Error("net")}
-      if(r.status===429){quota=true;continue}
-      if(!r.ok)continue;
-      const j=await r.json();const part=(((j.candidates||[])[0]||{}).content||{}).parts||[];const a=part.find(x=>x.inlineData||x.inline_data);if(!a)continue;
-      const inl=a.inlineData||a.inline_data;AIV.model=m;return await aivDecode(b64bytes(inl.data),inl.mimeType||inl.mime_type)}
+      for(let tries=0;tries<2;tries++){
+        let r;try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)})}catch(e){throw new Error("net")}
+        if(r.status===429){const t=await r.text().catch(()=>"");
+          if(/PerMinute|per.minute/i.test(t)&&!/PerDay|per.day/i.test(t)&&tries===0){const d=+((t.match(/"retryDelay":\s*"(\d+)/)||[0,20])[1]);await new Promise(z=>setTimeout(z,Math.min(40,d+1)*1000));continue}
+          quota=true;aivKill(m);break}
+        if(!r.ok)break;
+        const j=await r.json();const part=(((j.candidates||[])[0]||{}).content||{}).parts||[];const a=part.find(x=>x.inlineData||x.inline_data);if(!a)break;
+        const inl=a.inlineData||a.inline_data,bytes=b64bytes(inl.data),mime=inl.mimeType||inl.mime_type;AIV.model=m;
+        adbPut(ck,{b:bytes.buffer.slice(0),m:mime});return await aivDecode(bytes,mime)}}
     const e=new Error(quota?"quota":"fail");e.quota=quota;throw e})();
-  p.catch(()=>AIV.cache.delete(ck));AIV.cache.set(ck,p);if(AIV.cache.size>40)AIV.cache.delete(AIV.cache.keys().next().value);return p}
+  p.catch(()=>AIV.cache.delete(ck));AIV.cache.set(ck,p);if(AIV.cache.size>12)AIV.cache.delete(AIV.cache.keys().next().value);return p}
+let AIV_WARNED=false;
+function aivQuotaToast(){if(AIV_WARNED)return;AIV_WARNED=true;toast("Today's free natural-voice time from Google is used up. It comes back around 8am. Using your phone's voice for now.")}
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
 function aivPlay(buf){return new Promise(res=>{const c=MUS.ctx;c.resume&&c.resume();const s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1.15;s.connect(g);g.connect(c.destination);AIV.src=s;s.onended=()=>{if(AIV.src===s)AIV.src=null;res()};s.start()})}
-async function aivSpeak(text,run,voice){const cs=chunks(text,700,220);let i=0;
+async function aivSpeak(text,run,voice){if(aivAllDead()){aivQuotaToast();return text}
+  const cs=chunks(text,2400,380);let i=0;
   try{let next=aivFetch(cs[0],voice);
-    for(i=0;i<cs.length;i++){const buf=await next;if(run!==speakRun)return "";next=i+1<cs.length?aivFetch(cs[i+1],voice):null;if(next)next.catch(()=>{});await aivPlay(buf);if(run!==speakRun)return ""}
+    for(i=0;i<cs.length;i++){const buf=await next;if(run!==speakRun)return "";next=i+1<cs.length?aivFetch(cs[i+1],voice):null;if(next)next.catch(()=>{});
+      try{window.__aivChunk&&window.__aivChunk(i,buf.duration,cs.length)}catch{}
+      await aivPlay(buf);if(run!==speakRun)return ""}
     return ""}
-  catch(e){if(run!==speakRun)return "";toast(e.quota?"Natural voice limit reached for today, using the phone voice":"Natural voice unavailable right now, using the phone voice");return cs.slice(i).join(" ")}}
+  catch(e){if(run!==speakRun)return "";if(e.quota)aivQuotaToast();else toast("Natural voice unavailable right now, using the phone voice");return cs.slice(i).join(" ")}}
 const PAUSE={on:false};
 async function holdPause(){while(PAUSE.on)await new Promise(r=>setTimeout(r,250))}
 function pauseSpeak(){if(PAUSE.on)return;PAUSE.on=true;try{MUS.ctx&&MUS.ctx.suspend()}catch{}const T=ttsNative();if(T&&!AIV.src){try{T.stop()}catch{}}if(window.speechSynthesis){try{speechSynthesis.pause()}catch{}}paintPlayer()}
@@ -1307,18 +1334,29 @@ async function startSleep(){
   if(SLP.story){const st=SLP.story;const v=$("#slV"),r=$("#slR");
     if(v){v.textContent=st.t;r.textContent=st.v;v.classList.add("show");r.classList.add("show")}
     await wait(4000);
-    for(const para of st.p){if(!SLP.on||run!==SLP.run)return;await holdPause();
-      const breathe=para.startsWith("~"),txt=para.replace(/^~/,"");
+    const groups=[];{let g=[];for(const para of st.p){const len=g.reduce((a,x)=>a+x.length,0);if(g.length&&(len+para.length>2200||!natOK())){groups.push(g);g=[]}g.push(para)}if(g.length)groups.push(g)}
+    for(const grp of groups){if(!SLP.on||run!==SLP.run)return;await holdPause();
+      const para=grp[grp.length-1],breathe=para.startsWith("~"),parts=grp.map(x=>x.replace(/^~/,"")),txt=parts.join(" ... ");
+      if(grp.length>1){const tot=txt.length;window.__aivChunk=(ci,dur)=>{if(ci!==0)return;let acc=parts[0].length+5;parts.slice(1).forEach(pt=>{const at=acc/tot*dur*1000;acc+=pt.length+5;setTimeout(()=>{const e=$("#slV");if(e&&SLP.on&&run===SLP.run){e.textContent=pt}},at)})}}
       const v=$("#slV"),r=$("#slR");if(!v)return;
-      v.classList.remove("show");await wait(1500);v.textContent=txt;r.textContent=st.t;v.classList.add("show");await wait(800);
+      v.classList.remove("show");await wait(1500);v.textContent=parts[0];r.textContent=st.t;v.classList.add("show");await wait(800);
       if(!SLP.on||run!==SLP.run)return;
-      window.__rateOverride=ls.get("slRate",.62);await speakText(txt);window.__rateOverride=0;
+      window.__rateOverride=ls.get("slRate",.62);await speakText(txt);window.__rateOverride=0;window.__aivChunk=null;
       await waitGap(run,breathe?ls.get("stGap",10)*1500:0)}
     if(!SLP.on||run!==SLP.run)return;
     const ve=$("#slV"),re=$("#slR");if(ve){ve.classList.remove("show");re.classList.remove("show");await wait(1500);ve.textContent="Rest now in God's Word...";ve.classList.add("show")}
     await waitGap(run,8000);SLP.story=null}
   const order=tonightVerses();let i=0;
   while(SLP.on&&run===SLP.run){
+    if(ls.get("slSpeak",true)&&natOK()){const grp=[];for(let k=0;k<4;k++){const rf=order[i%order.length];i++;try{grp.push([rf,await getPassage(rf,S.tr)])}catch{}}
+      if(!grp.length){await wait(5000);continue}
+      const v=$("#slV"),r=$("#slR");if(!v)break;
+      v.classList.remove("show");r.classList.remove("show");await wait(3000);await holdPause();if(!SLP.on||run!==SLP.run)break;
+      v.textContent=grp[0][1];r.textContent=grp[0][0];v.classList.add("show");r.classList.add("show");
+      const parts=grp.map(([rf,t])=>t+". "+spokenRef(rf)),txt=parts.join(" ... ... "),tot=txt.length;
+      window.__aivChunk=(ci,dur)=>{if(ci!==0)return;let acc=parts[0].length+9;grp.slice(1).forEach(([rf,t],k)=>{const at=acc/tot*dur*1000;acc+=parts[k+1].length+9;setTimeout(()=>{const e=$("#slV"),f=$("#slR");if(e&&SLP.on&&run===SLP.run){e.classList.remove("show");setTimeout(()=>{e.textContent=t;f.textContent=rf;e.classList.add("show")},900)}},at)})};
+      await wait(2500);await holdPause();if(!SLP.on||run!==SLP.run)break;
+      window.__rateOverride=ls.get("slRate",.62);await speakText(txt);window.__rateOverride=0;window.__aivChunk=null;await waitGap(run,0);continue}
     const ref=order[i%order.length];i++;let t="";
     try{t=await getPassage(ref,S.tr)}catch{continue}
     const v=$("#slV"),r=$("#slR");if(!v)break;
