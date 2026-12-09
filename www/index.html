@@ -187,7 +187,7 @@ body.sheet-open .scr,body.sel-open .scr,body.any-sheet .scr{display:none}
 .rplayer button{min-width:44px;height:44px;padding:0 16px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--gold)}
 .rplayer button.pl-main{background:var(--gold);color:var(--bg);border-color:var(--gold)}
 .vref{color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
-.fv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.fv b{color:var(--gold);font:600 16px Inter,sans-serif}.fv p{margin:6px 0 10px;font:400 1.05em/1.6 Literata,Georgia,serif}.fv .row2{display:flex;gap:8px;flex-wrap:wrap}.fv .row2 button{min-height:42px;padding:0 14px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink)}.fv .row2 button.main{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.fv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.fv b{color:var(--gold);font:600 16px Inter,sans-serif}.fv p{margin:6px 0 10px;font:400 1.05em/1.6 Literata,Georgia,serif}.fv .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fv .row2 button{min-height:42px;padding:0 14px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink)}.fv .row2 button.main{background:var(--gold);color:var(--bg);border-color:var(--gold)}
 .castbg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
 .castbg.show{display:flex}
 .castbox{width:100%;max-width:560px;max-height:85vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
@@ -1096,7 +1096,7 @@ async function showVerse(tp,i){
   $("#vdSave").onclick=()=>{const t=TX[S.tr+r];if(!t||!l)return;S.bm=S.bm.filter(x=>x.ref!==r);S.bm.unshift({ref:r,b:l.b,c:l.c,v:l.v,txt:t,tr:S.tr,t:Date.now()});ls.set("bm",S.bm);toast("Saved")};
   if(!TX[S.tr+r]){try{TX[S.tr+r]=await getPassage(r,S.tr);const q=$("#vdTxt");if(q)q.textContent=TX[S.tr+r]}catch{const q=$("#vdTxt");if(q)q.textContent="Couldn't load this verse. Check your connection."}}
 }
-async function shareText(t){try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast("Copied")}}catch{}}
+async function shareText(t){try{const C=window.Capacitor,SP=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Share;if(SP){await SP.share({text:t,dialogTitle:"Share verse"});return}if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast("Copied")}}catch(e){if(!/cancel|abort/i.test(String(e&&e.message||e))){try{await navigator.clipboard.writeText(t);toast("Copied, paste it anywhere")}catch{}}}}
 
 /* ===== scenes (painted, work offline) ===== */
 function rng(seed){let s=seed>>>0||1;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
@@ -1295,8 +1295,11 @@ async function findVerse(q){const out=$("#findOut");$("#findBg").classList.add("
   out.innerHTML=`<p class="note" style="margin:6px 0">Looking for: "${esc(q)}"</p><div class="msga" style="margin-top:10px"><span class="typing"><i></i><i></i><i></i></span> Searching the Bible…</div>`;
   let refs=[];try{refs=await aiFind(q)}catch(e){out.innerHTML=`<p>${/quota|429/i.test(e.message)?"You've hit today's free AI limit. It resets around 8am.":/Failed to fetch|network/i.test(e.message)?"Couldn't connect. Check your internet and try again.":"Couldn't search right now: "+esc(e.message)}</p>`;return}
   if(!refs.length){out.innerHTML=`<p>I couldn't find a Bible verse with those words. Try a few more words, or ask about it instead.</p><button class="big" id="fvAsk">Ask the AI about it</button>`;$("#fvAsk").onclick=()=>{closeFind();openAI(q)};return}
-  out.innerHTML=`<p class="note" style="margin:6px 0">Looking for: "${esc(q)}"</p>`+refs.map((r,i)=>`<div class="fv"><b>${esc(r)}</b>${i===0&&refs.length>1?' <span class="note">best match</span>':""}<p data-t="${i}">Loading…</p><div class="row2"><button class="main" data-ex="${i}">What does it mean?</button><button data-op="${i}">Open in Bible</button></div></div>`).join("");
-  refs.forEach((r,i)=>getPassage(r,S.tr).then(t=>{const e=out.querySelector(`[data-t="${i}"]`);if(e)e.textContent=t}).catch(()=>{const e=out.querySelector(`[data-t="${i}"]`);if(e)e.textContent=""}));
+  out.innerHTML=`<p class="note" style="margin:6px 0">Looking for: "${esc(q)}"</p>`+refs.map((r,i)=>`<div class="fv"><b>${esc(r)}</b>${i===0&&refs.length>1?' <span class="note">best match</span>':""}<p data-t="${i}">Loading…</p><div class="row2"><button class="main" data-ex="${i}">What does it mean?</button><button data-op="${i}">Open in Bible</button><button data-sh="${i}">Share</button><button data-ph="${i}">Put on a photo</button></div></div>`).join("");
+  const txts=[];refs.forEach((r,i)=>getPassage(r,S.tr).then(t=>{txts[i]=t;const e=out.querySelector(`[data-t="${i}"]`);if(e)e.textContent=t}).catch(()=>{const e=out.querySelector(`[data-t="${i}"]`);if(e)e.textContent=""}));
+  const need=i=>{if(!txts[i]){toast("Just a moment, the verse is still loading");return false}return true};
+  out.querySelectorAll("[data-sh]").forEach(b=>b.onclick=()=>{const i=+b.dataset.sh;if(need(i))shareText(`"${txts[i]}" (${refs[i]})`)});
+  out.querySelectorAll("[data-ph]").forEach(b=>b.onclick=()=>{const i=+b.dataset.ph;if(!need(i))return;closeFind();openMaker(txts[i],refs[i])});
   out.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{const l=refToLoc(refs[+b.dataset.op]);closeFind();if(l){closeSheets();load(l.b,l.c,l.v)}});
   out.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{const r=refs[+b.dataset.ex];closeFind();openAI(`Explain ${r} in detail. What is God saying here, and what is Jesus saying?`)});
   $("#goIn").value=""}
