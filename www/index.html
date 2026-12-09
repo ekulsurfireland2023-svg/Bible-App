@@ -569,6 +569,7 @@ nav.tabs svg{stroke-width:1.6}
 <script src="sermons.js"></script>
 <script src="daily-sermons.js"></script>
 <script src="surf.js"></script>
+<script src="christmas.js"></script>
 <script src="help-more.js"></script>
 <script src="stories1.js"></script>
 <script src="stories2.js"></script>
@@ -914,7 +915,9 @@ function showSaved(){
 async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date().toLocaleDateString("en-IE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
   const last=`${bk(S.b)[1]} ${S.c}`;
   const ds=dsToday();
-  $("#homeBody").innerHTML=`<button class="item" id="planCard"><b>📖 Reading plans</b><p>${planContinueText()}</p></button><button class="item" id="surfCard"><b>🌊 Surfing with God</b><p>Catching waves, sitting out the back, sunsets, and the God who made the sea</p></button><button class="item" id="mornCard"><b>☀ Morning reflection</b><p>Beautiful verses to start your day, and verses to keep you safe</p></button><button class="item" id="dsCard"><b>Sermon of the day · ${esc(ds.topic)}</b><p>${esc(ds.t)} (${esc(ds.text)})</p></button><button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
+  const xm=(()=>{const d=new Date(),m=d.getMonth(),dd=d.getDate();return (m===10&&dd>=20)||m===11||(m===0&&dd<=6)})();
+  const xcard=`<button class="item" id="xmasCard" style="${xm?"border-color:color-mix(in srgb,var(--gold) 55%,transparent)!important;box-shadow:0 0 30px -12px var(--glow)":""}"><b>⭐ The Meaning of Christmas</b><p>The Son of God was born, walked this earth, and came to save us</p></button>`;
+  $("#homeBody").innerHTML=(xm?xcard:"")+`<button class="item" id="planCard"><b>📖 Reading plans</b><p>${planContinueText()}</p></button><button class="item" id="surfCard"><b>🌊 Surfing with God</b><p>Catching waves, sitting out the back, sunsets, and the God who made the sea</p></button><button class="item" id="mornCard"><b>☀ Morning reflection</b><p>Beautiful verses to start your day, and verses to keep you safe</p></button><button class="item" id="dsCard"><b>Sermon of the day · ${esc(ds.topic)}</b><p>${esc(ds.t)} (${esc(ds.text)})</p></button><button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
   <button class="item" data-q="PSA 23"><b>Psalm 23</b><p>The Lord is my shepherd</p></button>
   <button class="item" data-q="MAT 5"><b>Matthew 5</b><p>The Sermon on the Mount</p></button>
   <button class="item" data-q="1CO 13"><b>1 Corinthians 13</b><p>The love chapter</p></button>
@@ -922,7 +925,7 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   $("#cont").onclick=closeSheets;
   $("#surfCard").onclick=showHelp;
   $("#serCard").onclick=showSermons;
-  $("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
+  $("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=dayNum(d);
@@ -1090,10 +1093,13 @@ Write today's in-depth study with these headings: ## Where we are in ${name}, ##
   PN.read=hear;$("#pdHear").onclick=hear;if(autoRead)hear()}
 /* surfing with God */
 function sfSpeech(p){return `${p.h}. ${p.sub}. ... ${p.body.join(" ... ")} ... Let's pray. ${p.pray}`}
-function sfListen(text){if(speaking||PAUSE.on)stopSpeak();if(typeof SLP!=="undefined"&&SLP.on)endSleep(true);if(!MUS.on){const prev=ls.get("musStyle","dreamy");ls.set("musStyle","acoustic");startMusic(true);ls.set("musStyle",prev);try{if(typeof wavesStart==="function"&&!WAVES)wavesStart()}catch{}}speakText(text)}
-function showSurf(go){
-  const D=window.SURFDEV;if(!D)return;
-  $("#dyTitle").textContent="Surfing with God";
+let SFMUS="acoustic";
+function sfListen(text){if(speaking||PAUSE.on)stopSpeak();if(typeof SLP!=="undefined"&&SLP.on)endSleep(true);if(!MUS.on){const prev=ls.get("musStyle","dreamy");ls.set("musStyle",SFMUS);startMusic(true);ls.set("musStyle",prev);try{if(SFMUS==="acoustic"&&typeof wavesStart==="function"&&!WAVES)wavesStart()}catch{}}speakText(text)}
+function showSurf(go){showDev(window.SURFDEV,"sea","acoustic","What Billy Graham said about creation",go)}
+function showXmas(go){showDev(window.XMASDEV,"stars","heavenly","What Billy Graham preached about Christmas",go)}
+function showDev(D,scene,music,bgTitle,go){
+  if(!D)return;SFMUS=music;
+  $("#dyTitle").textContent=D.title;
   $("#dyBody").innerHTML=`<div class="sfhero"><canvas id="sfC"></canvas><div><h2>${esc(D.title)}</h2><p>${esc(D.sub)}</p></div></div>
   ${D.intro.map(t=>`<p>${esc(t)}</p>`).join("")}
   <button class="big" id="sfAll">🔊 Read aloud: the whole section</button>
@@ -1103,13 +1109,13 @@ function showSurf(go){
     <h4 style="margin:18px 0 8px;color:var(--gold);font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase">Verses to soak in</h4>
     ${p.refs.map(r=>`<div class="mv" data-r="${esc(r)}"><p>Loading…</p><small>${esc(r)}</small></div>`).join("")}
     <p class="prayer">${esc(p.pray)}</p></div>`).join("")}
-  <div class="sfpart"><h3 id="sf-bg">What Billy Graham said about creation</h3><p class="bgq">${esc(D.bg)}</p></div>
-  <div class="sfpart"><h3>A blessing for the water</h3><p class="prayer">${esc(D.blessing)}</p><button class="lbtn" id="sfBless">🔊 Listen to the blessing</button></div>
+  <div class="sfpart"><h3 id="sf-bg">${esc(bgTitle)}</h3><p class="bgq">${esc(D.bg)}</p></div>
+  <div class="sfpart"><h3>${D.id==="xmas"?"A Christmas blessing":"A blessing for the water"}</h3><p class="prayer">${esc(D.blessing)}</p><button class="lbtn" id="sfBless">🔊 Listen to the blessing</button></div>
   <p class="note">Written for this app from a born-again, evangelical perspective. The Billy Graham section summarises themes he spoke about, in our own words.</p>`;
-  const c=$("#sfC");requestAnimationFrame(()=>{const r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;SCENES.sea.d(c.getContext("2d"),c.width,c.height)});
+  const c=$("#sfC");requestAnimationFrame(()=>{const r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;SCENES[scene].d(c.getContext("2d"),c.width,c.height)});
   $$("#dyBody [data-go]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
   $$("#dyBody [data-sf]").forEach(b=>b.onclick=()=>sfListen(sfSpeech(D.parts[+b.dataset.sf])));
-  $("#sfAll").onclick=()=>sfListen([D.title+". "+D.sub+".",...D.intro,...D.parts.map(sfSpeech),"What Billy Graham said about creation. "+D.bg,"A blessing. "+D.blessing].join(" ... "));
+  $("#sfAll").onclick=()=>sfListen([D.title+". "+D.sub+".",...D.intro,...D.parts.map(sfSpeech),bgTitle+". "+D.bg,"A blessing. "+D.blessing].join(" ... "));
   $("#sfBless").onclick=()=>sfListen(D.blessing);DAYREAD=()=>$("#sfAll").click();
   openSheet("daySheet");$("#daySheet").scrollTop=0;
   if(go)setTimeout(()=>{const t=document.getElementById("sf-"+go);if(t)t.scrollIntoView()},100);
