@@ -386,6 +386,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
     <button data-th="aura" style="background:radial-gradient(circle at 35% 30%,#8fd3ff,#1b3a8a 55%,#050a18);box-shadow:0 0 14px rgba(110,190,255,.6)" aria-label="Aura"></button></div></div>
   <button class="lbtn castbtn" id="aaCast" style="margin:6px 0 10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg> Play on a speaker (Echo, Bluetooth, Nest)</button>
   <div id="getApp"></div>
+  <div id="keyAa"></div>
   <div id="ntAa"></div>
   <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option><option value="off">Off (use the phone's voice)</option></select></div>
   <button class="lbtn" id="aivCheck" style="margin:0 0 6px">Check natural voice</button><div id="aivCheckOut" class="note" style="margin:0 0 8px"></div>
@@ -1314,7 +1315,7 @@ function aiView(){
   $("#aiBody").innerHTML=`<div class="ai-hero"><div class="ai-orb"></div><h3>Ask the Word</h3><p>Any verse, any question, answered from a born-again evangelical perspective.</p>${AI.log.length?"":`<div class="chips">${chips.map(c=>`<button data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>`}</div>
   <div id="aiLog">${AI.log.map(m=>m.r==="user"?`<div class="msgq">${esc(m.t)}</div>`:`<div class="msga"><div class="say2"><button data-say1>🔊 Read it to me</button>${/in simple words/i.test(m.t)?"<button data-say2>Just the simple summary</button>":""}</div>${mdLite(m.t)}<div class="acts2"><button data-copy>Copy</button><button data-share>Share</button><button data-say>Listen</button></div></div>`).join("")}</div>
   <div class="composer"><button class="micb" id="aiMic" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><textarea id="aiIn" rows="1" placeholder="Ask anything…"></textarea><button id="aiFind" aria-label="Find this verse in the Bible" title="Find this verse" style="background:transparent;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button id="aiSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
-  <div class="ai-foot"><button id="aiClear">${AI.log.length?"Start a new conversation":""}</button><button id="aiKey">Change AI key</button></div>
+  <div class="ai-foot"><button id="aiClear">${AI.log.length?"Start a new conversation":""}</button><button id="aiKey">Your AI key</button></div>
   <p class="note">AI answers can make mistakes. Always weigh them against Scripture itself.</p>`;
   $$("#aiBody [data-q]").forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q.startsWith("🔎 "))findVerse(q.slice(3));else aiAsk(q)});
   $("#aiSend").onclick=()=>aiAsk($("#aiIn").value);
@@ -1323,7 +1324,7 @@ function aiView(){
   $("#aiIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();aiAsk($("#aiIn").value)}});
   $("#aiIn").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(140,e.target.scrollHeight)+"px"});
   $("#aiClear").onclick=()=>{AI.log=[];ls.set("aiLog",[]);aiView()};
-  $("#aiKey").onclick=()=>{ls.set("aikey","");aiView()};
+  $("#aiKey").onclick=()=>keyDialog();
   $$("#aiLog .msga").forEach((el,i)=>{const msgs=AI.log.filter(m=>m.r!=="user");const t=(msgs[i]||{}).t||"";
     el.querySelector("[data-copy]").onclick=async()=>{try{await navigator.clipboard.writeText(t);toast("Copied")}catch{toast("Couldn't copy")}};
     el.querySelector("[data-share]").onclick=()=>shareText(t);
@@ -1351,10 +1352,46 @@ async function aiFind(q){const key=ls.get("aikey","");if(!key)throw new Error("n
     const o=JSON.parse(t);const refs=(o.matches||[]).map(x=>String(x.ref||"").replace("–","-").trim()).filter(x=>x&&refToLoc(x)).slice(0,8);refs.mode=o.mode==="topic"?"topic":"verse";refs.title=String(o.title||"");return refs}
   catch(e){last=e;if(/quota|429|API key|permission|Failed to fetch|network/i.test(e.message))throw e;break}}}
   throw last||new Error("fail")}
-function closeFind(){$("#findBg").classList.remove("show")}
+/* ===== your AI key ===== */
+const KEY_URL="https://aistudio.google.com/apikey";
+function maskKey(k){return k?k.slice(0,4)+"••••••••"+k.slice(-4):""}
+async function testKey(k){for(const m of AI_MODELS){try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Reply with the word: Amen"}]}],generationConfig:{maxOutputTokens:20}})});
+    if(r.ok)return {ok:true};const j=await r.json().catch(()=>({}));const msg=(j.error&&j.error.message)||("Error "+r.status);
+    if(r.status===429)return {ok:true,note:"The key works, but today's free AI limit is used up. It resets around 8am."};
+    if(/API key not valid|API_KEY_INVALID/i.test(msg)||r.status===401||r.status===403)return {ok:false,msg:"Google says this key isn't valid. Check you copied all of it."};
+    if(r.status===404||r.status===400)continue;return {ok:false,msg}}catch(e){return {ok:false,msg:"Couldn't connect. Check your internet."}}}
+  return {ok:false,msg:"Couldn't reach the AI with this key."}}
+function keyFormHTML(first){const k=ls.get("aikey","");return `${first?`<p>Welcome! This Bible app uses Google's free AI to explain verses, answer questions, find verses from a few words, and read aloud in a natural voice.</p><p>Each person uses their own free key from Google. It takes about a minute:</p>`:`<p class="note" style="margin:0 0 8px">${k?`Saved key: <b>${esc(maskKey(k))}</b>`:"No key saved yet."}</p>`}
+  <ol style="padding-left:20px;line-height:1.6;margin:8px 0"><li>Tap <b>Get my free key</b>. Sign in with your Google account.</li><li>Tap <b>Create API key</b>, then copy it.</li><li>Come back here, paste it in the box, and tap <b>Save key</b>.</li></ol>
+  <button class="lbtn" id="kGet" style="margin:4px 0 12px">Get my free key ↗</button>
+  <div style="display:flex;gap:8px"><input id="kIn" type="password" placeholder="Paste your key here" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(k)}" style="flex:1;min-width:0;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><button class="lbtn" id="kShow" style="margin:0">Show</button></div>
+  <button class="big" id="kSave" style="margin-top:12px">Save key</button>
+  <div id="kMsg" class="note" style="margin:8px 0"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${k?`<button class="lbtn" id="kTest">Test my key</button><button class="lbtn" id="kDel" style="color:#e5484d;border-color:rgba(229,72,77,.5);background:transparent">Remove key</button>`:""}${first?`<button class="lbtn" id="kLater">Set it up later</button>`:""}</div>
+  <p class="note">Your key is saved on this phone only. It isn't shared or stored online, and you can change it here any time (Aa → Your AI key).</p>`}
+function wireKeyForm(root,onDone){const q=sel=>root.querySelector(sel);
+  q("#kGet").onclick=()=>{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())location.href=KEY_URL;else window.open(KEY_URL,"_blank","noopener")};
+  q("#kShow").onclick=()=>{const i=q("#kIn");i.type=i.type==="password"?"text":"password";q("#kShow").textContent=i.type==="password"?"Show":"Hide"};
+  q("#kSave").onclick=async()=>{const k=q("#kIn").value.trim().replace(/\s+/g,"");const m=q("#kMsg");
+    if(k.length<30){m.textContent="That looks too short. Make sure you copied the whole key.";return}
+    m.textContent="Checking your key with Google…";q("#kSave").disabled=true;const r=await testKey(k);q("#kSave").disabled=false;
+    if(!r.ok){m.textContent=r.msg+" It wasn't saved.";return}
+    ls.set("aikey",k);ls.set("keyIntro",1);ls.set("aiModel","");AIV.model=null;ls.set("aivDead",{});
+    toast("Key saved");m.textContent=r.note||"Saved and working. 🙏";onDone&&onDone()};
+  if(q("#kTest"))q("#kTest").onclick=async()=>{const m=q("#kMsg");m.textContent="Testing…";const r=await testKey(ls.get("aikey",""));m.textContent=r.ok?(r.note||"Your key is working. ✅"):r.msg};
+  if(q("#kDel"))q("#kDel").onclick=()=>{if(!confirmInline(q("#kDel")))return;ls.set("aikey","");toast("Key removed");onDone&&onDone()};
+  if(q("#kLater"))q("#kLater").onclick=()=>{ls.set("keyIntro",1);closeFind()}}
+function confirmInline(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent="Tap again to remove";setTimeout(()=>{b.dataset.sure="";b.textContent="Remove key"},4000);return false}
+function keyDialog(first){$("#findBg").classList.add("show");$("#findBg h2").textContent=first?"Welcome":"Your AI key";const o=$("#findOut");o.innerHTML=keyFormHTML(first);
+  wireKeyForm(o,()=>{closeFind();if($("#aiSheet").classList.contains("open"))aiView();paintKeyAa()})}
+function paintKeyAa(){const g=$("#keyAa");if(!g)return;const k=ls.get("aikey","");
+  g.innerHTML=`<div class="row"><label>Your AI key</label><span class="note" style="margin:0">${k?esc(maskKey(k)):"Not set"}</span></div><button class="lbtn" id="keyAaBtn" style="margin:0 0 10px">${k?"Change, test or remove key":"Add your free key"}</button>`;
+  $("#keyAaBtn").onclick=()=>keyDialog(false)}
+setTimeout(()=>{if(!ls.get("aikey","")&&!ls.get("keyIntro",0))keyDialog(true)},1800);
+function closeFind(){$("#findBg").classList.remove("show");setTimeout(()=>{const h=$("#findBg h2");if(h)h.textContent="Find in the Bible"},300)}
 $("#findX").onclick=closeFind;$("#findBg").onclick=e=>{if(e.target.id==="findBg")closeFind()};
 async function findVerse(q){const out=$("#findOut");$("#findBg").classList.add("show");
-  if(!ls.get("aikey","")){out.innerHTML=`<p>Finding verses from a few words uses the AI. Open <b>Ask</b> once and add your free Gemini key, then try again.</p><button class="big" id="fvKey">Open Ask</button>`;$("#fvKey").onclick=()=>{closeFind();openAI()};return}
+  if(!ls.get("aikey","")){out.innerHTML=`<p>Finding verses from a few words uses the AI. Add your own free Google AI key once, then try again.</p><button class="big" id="fvKey">Add my free key</button>`;$("#fvKey").onclick=()=>keyDialog(false);return}
   out.innerHTML=`<p class="note" style="margin:6px 0">Looking for: "${esc(q)}"</p><div class="msga" style="margin-top:10px"><span class="typing"><i></i><i></i><i></i></span> Searching the Bible…</div>`;
   let refs=[];try{refs=await aiFind(q)}catch(e){out.innerHTML=`<p>${/quota|429/i.test(e.message)?"You've hit today's free AI limit. It resets around 8am.":/Failed to fetch|network/i.test(e.message)?"Couldn't connect. Check your internet and try again.":"Couldn't search right now: "+esc(e.message)}</p>`;return}
   if(!refs.length){out.innerHTML=`<p>I couldn't find a Bible verse with those words. Try a few more words, or ask about it instead.</p><button class="big" id="fvAsk">Ask the AI about it</button>`;$("#fvAsk").onclick=()=>{closeFind();openAI(q)};return}
@@ -1602,7 +1639,7 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
  $$("#voiceSeg button").forEach(b=>b.onclick=()=>{ls.set("voiceMode",b.dataset.vm);ls.set("voiceName","");$("#voiceSel").value="";paint();say()});
  const fill=async()=>{const vs=await ttsVoices();const sel=$("#voiceSel");sel.innerHTML='<option value="">Automatic</option>'+vs.map(v=>`<option value="${esc(v.name)}">${MALE.test(v.name)?"Man · ":""}${esc(v.name.replace(/^en[-_]/i,"").slice(0,40))} (${esc(v.lang)})</option>`).join("")+(vs.length?"":'<option disabled>No English voices found</option>');sel.value=ls.get("voiceMode","man")==="custom"?ls.get("voiceName",""):""};
  $("#aaBtn").addEventListener("click",()=>setTimeout(fill,50));
- $("#aaBtn").addEventListener("click",()=>{$("#ntAa").innerHTML=notifHTML("ntA");wireNotif("ntA");
+ $("#aaBtn").addEventListener("click",()=>{paintKeyAa();$("#ntAa").innerHTML=notifHTML("ntA");wireNotif("ntA");
   const g=$("#getApp");const N=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform();const SA=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/i.test(navigator.userAgent);
   g.innerHTML=N||SA?"":`<div class="ntbox" style="padding:12px 14px"><b>Get the app</b><p class="note" style="margin:6px 0 0">${ios?"On iPhone: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. The Bible opens full screen like an app and updates itself.":and?`On Android: <a href="${APK_URL}" style="color:var(--gold)">download Bible.apk</a> for the full app with notifications.`:"Bookmark this page, or install it from your browser's menu (Install app). Open it on your iPhone in Safari and tap Share, then Add to Home Screen."}</p></div>`});
