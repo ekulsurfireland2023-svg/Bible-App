@@ -402,6 +402,22 @@ h1{font-size:34px;font-weight:650}
 nav.tabs{backdrop-filter:saturate(1.6) blur(20px);-webkit-backdrop-filter:saturate(1.6) blur(20px)}
 nav.tabs button{font-family:Inter,sans-serif;letter-spacing:.01em}
 nav.tabs svg{stroke-width:1.6}
+
+/* ===== small screens and iPhone fixes ===== */
+body.any-sheet #fab{display:none!important}
+main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
+@media (max-width:440px){
+  .go{flex-wrap:wrap}
+  .go input{order:1;flex:1 1 100%!important;min-height:50px}
+  .go .micb{order:2;flex:0 0 auto;width:56px}
+  #goBtn.aib{order:3;flex:1 1 auto}
+}
+@media (max-width:360px){
+  .composer{gap:6px!important}
+  .composer button{width:42px!important;height:42px!important}
+  .composer button svg{width:19px!important;height:19px!important}
+  .votd .vact button{font-size:13px!important}
+}
 </style>
 </head>
 <body>
