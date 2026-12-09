@@ -193,6 +193,21 @@ body.sheet-open .scr,body.sel-open .scr,body.any-sheet .scr{display:none}
 .micb.on{background:#e5484d!important;color:#fff!important;border-color:#e5484d!important;animation:micp 1.2s ease-in-out infinite}
 @keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}50%{box-shadow:0 0 0 10px rgba(229,72,77,0)}}
 .go{display:flex;gap:8px;align-items:stretch}.go input{min-width:0}#goBtn{flex:none;min-width:58px;min-height:50px}.go .micb{height:auto;min-height:50px;border-radius:12px}
+/* AI buttons: shimmering, gently pulsing gradient */
+.aib{position:relative}
+.aib,#fab{overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:linear-gradient(120deg,#7c5cff,#4f8bff,#22d3ee,#c084fc,#7c5cff)!important;background-size:300% 300%!important;
+  color:#fff!important;font-weight:700!important;letter-spacing:.01em;text-shadow:0 1px 6px rgba(40,10,120,.45);
+  border:1px solid rgba(255,255,255,.35)!important;
+  animation:aiflow 6s ease-in-out infinite,aiglow 3.2s ease-in-out infinite!important}
+.aib::after,#fab::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:45%;z-index:-1;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:aisheen 3.6s ease-in-out infinite}
+.aib::before,#fab::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(120% 80% at 50% 0,rgba(255,255,255,.35),transparent 60%)}
+#goBtn.aib{padding:0 14px;border-radius:14px!important;min-width:86px;white-space:nowrap}
+@keyframes aiflow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes aiglow{0%,100%{box-shadow:0 0 14px -4px rgba(124,92,255,.55),0 0 26px -10px rgba(34,211,238,.45)}50%{box-shadow:0 0 22px -2px rgba(124,92,255,.85),0 0 40px -8px rgba(34,211,238,.7)}}
+@keyframes aisheen{0%{left:-60%}55%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.aib,#fab{animation:none!important}.aib::after,#fab::after{animation:none;display:none}}
 .vref{color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
 .fv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.fv b{color:var(--gold);font:600 16px Inter,sans-serif}.fv p{margin:6px 0 10px;font:400 1.05em/1.6 Literata,Georgia,serif}.fv .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fv .row2 button{min-height:42px;padding:0 14px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink)}.fv .row2 button.main{background:var(--gold);color:var(--bg);border-color:var(--gold)}
 .castbg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
@@ -460,7 +475,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 <section class="sheet" id="homeSheet">
   <div class="sh"><h2>Today</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="votd" id="votd"><canvas id="votdBg"></canvas><small>Verse of the day</small><p>Loading…</p><div class="vact"><button id="vRead">Read</button><button id="vImg">Change picture</button><button id="vShare">Share</button></div></div>
-  <div class="go"><button class="micb" id="goMic" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><input id="goIn" placeholder="A topic, a verse, or John 3:16" autocomplete="off"><button id="goBtn">Go</button></div>
+  <div class="go"><button class="micb" id="goMic" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><input id="goIn" placeholder="A topic, a verse, or John 3:16" autocomplete="off"><button id="goBtn" class="aib" aria-label="Go, search with AI"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" style="flex:none"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg><span>Go AI</span></button></div>
   <div id="homeBody"></div>
 </section>
 
@@ -472,7 +487,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
   <button data-tab="sermons"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>Watch</button>
   <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
 </nav>
-<button class="fab" id="fab" aria-label="Ask about any scripture"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>Ask</button>
+<button class="fab" id="fab" aria-label="Ask about any scripture"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>Ask AI</button>
 <div class="scr" id="scr"><button id="scrPlay" aria-label="Auto-scroll"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Scroll</span></button><button id="scrDn" aria-label="Slower">−</button><b id="scrSp"></b><button id="scrUp" aria-label="Faster">+</button></div>
 <div class="rplayer" id="player" role="region" aria-label="Read aloud controls"><span class="pl-dot"></span><span id="plTxt">Reading aloud</span><button class="pl-main" id="plPause">Pause</button><button id="plCast" aria-label="Play on a speaker" class="castbtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg></button><button id="plStop">Stop</button></div>
 <div class="castbg" id="castBg" role="dialog" aria-label="Play on a speaker"><div class="castbox">
