@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#15130f">
 <title>Bible</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -507,6 +507,35 @@ body:has(#aiSheet.open) .tsz,body:has(#sleepSheet.open) .tsz,body:has(#mkSheet.o
 /* floating controls only while auto-scrolling; text size lives in the band */
 #tsz{display:none!important}
 .scr{display:none!important}.scr.on{display:flex!important}
+
+/* ===== v2 design: motion, tab bar, loaders, toasts ===== */
+:root{--ease:cubic-bezier(.22,.8,.25,1)}
+.sheet.open{animation:sheetIn .34s var(--ease) both}
+@keyframes sheetIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#main>*{animation:fadeUp .4s var(--ease) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+button,.item,.tp,.pbk,.pday,.lbtn,.big,.cb{transition:transform .14s var(--ease),background-color .2s,border-color .2s,box-shadow .2s,opacity .2s}
+button:active:not(:disabled){transform:scale(.97)}
+.item:active,.tp:active,.pbk:active,.pday:active{transform:scale(.985)}
+/* tab bar: floating glass with a glowing pill on the active tab */
+nav.tabs{padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;gap:2px}
+nav.tabs button{position:relative;border-radius:16px;min-height:54px!important;font:600 10.5px Inter,sans-serif!important;letter-spacing:.02em;gap:3px!important}
+nav.tabs button.on{background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold)!important}
+nav.tabs button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:2px;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+nav.tabs svg{stroke-width:1.7!important;width:23px!important;height:23px!important}
+/* skeleton loaders */
+.skel{padding:8px 0}.skel i{display:block;height:14px;margin:12px 0;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--line) 70%,transparent) 0%,color-mix(in srgb,var(--line) 30%,var(--card)) 50%,color-mix(in srgb,var(--line) 70%,transparent) 100%);background-size:200% 100%;animation:skel 1.4s ease-in-out infinite}
+.skel i:nth-child(3n){width:82%}.skel i:nth-child(4n){width:64%}.skel i.h{height:30px;width:52%;margin:0 auto 24px}
+@keyframes skel{from{background-position:200% 0}to{background-position:-200% 0}}
+/* toasts: glass pill */
+.toast{background:color-mix(in srgb,#0b0c14 82%,transparent)!important;color:#f6efe2!important;border:1px solid rgba(255,255,255,.12)!important;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 12px 34px -12px rgba(0,0,0,.7)!important;font:600 14px Inter,sans-serif!important;padding:11px 18px!important;border-radius:999px!important;max-width:88vw;text-align:center}
+[data-theme=paper] .toast,[data-theme=white] .toast,[data-theme=easy] .toast{background:rgba(255,253,248,.92)!important;color:#2a241a!important;border-color:rgba(0,0,0,.08)!important}
+/* chapter heading */
+h1{letter-spacing:-.02em!important}
+h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!important;opacity:.8}
+/* crisper hairlines on high-density screens */
+@media (min-resolution:2dppx){.item,.tp,.mv,.fv,.pday,.pbk,.cb,.niv{border-width:.5px!important}header,nav.tabs,.sh{border-width:.5px!important}}
+@media (prefers-reduced-motion:reduce){.sheet.open,#main>*{animation:none}button:active,.item:active{transform:none}}
 </style>
 </head>
 <body>
@@ -518,7 +547,7 @@ body:has(#aiSheet.open) .tsz,body:has(#sleepSheet.open) .tsz,body:has(#mkSheet.o
   <button class="ib" id="aaBtn" aria-label="Text settings"><svg viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M5.8 14h6.4M15 19l3-8 3 8M16 16.5h4"/></svg></button>
 </header>
 
-<main id="main"><div class="msg">Loading…</div></main>
+<main id="main"><div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></main>
 
 <div class="bar" id="bar">
   <button id="exBtn" class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span>Explain</span></button>
@@ -724,7 +753,7 @@ async function load(b,c,scrollTo){
   S.b=b;S.c=c;S.sel.clear();bar();ls.set("b",b);ls.set("c",c);stopSpeak();
   const [,name,n]=bk(b);
   $("#refTxt").textContent=`${name} ${c}`;$("#trTxt").textContent=TRN[S.tr];
-  $("#main").innerHTML='<div class="msg">Loading…</div>';
+  $("#main").innerHTML='<div class="skel"><i class="h"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
   try{
     S.verses=await getChapter(b,c,S.tr);
     const i=bi(b),prev=c>1||i>0,next=c<n||i<B.length-1;
@@ -745,6 +774,8 @@ function step(d){let i=bi(S.b),c=S.c+d;if(c<1){i--;if(i<0)return;c=B[i][2]}else 
 $("#main").addEventListener("click",e=>{const v=e.target.closest(".v");if(!v)return;const n=+v.dataset.v;if(S.sel.has(n)){S.sel.delete(n);v.classList.remove("sel")}else{S.sel.add(n);v.classList.add("sel")}bar()});
 function selText(){const vs=[...S.sel].sort((a,b)=>a-b);const name=bk(S.b)[1];const txt=S.verses.filter(([v])=>S.sel.has(+v)).map(([,t])=>t).join(" ");const range=vs.length>1&&vs[vs.length-1]-vs[0]===vs.length-1?`${vs[0]}-${vs[vs.length-1]}`:vs.join(",");return{ref:`${name} ${S.c}:${range}`,txt,first:vs[0]}}
 function bar(){$("#bar").classList.toggle("open",S.sel.size>0);document.body.classList.toggle("sel-open",S.sel.size>0)}
+/* gentle tap feedback (Android) */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,.item,.pday,.pbk,a.vref");if(b&&navigator.vibrate&&ls.get("haptics",true)){try{navigator.vibrate(6)}catch{}}},{passive:true,capture:true});
 /* ===== highlights and notes ===== */
 const mkKey=(b,c,v)=>`${b}.${c}.${v}`;
 function MKS(){return ls.get("marks",{})||{}}

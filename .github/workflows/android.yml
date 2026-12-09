@@ -79,7 +79,7 @@ jobs:
 
       - name: App icon
         continue-on-error: true
-        run: npx capacitor-assets generate --android --iconBackgroundColor '#8a3b1f' --splashBackgroundColor '#f6f1e7'
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#070a18' --splashBackgroundColor '#070a18' --splashBackgroundColorDark '#070a18'
 
       - name: Build APK
         working-directory: android
