@@ -69,6 +69,8 @@ jobs:
           sed -i 's/^          //' android/app/src/main/res/drawable/ic_stat_bible.xml
           M=android/app/src/main/AndroidManifest.xml
           grep -q POST_NOTIFICATIONS $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n</manifest>#' $M
+          grep -q RECORD_AUDIO $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>#' $M
+          grep -q "android.speech.RecognitionService" $M || sed -i 's#</manifest>#    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n</manifest>#' $M
           grep -n "permission" $M
           J=android/app/src/main/java/com/ekulsurfireland/bible
           mkdir -p $J && cp native/MainActivity.java native/AudioOutputPlugin.java $J/

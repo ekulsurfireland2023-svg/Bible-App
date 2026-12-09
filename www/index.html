@@ -186,6 +186,11 @@ body.sheet-open .scr,body.sel-open .scr,body.any-sheet .scr{display:none}
 @keyframes plp{50%{opacity:.35}}
 .rplayer button{min-width:44px;height:44px;padding:0 16px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--gold)}
 .rplayer button.pl-main{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.micb{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 12%,transparent)!important;color:var(--gold)!important;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)!important;box-shadow:none!important}
+.micb svg{width:22px;height:22px}
+.micb.on{background:#e5484d!important;color:#fff!important;border-color:#e5484d!important;animation:micp 1.2s ease-in-out infinite}
+@keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}50%{box-shadow:0 0 0 10px rgba(229,72,77,0)}}
+.go{display:flex;gap:8px;align-items:stretch}.go input{min-width:0}#goBtn{flex:none;min-width:58px;min-height:50px}.go .micb{height:auto;min-height:50px;border-radius:12px}
 .vref{color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
 .fv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.fv b{color:var(--gold);font:600 16px Inter,sans-serif}.fv p{margin:6px 0 10px;font:400 1.05em/1.6 Literata,Georgia,serif}.fv .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fv .row2 button{min-height:42px;padding:0 14px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink)}.fv .row2 button.main{background:var(--gold);color:var(--bg);border-color:var(--gold)}
 .castbg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
@@ -452,7 +457,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 <section class="sheet" id="homeSheet">
   <div class="sh"><h2>Today</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="votd" id="votd"><canvas id="votdBg"></canvas><small>Verse of the day</small><p>Loading…</p><div class="vact"><button id="vRead">Read</button><button id="vImg">Change picture</button><button id="vShare">Share</button></div></div>
-  <div class="go"><input id="goIn" placeholder="John 3:16, a verse, or a topic like love…" autocomplete="off"><button id="goBtn">Go</button></div>
+  <div class="go"><button class="micb" id="goMic" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><input id="goIn" placeholder="A topic, a verse, or John 3:16" autocomplete="off"><button id="goBtn">Go</button></div>
   <div id="homeBody"></div>
 </section>
 
@@ -992,7 +997,35 @@ function parseRef(q){
   if(!id)return null;const c=Math.min(+(m[2]||1),bk(id)[2]);return{b:id,c,v:m[3]?+m[3]:null}
 }
 function go(){const q=$("#goIn").value.trim();const r=parseRef(q);if(!r){if(q.length>=3){findVerse(q)}else toast("Try John 3:16, a few words of a verse, or a topic like love");return}$("#goIn").value="";closeSheets();load(r.b,r.c,r.v)}
-$("#goBtn").onclick=go;$("#goIn").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+$("#goBtn").onclick=go;
+/* speak instead of typing */
+function SRP(){const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.SpeechRecognition||null}
+let LISTEN=null;
+async function listen(input,btn,done){
+  if(LISTEN){try{LISTEN.stop()}catch{}LISTEN=null;btn.classList.remove("on");return}
+  if(speaking||PAUSE.on)stopSpeak();
+  const P=SRP();
+  if(P){try{
+      const a=await P.available().catch(()=>({available:true}));if(a&&a.available===false){toast("Voice typing isn't available on this phone. Install Google's speech services from the Play Store.");return}
+      let perm=await P.checkPermissions().catch(()=>({speechRecognition:"prompt"}));
+      if(perm.speechRecognition!=="granted"){perm=await P.requestPermissions();if(perm.speechRecognition!=="granted"){toast("Allow the microphone for Bible in your phone's settings");return}}
+      btn.classList.add("on");
+      const res=await P.start({language:"en-GB",maxResults:1,prompt:"Speak now",partialResults:false,popup:true});
+      btn.classList.remove("on");
+      const t=((res&&res.matches)||[])[0]||"";if(t){input.value=t;input.dispatchEvent(new Event("input"));done(t)}}
+    catch(e){btn.classList.remove("on");if(!/cancel|no match|didn.t|not understand|7|11/i.test(String(e&&e.message||e)))toast("Couldn't hear that. Tap the mic and try again.")}
+    return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){const r=new SR();LISTEN=r;r.lang="en-GB";r.interimResults=true;r.maxAlternatives=1;let fin="";
+    btn.classList.add("on");toast("Listening… speak now");
+    r.onresult=e=>{let t="";for(const x of e.results)t+=x[0].transcript;input.value=t;input.dispatchEvent(new Event("input"));if(e.results[e.results.length-1].isFinal)fin=t};
+    r.onerror=e=>{if(e.error==="not-allowed")toast("Allow the microphone for this site to use voice");else if(e.error!=="no-speech"&&e.error!=="aborted")toast("Couldn't hear that. Try again.")};
+    r.onend=()=>{btn.classList.remove("on");LISTEN=null;const t=(fin||input.value||"").trim();if(fin&&t)done(t)};
+    try{r.start()}catch{btn.classList.remove("on");LISTEN=null}
+    return}
+  const C=window.Capacitor;if(/Android/i.test(navigator.userAgent)&&C&&C.isNativePlatform&&C.isNativePlatform()){$("#findBg").classList.add("show");$("#findOut").innerHTML=`<p>To speak instead of typing, install the new version of the app once (it installs over the top, nothing is lost).</p><a class="big" style="display:block;text-align:center;text-decoration:none;padding:14px" href="${APK_URL}">Download Bible.apk</a><p class="note">Until then, you can tap the microphone on your keyboard.</p>`;return}
+  toast("Tap the microphone on your keyboard to speak");input.focus()}
+$("#goMic").onclick=()=>listen($("#goIn"),$("#goMic"),()=>go());$("#goIn").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
 
 /* help topics */
 const IC={
@@ -1255,11 +1288,12 @@ function aiView(){
   const chips=["🔎 loneliness","for God so loved the world","Go deeper on Psalm 23:1","What does it mean to be born again?","Explain John 14:27","How can I be sure I'm saved?","What does the Bible say about the sea?"];
   $("#aiBody").innerHTML=`<div class="ai-hero"><div class="ai-orb"></div><h3>Ask the Word</h3><p>Any verse, any question, answered from a born-again evangelical perspective.</p>${AI.log.length?"":`<div class="chips">${chips.map(c=>`<button data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>`}</div>
   <div id="aiLog">${AI.log.map(m=>m.r==="user"?`<div class="msgq">${esc(m.t)}</div>`:`<div class="msga"><div class="say2"><button data-say1>🔊 Read it to me</button>${/in simple words/i.test(m.t)?"<button data-say2>Just the simple summary</button>":""}</div>${mdLite(m.t)}<div class="acts2"><button data-copy>Copy</button><button data-share>Share</button><button data-say>Listen</button></div></div>`).join("")}</div>
-  <div class="composer"><textarea id="aiIn" rows="1" placeholder="Ask anything. 🔎 finds verses on any topic…"></textarea><button id="aiFind" aria-label="Find this verse in the Bible" title="Find this verse" style="background:transparent;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button id="aiSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  <div class="composer"><button class="micb" id="aiMic" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><textarea id="aiIn" rows="1" placeholder="Ask anything…"></textarea><button id="aiFind" aria-label="Find this verse in the Bible" title="Find this verse" style="background:transparent;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button id="aiSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   <div class="ai-foot"><button id="aiClear">${AI.log.length?"Start a new conversation":""}</button><button id="aiKey">Change AI key</button></div>
   <p class="note">AI answers can make mistakes. Always weigh them against Scripture itself.</p>`;
   $$("#aiBody [data-q]").forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q.startsWith("🔎 "))findVerse(q.slice(3));else aiAsk(q)});
   $("#aiSend").onclick=()=>aiAsk($("#aiIn").value);
+  $("#aiMic").onclick=()=>listen($("#aiIn"),$("#aiMic"),t=>aiAsk(t));
   $("#aiFind").onclick=()=>{const q=$("#aiIn").value.trim();if(!q){toast("Type or say a topic or a few words of a verse first");$("#aiIn").focus();return}const pr=parseRef(q);if(pr){closeSheets();load(pr.b,pr.c,pr.v);return}findVerse(q)};
   $("#aiIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();aiAsk($("#aiIn").value)}});
   $("#aiIn").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(140,e.target.scrollHeight)+"px"});
