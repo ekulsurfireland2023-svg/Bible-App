@@ -1177,10 +1177,11 @@ function parseRef(q){
 function go(){const q=$("#goIn").value.trim();const r=parseRef(q);if(!r){if(q.length>=3){findVerse(q)}else toast("Try John 3:16, a few words of a verse, or a topic like love");return}$("#goIn").value="";closeSheets();load(r.b,r.c,r.v)}
 $("#goBtn").onclick=go;
 /* speak instead of typing */
+function micNote(input,m){let n=document.getElementById("micNote");if(!n){n=document.createElement("p");n.id="micNote";n.className="note";n.style.cssText="margin:6px 0 0;color:#ff8a80"}const host=input.closest(".go")||input.closest(".composer");if(host)host.after(n);n.textContent=m;setTimeout(()=>{if(n.textContent===m)n.remove()},12000)}
 async function recordSpeech(input,btn,done){
   if(!ls.get("aikey","")){keyDialog(false);toast("Speaking uses your free AI key. Add it once, then try the mic again.");return}
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
-  catch(e){toast("Allow the microphone: Settings, Safari (or Bible), Microphone, Allow");return}
+  catch(e){const m="The microphone was blocked ("+(e&&e.name||"error")+"). In Settings, Apps, Safari, Microphone choose Allow, then close and reopen the app.";toast(m);micNote(input,m);return}
   const types=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/aac"];const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
   let rec;try{rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined)}catch{rec=new MediaRecorder(stream)}
   const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
@@ -1192,7 +1193,7 @@ async function recordSpeech(input,btn,done){
     input.value="";input.placeholder="Turning your words into text…";
     try{const t=await transcribe(blob);input.placeholder=input.dataset.ph||input.placeholder;
       if(t){input.value=t;input.dispatchEvent(new Event("input"));done(t)}else toast("I didn't catch that. Tap the mic and try again.")}
-    catch(e){input.placeholder=input.dataset.ph||"";toast(/quota|429/i.test(e.message)?"Today's free AI limit is used up. You can still type.":"Couldn't hear that: "+e.message)}};
+    catch(e){input.placeholder=input.dataset.ph||"";const m=/quota|429/i.test(e.message)?"Today's free AI limit is used up. You can still type.":/API key/i.test(e.message)?"Your AI key didn't work. Check it in Aa, Your AI key.":"Mic problem: "+e.message;toast(m);micNote(input,m)}};
   if(!input.dataset.ph)input.dataset.ph=input.placeholder;
   rec.start(250);btn.classList.add("on");toast("Listening… speak now, then pause");
   LISTEN={stop:()=>{try{rec.state!=="inactive"&&rec.stop()}catch{}}};
@@ -1201,8 +1202,18 @@ async function recordSpeech(input,btn,done){
       if(rms>0.035){heard=true;quietSince=0}else if(heard){if(!quietSince)quietSince=Date.now();else if(Date.now()-quietSince>1600)LISTEN&&LISTEN.stop()}
       if(!heard&&Date.now()-t0>7000)LISTEN&&LISTEN.stop()},100)}catch{}
   maxT=setTimeout(()=>LISTEN&&LISTEN.stop(),25000)}
-async function transcribe(blob){const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)});
-  const mime=(blob.type||"audio/mp4").split(";")[0];const key=ls.get("aikey","");let last;
+async function toWav(blob){const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
+  try{const ab=await blob.arrayBuffer();const buf=await new Promise((res,rej)=>{const p=ac.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
+    const sr=16000,len=Math.max(1,Math.ceil(buf.duration*sr));const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const oc=new OC(1,len,sr);
+    const src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start(0);
+    const out=await new Promise((res,rej)=>{oc.oncomplete=e=>res(e.renderedBuffer);const p=oc.startRendering();if(p&&p.then)p.then(res,rej)});
+    const d=out.getChannelData(0),n=d.length,wav=new ArrayBuffer(44+n*2),v=new DataView(wav);const w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
+    w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
+    return new Blob([wav],{type:"audio/wav"})}finally{try{ac.close()}catch{}}}
+async function transcribe(blob){try{blob=await toWav(blob)}catch(e){}
+  const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)});
+  let mime=(blob.type||"audio/mp4").split(";")[0];if(mime==="audio/mp4"||mime==="audio/x-m4a")mime="audio/aac";if(mime==="audio/webm")mime="audio/ogg";const key=ls.get("aikey","");let last;
   for(const m of AI_MODELS){try{
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
       body:JSON.stringify({contents:[{role:"user",parts:[{inline_data:{mime_type:mime,data:b64}},{text:"Transcribe exactly what the speaker says, in English. The speaker is usually naming a Bible verse, a Bible topic, or asking a question about the Bible, so spell Bible book names and references correctly (e.g. John 3:16). Reply with only the transcribed words, nothing else. If there is no speech, reply with nothing."}]}],generationConfig:{temperature:0,maxOutputTokens:300}})});
