@@ -186,7 +186,9 @@ body.sheet-open .scr,body.sel-open .scr,body.any-sheet .scr{display:none}
 @keyframes plp{50%{opacity:.35}}
 .rplayer button{min-width:44px;height:44px;padding:0 16px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--gold)}
 .rplayer button.pl-main{background:var(--gold);color:var(--bg);border-color:var(--gold)}
-.micb{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffd9a8,#ffb36b)!important;color:#5a2e00!important;border:1px solid #ffb36b!important;box-shadow:0 0 18px -6px rgba(255,170,90,.7)!important}
+.micb{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffd9a8,#ffb36b)!important;color:#5a2e00!important;border:1px solid #ffb36b!important;box-shadow:0 0 18px -6px rgba(255,170,90,.7)!important;animation:micsoft 3.2s ease-in-out infinite}
+@keyframes micsoft{0%,100%{box-shadow:0 0 14px -6px rgba(255,170,90,.55);transform:scale(1)}50%{box-shadow:0 0 22px -4px rgba(255,170,90,.85);transform:scale(1.03)}}
+@media (prefers-reduced-motion:reduce){.micb{animation:none}}
 .micb svg{width:22px;height:22px}
 .micb.on{background:#e5484d!important;color:#fff!important;border-color:#e5484d!important;animation:micp 1.2s ease-in-out infinite}
 @keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}50%{box-shadow:0 0 0 10px rgba(229,72,77,0)}}
