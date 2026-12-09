@@ -357,6 +357,15 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 .msga h4.simple{margin-top:20px;padding-top:14px;border-top:1px dashed var(--line)}
 .msga h4.simple+p,.msga h4.simple+p+p{background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:"Atkinson Hyperlegible",Inter,sans-serif;font-size:calc(var(--fs) - 1px);line-height:1.7}
 
+.pbar{height:6px;border-radius:6px;background:color-mix(in srgb,var(--line) 80%,transparent);overflow:hidden;margin:8px 0 2px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:6px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pbk{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:64px}
+.pbk b{display:block;font:650 15px Literata,Georgia,serif}.pbk small{font:500 12px Inter,sans-serif;color:var(--soft)}
+.pday{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.pday .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter,sans-serif;border:1px solid var(--line);color:var(--soft)}
+.pday.done .n{background:var(--gold);color:var(--bg);border-color:var(--gold)}.pday.cur{border-color:var(--gold)}
+.pday b{font:600 15px Inter,sans-serif;display:block}.pday small{color:var(--soft);font:500 13px Inter,sans-serif}
+.ptext{font:400 1.08em/1.7 Literata,Georgia,serif}.ptext sup{font:700 .55em Inter,sans-serif;color:var(--gold);margin-right:3px}
 /* ===== polish pass: sharper, cleaner, more modern ===== */
 html{-webkit-text-size-adjust:100%}
 body{font-feature-settings:"kern","liga","calt";font-optical-sizing:auto;-webkit-tap-highlight-color:transparent}
@@ -504,6 +513,10 @@ nav.tabs svg{stroke-width:1.6}
 </section>
 
 <!-- Help sheet -->
+<section class="sheet" id="planSheet">
+  <div class="sh"><h2 id="pnTitle">Reading plans</h2><button class="ib" id="pnSpeak" aria-label="Read aloud" style="margin-left:auto;color:var(--gold)"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="pnBody" class="vd"></div>
+</section>
 <section class="sheet" id="daySheet">
   <div class="sh"><h2 id="dyTitle">Morning</h2><button class="ib" id="dySpeak" aria-label="Read aloud" style="margin-left:auto;color:var(--gold)"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="dyBody" class="vd ds"></div>
@@ -515,7 +528,7 @@ nav.tabs svg{stroke-width:1.6}
 
 <!-- Home sheet -->
 <section class="sheet" id="homeSheet">
-  <div class="sh"><h2>Today</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sh"><div><h2>Today</h2><div id="todayDate" style="font:600 12.5px Inter,sans-serif;letter-spacing:.04em;color:var(--gold);margin-top:2px"></div></div><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="votd" id="votd"><canvas id="votdBg"></canvas><small>Verse of the day</small><p>Loading…</p><div class="vact"><button id="vRead">Read</button><button id="vImg">Change picture</button><button id="vShare">Share</button></div></div>
   <div class="go"><button class="micb" id="goMic" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><input id="goIn" placeholder="A topic, a verse, or John 3:16" autocomplete="off"><button id="goBtn" class="aib" aria-label="Go, search with AI"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" style="flex:none"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg><span>Go AI</span></button></div>
   <div id="homeBody"></div>
@@ -870,7 +883,7 @@ $("#castBg").onclick=e=>{if(e.target.id==="castBg")closeCast()};
 $("#castTest").onclick=()=>{closeCast();if(speaking||PAUSE.on)stopSpeak();if(!MUS.on){startMusic(true)}speakText("Peace be with you. If you can hear this on your speaker, you're all set.")};
 $("#plStop").onclick=()=>{stopSpeak();toast("Stopped")};
 /* sheets */
-function openSheet(id){document.body.classList.toggle("any-sheet",!!id);document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={daySheet:"home",booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
+function openSheet(id){document.body.classList.toggle("any-sheet",!!id);document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={planSheet:"home",daySheet:"home",booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function closeSheets(){openSheet(null)}
 $$("[data-close]").forEach(b=>b.onclick=closeSheets);
 $$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome();if(t==="help")showHelp();if(t==="sermons")showSermons()});
@@ -898,10 +911,10 @@ function showSaved(){
   $$("#savedBody [data-i]").forEach(x=>x.onclick=e=>{const i=+x.dataset.i;if(e.target.dataset.del!=null){S.bm.splice(i,1);ls.set("bm",S.bm);showSaved();return}const m=S.bm[i];closeSheets();load(m.b,m.c,m.v)});
   openSheet("savedSheet");
 }
-async function showHome(){
+async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date().toLocaleDateString("en-IE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
   const last=`${bk(S.b)[1]} ${S.c}`;
   const ds=dsToday();
-  $("#homeBody").innerHTML=`<button class="item" id="surfCard"><b>🌊 Surfing with God</b><p>Catching waves, sitting out the back, sunsets, and the God who made the sea</p></button><button class="item" id="mornCard"><b>☀ Morning reflection</b><p>Beautiful verses to start your day, and verses to keep you safe</p></button><button class="item" id="dsCard"><b>Sermon of the day · ${esc(ds.topic)}</b><p>${esc(ds.t)} (${esc(ds.text)})</p></button><button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
+  $("#homeBody").innerHTML=`<button class="item" id="planCard"><b>📖 Reading plans</b><p>${planContinueText()}</p></button><button class="item" id="surfCard"><b>🌊 Surfing with God</b><p>Catching waves, sitting out the back, sunsets, and the God who made the sea</p></button><button class="item" id="mornCard"><b>☀ Morning reflection</b><p>Beautiful verses to start your day, and verses to keep you safe</p></button><button class="item" id="dsCard"><b>Sermon of the day · ${esc(ds.topic)}</b><p>${esc(ds.t)} (${esc(ds.text)})</p></button><button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
   <button class="item" data-q="PSA 23"><b>Psalm 23</b><p>The Lord is my shepherd</p></button>
   <button class="item" data-q="MAT 5"><b>Matthew 5</b><p>The Sermon on the Mount</p></button>
   <button class="item" data-q="1CO 13"><b>1 Corinthians 13</b><p>The love chapter</p></button>
@@ -909,7 +922,7 @@ async function showHome(){
   $("#cont").onclick=closeSheets;
   $("#surfCard").onclick=showHelp;
   $("#serCard").onclick=showSermons;
-  $("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
+  $("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=dayNum(d);
@@ -996,6 +1009,85 @@ function showDS(id){
 /* read-aloud button in the page header */
 let DAYREAD=null;
 $("#dySpeak").onclick=()=>{if(speaking||PAUSE.on){stopSpeak();return}if(DAYREAD)DAYREAD()};
+/* ===== 30-day reading plans ===== */
+function planLen(b){return ls.get("planDays."+b,null)?ls.get("planDays."+b).length:Math.min(30,bk(b)[2]>=30?30:30)}
+function planDone(b){return ls.get("planDone."+b,[])||[]}
+function planContinueText(){const a=ls.get("planActive","");if(!a)return "30 days through any book of the Bible, with an in-depth study each day";const d=planDone(a),L=(ls.get("planDays."+a)||[]).length||30;return `Continue ${bk(a)[1]}: day ${Math.min(L,d.length+1)} of ${L}`}
+async function planDays(b){const cached=ls.get("planDays."+b,null);if(cached)return cached;
+  const [,name,C]=bk(b);let days=[];
+  if(C>=30){for(let i=0;i<30;i++){const a=Math.floor(i*C/30)+1,z=Math.floor((i+1)*C/30);days.push([[a,0,0],[z,0,0]])}}
+  else{const counts=[];for(let c=1;c<=C;c++){const v=await getChapter(b,c,S.tr);counts.push(v.length)}
+    const flat=[];counts.forEach((n,i)=>{for(let v=1;v<=n;v++)flat.push([i+1,v])});const N=flat.length,D=Math.min(30,N);
+    for(let i=0;i<D;i++){const a=flat[Math.floor(i*N/D)],z=flat[Math.floor((i+1)*N/D)-1];days.push([[a[0],a[1]],[z[0],z[1]]])}}
+  ls.set("planDays."+b,days);return days}
+function dayRef(b,d){const n=bk(b)[1],[a,z]=d;if(!a[1]){return a[0]===z[0]?`${n} ${a[0]}`:`${n} ${a[0]}-${z[0]}`}
+  return a[0]===z[0]?`${n} ${a[0]}:${a[1]}-${z[1]}`:`${n} ${a[0]}:${a[1]}-${z[0]}:${z[1]}`}
+async function dayText(b,d){const [a,z]=d,out=[];for(let c=a[0];c<=z[0];c++){const vs=await getChapter(b,c,S.tr);for(const [v,t] of vs){if(a[1]&&((c===a[0]&&v<a[1])||(c===z[0]&&v>z[1])))continue;out.push([c,v,t])}}return out}
+let PN={b:null,i:null,read:null};
+$("#pnSpeak").onclick=()=>{if(speaking||PAUSE.on){stopSpeak();return}if(PN.read)PN.read();else toast("Open a day of a plan to hear it read")};
+function showPlans(){PN={b:null,i:null,read:null};$("#pnTitle").textContent="Reading plans";
+  const a=ls.get("planActive","");const card=x=>{const L=(ls.get("planDays."+x[0])||[]).length||30,d=planDone(x[0]).length;return `<button class="pbk" data-pb="${x[0]}"><b>${esc(x[1])}</b><small>${d?`${d} of ${L} days`:`${L} days · ${x[2]} chapter${x[2]>1?"s":""}`}</small>${d?`<div class="pbar"><i style="width:${Math.round(d/L*100)}%"></i></div>`:""}</button>`};
+  const feat=["JHN","PSA","PRO","ROM","MRK","GEN","PHP","JAS"];
+  $("#pnBody").innerHTML=`<p>Pick any book and read it in 30 days. Each day has the reading, an in-depth study, and you can have both read aloud to you.</p>
+  ${a?`<button class="big" id="pnCont" style="margin:4px 0 16px">${esc(planContinueText())}</button>`:""}
+  <h3>Popular to start with</h3><div class="pgrid">${feat.map(id=>card(bk(id))).join("")}</div>
+  <h3>Old Testament</h3><div class="pgrid">${B.slice(0,39).map(card).join("")}</div>
+  <h3>New Testament</h3><div class="pgrid">${B.slice(39).map(card).join("")}</div>`;
+  if(a)$("#pnCont").onclick=()=>showPlan(a);
+  $$("#pnBody [data-pb]").forEach(x=>x.onclick=()=>showPlan(x.dataset.pb));
+  openSheet("planSheet");$("#planSheet").scrollTop=0}
+async function showPlan(b){PN={b,i:null,read:null};const [,name,C]=bk(b);$("#pnTitle").textContent=name;
+  $("#pnBody").innerHTML=`<button class="back" id="pnBack">‹ All plans</button><p class="note">Working out the 30 days…</p>`;$("#pnBack").onclick=showPlans;openSheet("planSheet");$("#planSheet").scrollTop=0;
+  let days;try{days=await planDays(b)}catch{$("#pnBody").innerHTML=`<button class="back" id="pnBack">‹ All plans</button><p>Connect to the internet to set up this plan.</p>`;$("#pnBack").onclick=showPlans;return}
+  const done=planDone(b),next=days.findIndex((_,i)=>!done.includes(i));
+  PN.read=()=>{const i=next<0?0:next;showPlanDay(b,i,true)};
+  $("#pnBody").innerHTML=`<button class="back" id="pnBack">‹ All plans</button>
+  <h2 class="t" style="font:650 28px Literata,Georgia,serif;margin:4px 0">${esc(name)} in ${days.length} days</h2>
+  <div class="pbar"><i style="width:${Math.round(done.length/days.length*100)}%"></i></div><p class="note" style="margin:4px 0 12px">${done.length} of ${days.length} days done</p>
+  <button class="big" id="pnGo">${done.length?(next<0?"Read it again from day 1":`Continue: day ${next+1}`):"Start day 1"}</button>
+  <button class="lbtn" id="pnAbout" style="margin:10px 0">About the book of ${esc(name)}</button>
+  <div id="pnAboutOut"></div>
+  <h3>The ${days.length} days</h3>${days.map((d,i)=>`<button class="pday${done.includes(i)?" done":""}${i===next?" cur":""}" data-pd="${i}"><span class="n">${done.includes(i)?"✓":i+1}</span><span><b>Day ${i+1}</b><small>${esc(dayRef(b,d))}</small></span></button>`).join("")}
+  ${done.length?`<button class="lbtn" id="pnReset" style="margin-top:12px">Start this plan over</button>`:""}`;
+  $("#pnBack").onclick=showPlans;
+  $("#pnGo").onclick=()=>{ls.set("planActive",b);showPlanDay(b,next<0?0:next)};
+  $$("#pnBody [data-pd]").forEach(x=>x.onclick=()=>{ls.set("planActive",b);showPlanDay(b,+x.dataset.pd)});
+  $("#pnAbout").onclick=()=>planAI(b,"about",`Give an in-depth introduction to the book of ${name} for someone about to read it over 30 days, from a born-again evangelical perspective. Use these headings: ## Who wrote it and when, ## The big picture, ## Key themes, ## How it points to Jesus, ## What Billy Graham emphasised from it (themes only, no invented quotes), ## How to read it well, ## In simple words.`,$("#pnAboutOut"));
+  if($("#pnReset"))$("#pnReset").onclick=()=>{ls.set("planDone."+b,[]);showPlan(b)}}
+const PLAN_SYS=`You are a warm, wise Bible teacher writing a daily study for a 30-day reading plan inside a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write in depth but readable: about 600-900 words. Use "## " headings and short paragraphs; "- " bullets where helpful; no tables. When describing what Billy Graham preached, describe only themes he is known for, never invent quotes. Always end with a heading exactly "## In simple words" followed by 2-4 very short, warm sentences anyone could understand.`;
+async function planAI(b,key,prompt,el,onDone){const ck=`planAI.${b}.${key}`;const have=ls.get(ck,"");
+  const paint=t=>{el.innerHTML=`<div class="msga">${mdLite(t)}</div>`};
+  if(have){paint(have);onDone&&onDone(have);return have}
+  if(!ls.get("aikey","")){el.innerHTML=`<p class="note">The in-depth study is written by AI. Add your free key once to turn it on.</p><button class="lbtn" id="pnKey">Add my free key</button>`;el.querySelector("#pnKey").onclick=()=>keyDialog(false);return ""}
+  el.innerHTML=`<div class="msga"><span class="typing"><i></i><i></i><i></i></span> Writing your study…</div>`;
+  try{const t=await aiCall([{role:"user",parts:[{text:prompt}]}],t=>paint(t),PLAN_SYS);ls.set(ck,t);paint(t);onDone&&onDone(t);return t}
+  catch(e){el.innerHTML=`<p class="note">${/quota|429/i.test(e.message)?"You've hit today's free AI limit. It resets around 8am.":"Couldn't write the study right now: "+esc(e.message)}</p>`;return ""}}
+async function showPlanDay(b,i,autoRead){const days=await planDays(b),d=days[i],name=bk(b)[1],ref=dayRef(b,d);PN={b,i,read:null};
+  $("#pnTitle").textContent=`${name} · Day ${i+1}`;const done=planDone(b).includes(i);
+  $("#pnBody").innerHTML=`<button class="back" id="pnBack">‹ ${esc(name)} plan</button>
+  <span class="chip">Day ${i+1} of ${days.length}</span><h2 class="t" style="font:650 26px Literata,Georgia,serif;margin:2px 0 10px">${esc(ref)}</h2>
+  <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"><button class="big" id="pdHear" style="margin:0">🔊 Read aloud</button><button class="big" id="pdStudyGo" style="margin:0;background:var(--card);color:var(--gold);border:1px solid var(--line)">Today's study</button></div>
+  <h3>Today's reading</h3><div class="ptext" id="pdText"><p class="note">Loading the reading…</p></div>
+  <h3 id="pdStudyH">Today's study</h3><div id="pdStudy"></div>
+  <button class="big" id="pdDone" style="margin-top:18px">${done?"✓ Done. Go to day "+Math.min(days.length,i+2):"Mark day "+(i+1)+" as done"}</button>
+  <div style="display:flex;gap:8px;margin-top:10px">${i>0?`<button class="lbtn" id="pdPrev">‹ Day ${i}</button>`:""}${i<days.length-1?`<button class="lbtn" id="pdNext" style="margin-left:auto">Day ${i+2} ›</button>`:""}</div>
+  <button class="lbtn" id="pdAsk" style="margin-top:8px">Ask AI about today's reading</button>`;
+  $("#pnBack").onclick=()=>showPlan(b);openSheet("planSheet");$("#planSheet").scrollTop=0;
+  if($("#pdPrev"))$("#pdPrev").onclick=()=>showPlanDay(b,i-1);if($("#pdNext"))$("#pdNext").onclick=()=>showPlanDay(b,i+1);
+  $("#pdAsk").onclick=()=>openAI(`Explain ${ref} in depth. What is God saying here, and what is Jesus saying?`);
+  $("#pdDone").onclick=()=>{const dn=planDone(b);if(!dn.includes(i)){dn.push(i);ls.set("planDone."+b,dn);toast(dn.length>=days.length?`You've finished ${name}! 🙌`:"Well done. Day "+(i+1)+" complete")}ls.set("planActive",b);if(i<days.length-1)showPlanDay(b,i+1);else showPlan(b)};
+  let vs=[];try{vs=await dayText(b,d)}catch{$("#pdText").innerHTML=`<p class="note">Connect to the internet to load today's reading.</p>`}
+  if(vs.length){let lastC=0;$("#pdText").innerHTML=vs.map(([c,v,t])=>{const h=c!==lastC&&(vs[0][0]!==vs[vs.length-1][0])?`<p class="note" style="margin:14px 0 4px;font-weight:700">Chapter ${c}</p>`:"";lastC=c;return h+`<span><sup>${v}</sup>${esc(t)} </span>`}).join("")}
+  const passage=vs.map(x=>x[2]).join(" ");let study=ls.get(`planAI.${b}.d${i}`,"");
+  const studyPrompt=`Day ${i+1} of ${days.length} reading through the book of ${name}. Today's reading is ${ref}.${passage?` Here is the text (${TRN[S.tr]}): ${passage.slice(0,14000)}`:""}
+Write today's in-depth study with these headings: ## Where we are in ${name}, ## What happens in today's reading, ## Going deeper (walk through the key verses and ideas), ## What God is showing us, ## Jesus in this passage, ## What Billy Graham emphasised, ## Questions to think about, ## Living it out today, ## A prayer, ## In simple words.`;
+  const loadStudy=()=>planAI(b,"d"+i,studyPrompt,$("#pdStudy"),t=>{study=t});
+  if(study)loadStudy();else $("#pdStudy").innerHTML=`<button class="lbtn" id="pdStudyBtn">Open today's in-depth study</button>`,$("#pdStudyBtn").onclick=loadStudy;
+  $("#pdStudyGo").onclick=async()=>{$("#pdStudyH").scrollIntoView({behavior:"smooth",block:"start"});if(!study)await loadStudy()};
+  const hear=async()=>{if(speaking||PAUSE.on){stopSpeak();return}if(!vs.length){toast("The reading is still loading");return}
+    const head=`${name}, day ${i+1}. ${spokenRef(ref)}.`;const body=vs.map(x=>x[2]).join(" ");
+    speakText(head+" ... "+body+(study?" ... Today's study. ... "+sayClean(study):""))};
+  PN.read=hear;$("#pdHear").onclick=hear;if(autoRead)hear()}
 /* surfing with God */
 function sfSpeech(p){return `${p.h}. ${p.sub}. ... ${p.body.join(" ... ")} ... Let's pray. ${p.pray}`}
 function sfListen(text){if(speaking||PAUSE.on)stopSpeak();if(typeof SLP!=="undefined"&&SLP.on)endSleep(true);if(!MUS.on){const prev=ls.get("musStyle","dreamy");ls.set("musStyle","acoustic");startMusic(true);ls.set("musStyle",prev);try{if(typeof wavesStart==="function"&&!WAVES)wavesStart()}catch{}}speakText(text)}
@@ -1464,14 +1556,14 @@ async function findVerse(q){const out=$("#findOut");$("#findBg").classList.add("
   $("#goIn").value=""}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".vref");if(!a)return;const l=refToLoc(a.dataset.ref);if(l){closeSheets();load(l.b,l.c,l.v)}});
 function openAI(prefill){openSheet("aiSheet");aiView();if(prefill&&ls.get("aikey",""))aiAsk(prefill)}
-async function aiCall(contents,onText){
+async function aiCall(contents,onText,sys){
   const key=ls.get("aikey","");let last;
   const pref=ls.get("aiModel","");const models=pref?[pref,...AI_MODELS.filter(m=>m!==pref)]:AI_MODELS;
   for(const m of models){
     for(const think of [true,false]){
       const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),60000);
       try{
-        const body={systemInstruction:{parts:[{text:AI_SYS}]},contents,generationConfig:{temperature:.6,maxOutputTokens:3000}};
+        const body={systemInstruction:{parts:[{text:sys||AI_SYS}]},contents,generationConfig:{temperature:.6,maxOutputTokens:sys?4500:3000}};
         if(think)body.generationConfig.thinkingConfig={thinkingLevel:m.includes("2.5")?undefined:"minimal",thinkingBudget:m.includes("2.5")?0:undefined};
         const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
         if(!r.ok){const j=await r.json().catch(()=>({}));const msg=(j.error&&j.error.message)||("Error "+r.status);
