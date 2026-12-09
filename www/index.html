@@ -1180,8 +1180,8 @@ $("#goBtn").onclick=go;
 function micNote(input,m){let n=document.getElementById("micNote");if(!n){n=document.createElement("p");n.id="micNote";n.className="note";n.style.cssText="margin:6px 0 0;color:#ff8a80"}const host=input.closest(".go")||input.closest(".composer");if(host)host.after(n);n.textContent=m;setTimeout(()=>{if(n.textContent===m)n.remove()},12000)}
 async function recordSpeech(input,btn,done){
   if(!ls.get("aikey","")){keyDialog(false);toast("Speaking uses your free AI key. Add it once, then try the mic again.");return}
-  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
-  catch(e){const m="The microphone was blocked ("+(e&&e.name||"error")+"). In Settings, Apps, Safari, Microphone choose Allow, then close and reopen the app.";toast(m);micNote(input,m);return}
+  let stream;try{try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e1){if(e1&&e1.name==="NotAllowedError")throw e1;stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true}})}}
+  catch(e){const sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone;const m=sa?"The iPhone is blocking the microphone for this home-screen app ("+(e&&e.name||"error")+"). Fix: press and hold the Bible icon, Remove App, Delete from Home Screen, then add it again from Safari (Share, Add to Home Screen). When the mic asks, tap Allow.":"Safari blocked the microphone ("+(e&&e.name||"error")+"). Tap the ≡ in the address bar, Website Settings, Microphone, Allow, then reload the page.";toast(m);micNote(input,m);return}
   const types=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/aac"];const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
   let rec;try{rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined)}catch{rec=new MediaRecorder(stream)}
   const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
