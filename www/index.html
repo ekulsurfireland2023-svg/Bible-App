@@ -1208,7 +1208,7 @@ function showWeekSermon(off){off=typeof off==="number"?off:0;const x=weekSermon(
 
 /* ===== Talk it through: spoken conversation ===== */
 const TALK_SYS=`You are a warm, wise Christian friend having a spoken conversation about God, the Bible and life, from an evangelical, born-again perspective, faithful to Scripture, in plain everyday Irish/UK English. Your words will be read aloud, so: no headings, no bullet points, no markdown, no emojis. Keep each reply to about 60 to 140 words, in natural spoken sentences. Say Bible references the way people speak them, like "John chapter 3, verse 16". Be kind, honest and encouraging; gently point people to Jesus. When it fits, end with one short, gentle question to keep the conversation going. The user's words come from voice typing, so they may be cut off or misheard: if a message looks incomplete or unclear, briefly say what you think they meant and answer that, or kindly ask them to say it again. Always answer the actual question they asked. If someone sounds in crisis or mentions harming themselves, respond with care and urge them to call 112 or 999, or Samaritans on 116 123, and to reach out to someone they trust.`;
-const TALK={on:false,hist:[],busy:false};
+const TALK={on:false,hist:[],busy:false,n:0};
 function setTalk(st,stat,you,say){const bg=$("#talkBg");bg.dataset.st=st;$("#tStat").textContent=stat;if(you!=null)$("#tYou").textContent=you;if(say!=null)$("#tSay").textContent=say}
 function talkStart(){if(!ls.get("aikey","")){keyDialog(false);toast("Talk it through uses your free AI key. Add it once to start.");return}
   if(speaking||PAUSE.on)stopSpeak();TALK.on=true;TALK.hist=[];$("#talkBg").classList.add("show");setTalk("idle","Talk it through","Tap the circle and ask anything about God, the Bible or life.","");setTimeout(talkListen,500)}
@@ -1219,15 +1219,22 @@ function talkListen(){if(!TALK.on||TALK.busy)return;$("#talkIn").value="";setTal
 function talkIdle(){setTalk("idle","Tap the circle to speak","I didn't catch that. Tap the circle and speak, or type below.",null)}
 $("#talkIn").addEventListener("input",()=>{if(TALK.on&&$("#talkBg").dataset.st==="listening"){const v=$("#talkIn").value;if(v)$("#tYou").textContent="You: "+v}});
 $("#tType").addEventListener("submit",e=>{e.preventDefault();const v=$("#tTypeIn").value.trim();if(!v||!TALK.on)return;$("#tTypeIn").value="";try{LISTEN&&LISTEN.stop()}catch{}LISTEN=null;$("#talkOrb").classList.remove("on");stopSpeak();TALK.busy=false;talkReply(v)});
-async function talkReply(q){if(!TALK.on)return;TALK.busy=true;setTalk("thinking","Thinking…","You: "+q,"");
+function talkFallback(q,why){const hits=appSearch(q);const h=hits[0];
+  if(h){const first=h.body.split("\n\n")[0];const refs=h.refs.slice(0,3).map(r=>spokenRef(r)).join(", and ");return (why==="quota"?"The AI has used up today's free answers, so here's something from the app. ":"The AI is a bit slow right now, so here's something from the app. ")+first+(refs?" You might like to read "+refs+".":"")}
+  return why==="quota"?"I'm sorry, today's free AI answers are used up. They come back around eight in the morning. In the meantime, have a look at the Help section, or ask me something else.":"I'm sorry, I couldn't get an answer just then. Could you say that again?"}
+async function talkReply(q){if(!TALK.on)return;TALK.busy=true;const my=++TALK.n;setTalk("thinking","Thinking…","You: "+q,"");
   TALK.hist.push({role:"user",parts:[{text:q}]});
-  try{const a=await aiCall(TALK.hist.slice(-12),t=>{$("#tSay").textContent=t.replace(/[#*_`]/g,"")},TALK_SYS);
-    TALK.hist.push({role:"model",parts:[{text:a}]});if(!TALK.on){TALK.busy=false;return}
-    setTalk("speaking","Speaking… tap the circle to interrupt",null,a.replace(/[#*_`]/g,""));
-    await speakText(sayClean(a));}
-  catch(e){setTalk("idle","Something went wrong",null,/quota|429/i.test(e.message)?"You've hit today's free AI limit. It resets around 8am.":"Couldn't get an answer: "+e.message);TALK.busy=false;return}
+  const slow=setTimeout(()=>{if(TALK.n===my&&$("#talkBg").dataset.st==="thinking")setTalk("thinking","Still thinking… tap the circle to cancel",null,null)},9000);
+  let a="",fromApp=false;
+  try{a=await Promise.race([aiCall(TALK.hist.slice(-12),t=>{if(TALK.n===my)$("#tSay").textContent=t.replace(/[#*_`]/g,"")},TALK_SYS),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),25000))])}
+  catch(e){a=talkFallback(q,/quota|429|exhausted|rate/i.test(e.message)?"quota":"slow");fromApp=true}
+  clearTimeout(slow);if(!TALK.on||TALK.n!==my)return;
+  if(!fromApp)TALK.hist.push({role:"model",parts:[{text:a}]});else TALK.hist.pop();
+  setTalk("speaking",fromApp?"Answer from the app · tap to interrupt":"Speaking… tap the circle to interrupt",null,a.replace(/[#*_`]/g,""));
+  await speakText(sayClean(a));
+  if(TALK.n!==my)return;
   TALK.busy=false;if(TALK.on)setTimeout(talkListen,900)}
-$("#talkOrb").onclick=()=>{if(!TALK.on)return;const st=$("#talkBg").dataset.st;if(st==="speaking"){stopSpeak();TALK.busy=false;setTimeout(talkListen,300);return}if(st==="thinking")return;if(LISTEN){try{LISTEN.stop()}catch{}return}talkListen()};
+$("#talkOrb").onclick=()=>{if(!TALK.on)return;const st=$("#talkBg").dataset.st;if(st==="speaking"){stopSpeak();TALK.busy=false;setTimeout(talkListen,300);return}if(st==="thinking"){TALK.n++;TALK.busy=false;TALK.hist.pop();setTimeout(talkListen,200);return}if(LISTEN){try{LISTEN.stop()}catch{}return}talkListen()};
 $("#tStop").onclick=talkEnd;
 
 /* surfing with God */
@@ -1756,14 +1763,15 @@ async function findVerse(q){const out=$("#findOut");$("#findBg").classList.add("
   $("#goIn").value=""}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".vref");if(!a)return;const l=refToLoc(a.dataset.ref);if(l){closeSheets();load(l.b,l.c,l.v)}});
 /* ===== answers without the AI (when the daily limit is used up) ===== */
-const STOPW=new Set("a an the and or but of to in on for with about what does do did is are was were be been i me my we you your it its this that how why who when where can could should would will bible say says god jesus lord tell explain mean meaning please".split(" "));
+const STOPW=new Set("a an the and or but of to in on for with about what does do did is are was were be been i me my we you your it its this that how why who when where can could should would will bible say says god jesus lord tell explain mean meaning please today bit really very feel feeling felt just got get getting so much little lot today's tonight been keep keeps im i'm ive i've dont don't cant can't".split(" "));
+const SYN={sad:"depressed sorrow grief heavy down",down:"depressed sorrow",unhappy:"depressed sorrow",depress:"depressed darkness",lonely:"alone loneliness left",alone:"loneliness alone",scared:"fear afraid",afraid:"fear",frighten:"fear",anxious:"worry anxiety peace",worri:"worry anxiety peace",stress:"stress burnout worry",tired:"burnout rest weary",exhaust:"burnout rest weary",angry:"anger",mad:"anger",hurt:"heartbreak forgiving bitter",guilt:"guilt shame forgiven",ashamed:"shame guilt",broke:"money",debt:"money",skint:"money",job:"work job",boss:"work",breakup:"heartbreak",dumped:"heartbreak",cheat:"betrayal heartbreak",grieving:"loss grief",died:"loss grief death",dead:"loss death",sick:"health",ill:"health",cancer:"health",pray:"prayer",doubt:"faith doubt",saved:"saved salvation",heaven:"heaven",hell:"heaven saved",addict:"addiction",drink:"addiction",drunk:"addiction",drug:"addiction",gambl:"addiction",porn:"temptation addiction",tempt:"temptation",jealous:"jealousy comparison",purpose:"purpose",lost:"purpose saved"};
 function kw(t){return String(t||"").toLowerCase().replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(w=>w.length>2&&!STOPW.has(w)).map(w=>w.replace(/(ing|ness|ed|es|s)$/,""))}
 function appIndex(){if(window.__AIX)return window.__AIX;const ix=[];
   (typeof TOPICS!=="undefined"?TOPICS:[]).forEach((t,i)=>ix.push({kind:"topic",i,title:t.t,sub:t.s||"",text:[t.t,t.s,(t.a||[]).join(" ")].join(" "),body:(t.a||[]).join("\n\n"),refs:t.v||[]}));
   [["SURFDEV","surf"],["XMASDEV","xmas"],["TRUTHDEV","truth"],["GOSPELDEV","gospel"]].forEach(([k,id])=>{const D=window[k];if(D)D.parts.forEach(p=>ix.push({kind:"dev",dev:id,part:p.id,title:D.title+": "+p.h,sub:p.sub,text:[p.h,p.sub,p.body.join(" ")].join(" "),body:p.body.slice(0,2).join("\n\n"),refs:p.refs||[]}))});
   (window.DSERMONS||[]).forEach(d=>ix.push({kind:"sermon",id:d.id,title:"Sermon: "+d.t,sub:d.topic,text:[d.t,d.topic,d.big,d.intro,d.god].join(" "),body:d.big+"\n\n"+d.god,refs:[d.text]}));
   ix.forEach(x=>{x.k=kw(x.text);x.kt=kw(x.title+" "+x.sub)});return window.__AIX=ix}
-function appSearch(q){const qk=kw(q);if(!qk.length)return [];const same=(a,b)=>a===b||(a.length>=5&&b.length>=5&&a.slice(0,5)===b.slice(0,5));return appIndex().map(x=>{let sc=0;for(const w of qk){if(x.kt.some(k=>same(k,w)))sc+=(x.kind==="topic"?6:4);sc+=Math.min(3,x.k.filter(k=>same(k,w)).length)}return {x,sc}}).filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3).map(r=>r.x)}
+function appSearch(q){let qk=kw(q);qk=qk.concat(...qk.map(w=>{const k=Object.keys(SYN).find(k=>w.startsWith(k));return k?kw(SYN[k]):[]}));if(!qk.length)return [];const same=(a,b)=>a===b||(a.length>=5&&b.length>=5&&a.slice(0,5)===b.slice(0,5));return appIndex().map(x=>{let sc=0;for(const w of qk){if(x.kt.some(k=>same(k,w)))sc+=(x.kind==="topic"?6:4);sc+=Math.min(3,x.k.filter(k=>same(k,w)).length)}return {x,sc}}).filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3).map(r=>r.x)}
 async function offlineAnswer(q,quota){const hits=appSearch(q);const refs=findRefs(q);let vtxt="";
   for(const r of refs){try{vtxt+=`<p><b>${esc(r)}</b>: ${esc(await getPassage(r,S.tr))}</p>`}catch{}}
   const top=hits[0];let html=`<div class="msga"><p class="note" style="margin:0 0 10px">${quota?"Today's free AI answers are used up (they reset around 8am), so here's what the app has on this:":"No connection to the AI right now, so here's what the app has on this:"}</p>`;
