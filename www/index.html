@@ -454,6 +454,7 @@ main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
 .tstat{font:700 13px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c4b5fd}
 .tsay{max-width:560px;max-height:34vh;overflow:auto;font:400 17px/1.55 Literata,Georgia,serif;opacity:.95}
 .tyou{font:500 14px Inter,sans-serif;color:#a5b4fc;max-width:560px}
+.talkbg .torb.on{animation:tlisten 1s ease-in-out infinite}
 .tbtns{display:flex;gap:10px}.tbtns button{min-height:46px;padding:0 20px;border-radius:999px;font:600 15px Inter,sans-serif;border:1px solid rgba(255,255,255,.3);color:#fff}
 </style>
 </head>
@@ -618,7 +619,7 @@ main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
   <div style="display:flex;align-items:center;justify-content:space-between"><h2>Find in the Bible</h2><button class="ib" id="findX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="findOut"></div></div></div>
 <div class="mpop" id="mpop"><button class="sw" data-hl="y" style="background:#facc15" aria-label="Yellow"></button><button class="sw" data-hl="g" style="background:#4ade80" aria-label="Green"></button><button class="sw" data-hl="b" style="background:#60a5fa" aria-label="Blue"></button><button class="sw" data-hl="p" style="background:#f472b6" aria-label="Pink"></button><div class="tx"><button id="mpNote">📝 Note</button><button id="mpClear">Clear</button></div></div>
-<div class="talkbg" id="talkBg" data-st="idle"><div class="tstat" id="tStat">Talk it through</div><button class="torb" id="talkOrb" aria-label="Tap to speak"></button><div class="tyou" id="tYou">Tap the circle and ask anything about God, the Bible or life.</div><div class="tsay" id="tSay"></div><input id="talkIn" type="hidden"><div class="tbtns"><button id="tStop">End conversation</button></div></div>
+<div class="talkbg" id="talkBg" data-st="idle"><div class="tstat" id="tStat">Talk it through</div><button class="torb" id="talkOrb" aria-label="Tap to speak"></button><div class="tyou" id="tYou">Tap the circle and ask anything about God, the Bible or life.</div><div class="tsay" id="tSay"></div><input id="talkIn" type="hidden"><form id="tType" style="display:flex;gap:8px;width:100%;max-width:520px"><input id="tTypeIn" placeholder="Or type here…" autocomplete="off" style="flex:1;min-width:0;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff"><button style="min-width:64px;border-radius:14px;border:1px solid rgba(255,255,255,.3);color:#fff;font:600 15px Inter,sans-serif">Send</button></form><div class="tbtns"><button id="tStop">End conversation</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="notes.js"></script>
@@ -1206,15 +1207,18 @@ function showWeekSermon(off){off=typeof off==="number"?off:0;const x=weekSermon(
   openSheet("daySheet");$("#daySheet").scrollTop=0}
 
 /* ===== Talk it through: spoken conversation ===== */
-const TALK_SYS=`You are a warm, wise Christian friend having a spoken conversation about God, the Bible and life, from an evangelical, born-again perspective, faithful to Scripture, in plain everyday Irish/UK English. Your words will be read aloud, so: no headings, no bullet points, no markdown, no emojis. Keep each reply to about 60 to 140 words, in natural spoken sentences. Say Bible references the way people speak them, like "John chapter 3, verse 16". Be kind, honest and encouraging; gently point people to Jesus. When it fits, end with one short, gentle question to keep the conversation going. If someone sounds in crisis or mentions harming themselves, respond with care and urge them to call 112 or 999, or Samaritans on 116 123, and to reach out to someone they trust.`;
+const TALK_SYS=`You are a warm, wise Christian friend having a spoken conversation about God, the Bible and life, from an evangelical, born-again perspective, faithful to Scripture, in plain everyday Irish/UK English. Your words will be read aloud, so: no headings, no bullet points, no markdown, no emojis. Keep each reply to about 60 to 140 words, in natural spoken sentences. Say Bible references the way people speak them, like "John chapter 3, verse 16". Be kind, honest and encouraging; gently point people to Jesus. When it fits, end with one short, gentle question to keep the conversation going. The user's words come from voice typing, so they may be cut off or misheard: if a message looks incomplete or unclear, briefly say what you think they meant and answer that, or kindly ask them to say it again. Always answer the actual question they asked. If someone sounds in crisis or mentions harming themselves, respond with care and urge them to call 112 or 999, or Samaritans on 116 123, and to reach out to someone they trust.`;
 const TALK={on:false,hist:[],busy:false};
 function setTalk(st,stat,you,say){const bg=$("#talkBg");bg.dataset.st=st;$("#tStat").textContent=stat;if(you!=null)$("#tYou").textContent=you;if(say!=null)$("#tSay").textContent=say}
 function talkStart(){if(!ls.get("aikey","")){keyDialog(false);toast("Talk it through uses your free AI key. Add it once to start.");return}
   if(speaking||PAUSE.on)stopSpeak();TALK.on=true;TALK.hist=[];$("#talkBg").classList.add("show");setTalk("idle","Talk it through","Tap the circle and ask anything about God, the Bible or life.","");setTimeout(talkListen,500)}
 function talkEnd(){TALK.on=false;try{LISTEN&&LISTEN.stop()}catch{}LISTEN=null;stopSpeak();$("#talkBg").classList.remove("show");$("#talkOrb").classList.remove("on")}
-function talkListen(){if(!TALK.on||TALK.busy)return;setTalk("listening","Listening…",null,null);
-  listen($("#talkIn"),$("#talkOrb"),t=>talkReply(t));
-  setTimeout(()=>{if(TALK.on&&$("#talkBg").dataset.st==="listening"&&!LISTEN&&!TALK.busy)setTalk("idle","Tap the circle to speak",null,null)},2500)}
+function talkListen(){if(!TALK.on||TALK.busy)return;$("#talkIn").value="";setTalk("listening","Your turn: speak now","Listening…",null);
+  listen($("#talkIn"),$("#talkOrb"),t=>{if(t&&t.trim().length>1)talkReply(t.trim());else talkIdle()});
+  const chk=setInterval(()=>{if(!TALK.on||TALK.busy){clearInterval(chk);return}if($("#talkBg").dataset.st==="listening"&&!LISTEN&&!$("#talkOrb").classList.contains("on")){clearInterval(chk);setTimeout(()=>{if(TALK.on&&!TALK.busy&&$("#talkBg").dataset.st==="listening")talkIdle()},1500)}},700)}
+function talkIdle(){setTalk("idle","Tap the circle to speak","I didn't catch that. Tap the circle and speak, or type below.",null)}
+$("#talkIn").addEventListener("input",()=>{if(TALK.on&&$("#talkBg").dataset.st==="listening"){const v=$("#talkIn").value;if(v)$("#tYou").textContent="You: "+v}});
+$("#tType").addEventListener("submit",e=>{e.preventDefault();const v=$("#tTypeIn").value.trim();if(!v||!TALK.on)return;$("#tTypeIn").value="";try{LISTEN&&LISTEN.stop()}catch{}LISTEN=null;$("#talkOrb").classList.remove("on");stopSpeak();TALK.busy=false;talkReply(v)});
 async function talkReply(q){if(!TALK.on)return;TALK.busy=true;setTalk("thinking","Thinking…","You: "+q,"");
   TALK.hist.push({role:"user",parts:[{text:q}]});
   try{const a=await aiCall(TALK.hist.slice(-12),t=>{$("#tSay").textContent=t.replace(/[#*_`]/g,"")},TALK_SYS);
@@ -1222,7 +1226,7 @@ async function talkReply(q){if(!TALK.on)return;TALK.busy=true;setTalk("thinking"
     setTalk("speaking","Speaking… tap the circle to interrupt",null,a.replace(/[#*_`]/g,""));
     await speakText(sayClean(a));}
   catch(e){setTalk("idle","Something went wrong",null,/quota|429/i.test(e.message)?"You've hit today's free AI limit. It resets around 8am.":"Couldn't get an answer: "+e.message);TALK.busy=false;return}
-  TALK.busy=false;if(TALK.on)setTimeout(talkListen,400)}
+  TALK.busy=false;if(TALK.on)setTimeout(talkListen,900)}
 $("#talkOrb").onclick=()=>{if(!TALK.on)return;const st=$("#talkBg").dataset.st;if(st==="speaking"){stopSpeak();TALK.busy=false;setTimeout(talkListen,300);return}if(st==="thinking")return;if(LISTEN){try{LISTEN.stop()}catch{}return}talkListen()};
 $("#tStop").onclick=talkEnd;
 
@@ -1363,7 +1367,7 @@ async function listen(input,btn,done){
     const finish=()=>{if(ended)return;ended=true;btn.classList.remove("on");LISTEN=null;hs.forEach(h=>{try{h.remove()}catch{}});const t=(txt||input.value||"").trim();if(t)done(t);else toast("I didn't catch that. Tap the mic and try again.")};
     try{
       hs.push(await P.addListener("partialResults",d=>{const m=(d&&d.matches&&d.matches[0])||"";if(m){txt=m;input.value=m;input.dispatchEvent(new Event("input"))}}));
-      hs.push(await P.addListener("listeningState",d=>{if(d&&d.status==="stopped")setTimeout(finish,400)}));
+      hs.push(await P.addListener("listeningState",d=>{if(d&&d.status==="stopped")setTimeout(finish,1200)}));
       btn.classList.add("on");toast("Listening… speak now");
       LISTEN={stop:()=>{P.stop().catch(()=>{});setTimeout(finish,600)}};
       const res=await P.start({language:"en-GB",maxResults:1,partialResults:true,popup:false});
