@@ -481,6 +481,20 @@ main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
 .tyou{font:500 14px Inter,sans-serif;color:#a5b4fc;max-width:560px}
 .talkbg .torb.on{animation:tlisten 1s ease-in-out infinite}
 .tbtns{display:flex;gap:10px}.tbtns button{min-height:46px;padding:0 20px;border-radius:999px;font:600 15px Inter,sans-serif;border:1px solid rgba(255,255,255,.3);color:#fff}
+
+/* quick text size */
+.tsz{position:fixed;left:16px;bottom:calc(124px + env(safe-area-inset-bottom));z-index:24;display:flex;align-items:center;height:38px;border-radius:999px;background:#12131b;border:1px solid var(--line);box-shadow:0 8px 24px -10px rgba(0,0,0,.7);overflow:hidden}
+.tsz button{height:38px;min-width:46px;padding:0 10px;font:700 16px Literata,Georgia,serif;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:1px;line-height:1}
+.tsz #tszDn{font-size:13px}.tsz small{font:700 13px Inter,sans-serif;color:var(--gold)}
+.tsz span{width:1px;height:20px;background:var(--line)}
+.tsz button:active{background:color-mix(in srgb,var(--gold) 18%,transparent)}
+body.sheet-open .tsz{bottom:calc(84px + env(safe-area-inset-bottom))}
+body.sel-open .tsz,body.any-sheet:not(.sheet-open) .tsz{display:none}
+body:has(#aiSheet.open) .tsz,body:has(#sleepSheet.open) .tsz,body:has(#mkSheet.open) .tsz,body:has(#savedSheet.open) .tsz,body:has(#serSheet.open) .tsz{display:none}
+[data-theme=paper] .tsz,[data-theme=white] .tsz,[data-theme=easy] .tsz{background:#fffdf8}
+[data-theme=night] .tsz{background:#1f1913}
+/* reading pages follow the text size too */
+.vd p,.vd li,.ptext,.msga p,.msga li,.mv p,.tsay{font-size:calc(var(--fs) * .86)!important}
 </style>
 </head>
 <body>
@@ -624,6 +638,7 @@ main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
   <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
 </nav>
 <button class="fab" id="fab" aria-label="Ask about any scripture"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>Ask AI</button>
+<div class="tsz" id="tsz" aria-label="Text size"><button id="tszDn" aria-label="Smaller text">A<small>−</small></button><span></span><button id="tszUp" aria-label="Bigger text">A<small>+</small></button></div>
 <div class="scr" id="scr"><button id="scrPlay" aria-label="Auto-scroll"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Scroll</span></button><button id="scrDn" aria-label="Slower">−</button><b id="scrSp"></b><button id="scrUp" aria-label="Faster">+</button></div>
 <div class="rplayer" id="player" role="region" aria-label="Read aloud controls"><span class="pl-dot"></span><span id="plTxt">Reading aloud</span><button class="pl-main" id="plPause">Pause</button><button id="plCast" aria-label="Play on a speaker" class="castbtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg></button><button id="plStop">Stop</button></div>
 <div class="castbg" id="castBg" role="dialog" aria-label="Play on a speaker"><div class="castbox">
@@ -1994,6 +2009,8 @@ async function endSleep(manual){
 /* settings */
 $("#trSel").onchange=e=>{S.tr=e.target.value;ls.set("tr",S.tr);load(S.b,S.c)};
 $("#fsUp").onclick=()=>{S.fs=Math.min(32,S.fs+1);ls.set("fs",S.fs);applyLook()};
+$("#tszUp").onclick=()=>{S.fs=Math.min(34,S.fs+2);ls.set("fs",S.fs);applyLook();toast("Text size "+S.fs)};
+$("#tszDn").onclick=()=>{S.fs=Math.max(14,S.fs-2);ls.set("fs",S.fs);applyLook();toast("Text size "+S.fs)};
 $("#fsDn").onclick=()=>{S.fs=Math.max(15,S.fs-1);ls.set("fs",S.fs);applyLook()};
 $("#darkBtn").onclick=()=>{S.th=S.th==="dark"?"paper":"dark";ls.set("th",S.th);applyLook()};
 $$("[data-th]").forEach(b=>b.onclick=()=>{S.th=b.dataset.th;ls.set("th",S.th);applyLook()});
