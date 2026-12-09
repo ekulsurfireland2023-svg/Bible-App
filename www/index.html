@@ -495,6 +495,18 @@ body:has(#aiSheet.open) .tsz,body:has(#sleepSheet.open) .tsz,body:has(#mkSheet.o
 [data-theme=night] .tsz{background:#1f1913}
 /* reading pages follow the text size too */
 .vd p,.vd li,.ptext,.msga p,.msga li,.mv p,.tsay{font-size:calc(var(--fs) * .86)!important}
+
+/* chapter band: scroll left, NIV middle, text size right */
+.cband{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-10px 0 22px}
+.cband .niv{margin:0!important;white-space:nowrap}
+.cb{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--gold);font:600 13px Inter,sans-serif;white-space:nowrap}
+.cb.tsr{padding:0;overflow:hidden;gap:0}.cb.tsr button{height:38px;min-width:42px;padding:0 8px;font:700 15px Literata,Georgia,serif;color:var(--ink);display:flex;align-items:center;justify-content:center;line-height:1}
+.cb.tsr button:first-child{font-size:12.5px}.cb.tsr small{font:700 12px Inter,sans-serif;color:var(--gold)}.cb.tsr i{width:1px;height:18px;background:var(--line)}
+.cb:active,.cb.tsr button:active{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+@media(max-width:380px){.cband .niv{padding:8px 10px!important;font-size:12px!important}.cb{padding:0 10px}.cb.tsr button{min-width:36px}}
+/* floating controls only while auto-scrolling; text size lives in the band */
+#tsz{display:none!important}
+.scr{display:none!important}.scr.on{display:flex!important}
 </style>
 </head>
 <body>
@@ -716,7 +728,7 @@ async function load(b,c,scrollTo){
   try{
     S.verses=await getChapter(b,c,S.tr);
     const i=bi(b),prev=c>1||i>0,next=c<n||i<B.length-1;
-    $("#main").innerHTML=`<h1><span>${esc(name)}</span>Chapter ${c}</h1><a class="niv" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(name+" "+c)}&version=NIV" target="_blank" rel="noopener">Read this chapter in the NIV ›</a><div class="text">${S.verses.map(([v,t])=>`<span class="v${mkCls(S.b,c,v)}" data-v="${v}"><sup>${v}</sup>${esc(t)}${mkNote(S.b,c,v)}</span> `).join("")}</div>
+    $("#main").innerHTML=`<h1><span>${esc(name)}</span>Chapter ${c}</h1><div class="cband"><button class="cb" data-cb="scroll" aria-label="Auto-scroll"><svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M8 5v14l11-7z"/></svg>Scroll</button><a class="niv" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(name+" "+c)}&version=NIV" target="_blank" rel="noopener">Read in NIV ›</a><span class="cb tsr"><button data-cb="dn" aria-label="Smaller text">A<small>−</small></button><i></i><button data-cb="up" aria-label="Bigger text">A<small>+</small></button></span></div><div class="text">${S.verses.map(([v,t])=>`<span class="v${mkCls(S.b,c,v)}" data-v="${v}"><sup>${v}</sup>${esc(t)}${mkNote(S.b,c,v)}</span> `).join("")}</div>
     <div class="pager"><button id="pv" ${prev?"":"disabled"}>‹ Previous</button><button id="nx" ${next?"":"disabled"}>Next ›</button></div>`;
     $("#pv").onclick=()=>step(-1);$("#nx").onclick=()=>step(1);
     if(scrollTo){const el=document.querySelector(`.v[data-v="${scrollTo}"]`);if(el){el.classList.add("sel");S.sel.add(+scrollTo);bar();el.scrollIntoView({block:"center"});return}}
@@ -1902,11 +1914,14 @@ $("#exBtn").onclick=askSelected;
 /* ===== auto-scroll ===== */
 const SCR={on:false,raf:0,last:0,acc:0};
 const scrSpeed=()=>ls.get("scrSpeed",3);
-function scrPaint(){$("#scr").classList.toggle("on",SCR.on);$("#scrSp").textContent=scrSpeed();$("#scrPlay").innerHTML=SCR.on?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Scroll</span>'}
+function scrPaint(){$$("[data-cb=scroll]").forEach(b=>b.innerHTML=SCR.on?'<svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>Pause':'<svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M8 5v14l11-7z"/></svg>Scroll');$("#scr").classList.toggle("on",SCR.on);$("#scrSp").textContent=scrSpeed();$("#scrPlay").innerHTML=SCR.on?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Scroll</span>'}
 function scrStep(t){if(!SCR.on)return;if(SCR.last){const dt=Math.min(.1,(t-SCR.last)/1000);SCR.acc+=dt*scrSpeed()*7;const px=Math.floor(SCR.acc);if(px>=1){SCR.acc-=px;window.scrollBy(0,px);if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2){scrStop();toast("End of chapter")}}}SCR.last=t;SCR.raf=requestAnimationFrame(scrStep)}
 function scrStart(){if(SCR.on)return;SCR.on=true;SCR.last=0;SCR.acc=0;scrPaint();SCR.raf=requestAnimationFrame(scrStep)}
 function scrStop(){SCR.on=false;cancelAnimationFrame(SCR.raf);scrPaint()}
 $("#scrPlay").onclick=()=>{SCR.on?scrStop():scrStart()};
+$("#main").addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cb]");if(!b)return;e.stopPropagation();const k=b.dataset.cb;
+  if(k==="scroll"){SCR.on?scrStop():scrStart()}
+  else{S.fs=k==="up"?Math.min(34,S.fs+2):Math.max(14,S.fs-2);ls.set("fs",S.fs);applyLook();toast("Text size "+S.fs)}},true);
 $("#scrUp").onclick=()=>{ls.set("scrSpeed",Math.min(10,scrSpeed()+1));scrPaint()};
 $("#scrDn").onclick=()=>{ls.set("scrSpeed",Math.max(1,scrSpeed()-1));scrPaint()};
 $("#main").addEventListener("touchstart",()=>{if(SCR.on){scrStop();toast("Scrolling paused")}},{passive:true});
