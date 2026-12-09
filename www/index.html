@@ -289,6 +289,7 @@ nav.tabs button.on svg{filter:drop-shadow(0 0 8px var(--glow))}
 .fab svg{width:20px;height:20px}
 @keyframes breathe{0%,100%{box-shadow:0 0 0 1px rgba(255,241,201,.6) inset,0 10px 30px -6px rgba(232,194,122,.55),0 0 30px -10px rgba(232,194,122,.5)}50%{box-shadow:0 0 0 1px rgba(255,241,201,.7) inset,0 12px 36px -6px rgba(232,194,122,.8),0 0 56px -6px rgba(232,194,122,.75)}}
 body.sheet-open .fab{display:none}
+.fab{touch-action:none;user-select:none;-webkit-user-select:none}.fab.dragging{transition:none;transform:scale(1.08);cursor:grabbing}
 body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 .fab{transition:bottom .2s ease}
 /* AI chat */
@@ -401,6 +402,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
     <button data-th="aura" style="background:radial-gradient(circle at 35% 30%,#8fd3ff,#1b3a8a 55%,#050a18);box-shadow:0 0 14px rgba(110,190,255,.6)" aria-label="Aura"></button></div></div>
   <button class="lbtn castbtn" id="aaCast" style="margin:6px 0 10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg> Play on a speaker (Echo, Bluetooth, Nest)</button>
   <div id="getApp"></div>
+  <div class="row"><label>Ask AI button</label><span class="note" style="margin:0;text-align:right">Press and drag it anywhere</span></div><button class="lbtn" id="fabReset" style="margin:0 0 10px">Put it back in the corner</button>
   <div id="keyAa"></div>
   <div id="ntAa"></div>
   <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option><option value="off">Off (use the phone's voice)</option></select></div>
@@ -1473,6 +1475,19 @@ async function aiAsk(q){
 function askSelected(){const s=selText();const q=`Explain ${s.ref} in detail. What is God saying here, and what is Jesus saying?`;clearSel();openAI(q)}
 $("#fab").onclick=()=>{if(S.sel.size&&!document.body.classList.contains("sheet-open"))askSelected();else openAI()};
 $("#exBtn").onclick=askSelected;
+/* drag the Ask AI button anywhere */
+(()=>{const f=$("#fab");let st=null,moved=false;
+  const clamp=(x,y,w,h)=>[Math.min(Math.max(8,x),innerWidth-w-8),Math.min(Math.max(8,y),innerHeight-h-8)];
+  const put=(x,y)=>{f.style.left=x+"px";f.style.top=y+"px";f.style.right="auto";f.style.bottom="auto"};
+  window.placeFab=()=>{const p=ls.get("fabPos",null);if(!p){f.style.left=f.style.top=f.style.right=f.style.bottom="";return}const w=f.offsetWidth||120,h=f.offsetHeight||54;put(...clamp(p.x*innerWidth-w/2,p.y*innerHeight-h/2,w,h))};
+  f.addEventListener("pointerdown",e=>{st={x:e.clientX,y:e.clientY,r:f.getBoundingClientRect(),id:e.pointerId};moved=false});
+  f.addEventListener("pointermove",e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
+    if(!moved){if(Math.hypot(dx,dy)<10)return;moved=true;f.classList.add("dragging");try{f.setPointerCapture(st.id)}catch{}}
+    put(...clamp(st.r.left+dx,st.r.top+dy,st.r.width,st.r.height));e.preventDefault()});
+  const end=()=>{if(!st)return;st=null;if(moved){f.classList.remove("dragging");const r=f.getBoundingClientRect();ls.set("fabPos",{x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight});if(!ls.get("fabTip",0)){ls.set("fabTip",1);toast("Ask AI will stay there. Reset it in Aa if you like.")}}};
+  f.addEventListener("pointerup",end);f.addEventListener("pointercancel",end);
+  f.addEventListener("click",e=>{if(moved){e.stopImmediatePropagation();e.preventDefault();moved=false}},true);
+  addEventListener("resize",()=>placeFab());placeFab()})();
 
 /* ===== auto-scroll ===== */
 const SCR={on:false,raf:0,last:0,acc:0};
@@ -1654,6 +1669,7 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
  $$("#voiceSeg button").forEach(b=>b.onclick=()=>{ls.set("voiceMode",b.dataset.vm);ls.set("voiceName","");$("#voiceSel").value="";paint();say()});
  const fill=async()=>{const vs=await ttsVoices();const sel=$("#voiceSel");sel.innerHTML='<option value="">Automatic</option>'+vs.map(v=>`<option value="${esc(v.name)}">${MALE.test(v.name)?"Man · ":""}${esc(v.name.replace(/^en[-_]/i,"").slice(0,40))} (${esc(v.lang)})</option>`).join("")+(vs.length?"":'<option disabled>No English voices found</option>');sel.value=ls.get("voiceMode","man")==="custom"?ls.get("voiceName",""):""};
  $("#aaBtn").addEventListener("click",()=>setTimeout(fill,50));
+ $("#fabReset").onclick=()=>{ls.set("fabPos",null);placeFab();toast("Ask AI is back in the corner")};
  $("#aaBtn").addEventListener("click",()=>{paintKeyAa();$("#ntAa").innerHTML=notifHTML("ntA");wireNotif("ntA");
   const g=$("#getApp");const N=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform();const SA=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/i.test(navigator.userAgent);
