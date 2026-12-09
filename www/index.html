@@ -418,6 +418,17 @@ main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
   .composer button svg{width:19px!important;height:19px!important}
   .votd .vact button{font-size:13px!important}
 }
+
+/* selection bar: six even buttons with icons */
+#bar.open{display:grid!important}#bar{grid-template-columns:repeat(6,1fr)!important;gap:2px!important;padding:6px!important;align-items:stretch}
+#bar button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0!important;padding:6px 2px!important;border-radius:12px;font:600 11.5px Inter,sans-serif!important;white-space:nowrap;color:var(--ink)}
+#bar button svg{width:21px;height:21px}
+#bar{background:#12131b!important;border:1px solid color-mix(in srgb,var(--gold) 30%,var(--line))!important;box-shadow:0 14px 40px -10px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.03) inset!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:18px!important}
+#bar button{font-size:12px!important;color:#fff!important;opacity:.95}
+#bar button svg{width:23px!important;height:23px!important}
+#bar button.ai{color:#fff!important;background:linear-gradient(135deg,#7c5cff,#4f8bff 60%,#22d3ee);box-shadow:0 0 16px -4px rgba(124,92,255,.7)}
+[data-theme=paper] #bar,[data-theme=white] #bar,[data-theme=easy] #bar{background:#fffdf8!important}[data-theme=paper] #bar button:not(.ai),[data-theme=white] #bar button:not(.ai),[data-theme=easy] #bar button:not(.ai){color:#2a241a!important}
+#bar button:active{background:color-mix(in srgb,var(--gold) 14%,transparent)}
 </style>
 </head>
 <body>
@@ -432,12 +443,12 @@ main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
 <main id="main"><div class="msg">Loading…</div></main>
 
 <div class="bar" id="bar">
-  <button id="exBtn" style="color:#e8c27a">Explain</button>
-  <button id="bmBtn">Bookmark</button>
-  <button id="cpBtn">Copy</button>
-  <button id="shBtn">Share</button>
-  <button id="imBtn">Image</button>
-  <button id="clBtn">Done</button>
+  <button id="exBtn" class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span>Explain</span></button>
+  <button id="bmBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save</span></button>
+  <button id="cpBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy</span></button>
+  <button id="shBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Share</span></button>
+  <button id="imBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span>Image</span></button>
+  <button id="clBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Done</span></button>
 </div>
 
 <!-- Books sheet -->
