@@ -372,6 +372,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
   <div id="getApp"></div>
   <div id="ntAa"></div>
   <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option><option value="off">Off (use the phone's voice)</option></select></div>
+  <button class="lbtn" id="aivCheck" style="margin:0 0 6px">Check natural voice</button><div id="aivCheckOut" class="note" style="margin:0 0 8px"></div>
   <p class="note" style="margin:-4px 0 12px">Google gives a small amount of free natural voice each day (it resets around 8am). Anything you've heard once is saved on your phone and replays free, so stories and sermons only use it the first time. When it runs out, your phone's own voice takes over.</p>
   <div class="row"><label>Phone voice</label><div class="seg" id="voiceSeg" style="margin:0;max-width:62%;flex:1"><button data-vm="man">Man (deep)</button><button data-vm="woman">Woman</button></div></div>
   <div class="row"><label for="voiceSel">Pick a voice</label><select id="voiceSel"><option value="">Automatic</option></select></div>
@@ -659,7 +660,7 @@ const voicePitch=()=>{const m=ls.get("voiceMode","man");if(m==="woman")return 1;
 function chunks(t,max=350,first=0){const parts=(t.match(/[^.!?;:]+[.!?;:]*["”’]?\s*/g)||[t]).map(x=>x.trim()).filter(Boolean);const out=[];let cur="";for(const p of parts){if((cur+" "+p).length>((first&&!out.length)?first:max)&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p}if(cur)out.push(cur);return out}
 function setSpeakIcon(on){setTimeout(paintPlayer,0);const b=$("#speakBtn");if(b)b.style.color=on?"var(--gold)":"";if(b)b.style.filter=on?"drop-shadow(0 0 8px var(--glow))":""}
 /* natural AI voice (Gemini TTS) */
-const AIV_MODELS=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-3.1-flash-tts-preview","gemini-2.5-flash-preview-tts"];
+const AIV_MODELS=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-3.1-flash-tts","gemini-3.1-flash-tts-preview","gemini-2.5-flash-preview-tts","gemini-2.5-pro-preview-tts"];
 const AIV={model:null,src:null,cache:new Map()};
 function aiVoice(){if(window.__phoneOnly)return "off";return ls.get("aikey","")?ls.get("aiVoice","Algieba"):"off"}
 function paceStyle(){const r=window.__rateOverride||ls.get("rate",.75);return r<.6?"Read very slowly, softly and peacefully, like a calm late-night Bible reading, with gentle pauses between sentences":r<.85?"Read slowly, warmly and reverently, like a gentle audiobook narrator reading Scripture":r<1.05?"Read warmly and naturally at a relaxed pace":"Read warmly at a natural, steady pace"}
@@ -694,13 +695,32 @@ function aivFetch(text,voice){const style=paceStyle();const ck=voice+"|"+style+"
         if(r.status===429){const t=await r.text().catch(()=>"");
           if(/PerMinute|per.minute/i.test(t)&&!/PerDay|per.day/i.test(t)&&tries===0){const d=+((t.match(/"retryDelay":\s*"(\d+)/)||[0,20])[1]);await new Promise(z=>setTimeout(z,Math.min(40,d+1)*1000));continue}
           quota=true;aivKill(m);break}
-        if(!r.ok)break;
+        if(!r.ok){if(r.status===404)aivKill(m);break}
         const j=await r.json();const part=(((j.candidates||[])[0]||{}).content||{}).parts||[];const a=part.find(x=>x.inlineData||x.inline_data);if(!a)break;
         const inl=a.inlineData||a.inline_data,bytes=b64bytes(inl.data),mime=inl.mimeType||inl.mime_type;AIV.model=m;
         adbPut(ck,{b:bytes.buffer.slice(0),m:mime});return await aivDecode(bytes,mime)}}
     const e=new Error(quota?"quota":"fail");e.quota=quota;throw e})();
   p.catch(()=>AIV.cache.delete(ck));AIV.cache.set(ck,p);if(AIV.cache.size>12)AIV.cache.delete(AIV.cache.keys().next().value);return p}
 let AIV_WARNED=false;
+async function aivCheck(){const out=$("#aivCheckOut");const key=ls.get("aikey","");
+  if(!key){out.innerHTML="No Gemini key in this app yet. Open <b>Ask</b> and paste your key, then try again.";return}
+  if(ls.get("aiVoice","Algieba")==="off"){ls.set("aiVoice","Algieba");$("#aiVoiceSel").value="Algieba"}
+  out.textContent="Checking each voice model with your key…";ls.set("aivDead",{});AIV_WARNED=false;
+  const voice=ls.get("aiVoice","Algieba");const rows=[];let ok=null;
+  for(const m of AIV_MODELS){const is38=/3\.8/.test(m);
+    const body=is38?{contents:[{role:"user",parts:[{text:"Peace be with you."}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{voice}}}}
+      :{contents:[{role:"user",parts:[{text:"Say: Peace be with you."}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}};
+    let st="",t="";try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});t=await r.text();
+      if(r.ok&&/inline_?[dD]ata/.test(t)){st="✅ working";ok=ok||m}
+      else if(r.status===429){if(/PerMinute/i.test(t)&&!/PerDay/i.test(t))st="⏳ busy, try again in a minute";else{st="⛔ today's free allowance used up (back around 8am)";aivKill(m)}}
+      else if(r.status===400&&/API key/i.test(t))st="🔑 the key isn't valid. Paste it again in Ask";
+      else if(r.status===403)st="🔑 this key isn't allowed to use it";
+      else if(r.status===404)st="– not available on your key";
+      else st="⚠️ error "+r.status+": "+esc(((t.match(/"message":\s*"([^"]{0,140})/)||[])[1]||""));
+    }catch(e){st="📶 no internet connection"}
+    rows.push(`<div>${esc(m.replace("gemini-","").replace(/-/g," "))}: ${st}</div>`);out.innerHTML=rows.join("")}
+  if(ok){AIV.model=ok;out.innerHTML+=`<p style="margin:8px 0 0"><b>The natural voice is working.</b> Playing a sample now.</p>`;if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures.")}
+  else out.innerHTML+=`<p style="margin:8px 0 0"><b>No natural voice is available on your key right now.</b> If it says the allowance is used up, it comes back around 8am. To never run out, turn on billing for this key at aistudio.google.com.</p>`}
 function aivQuotaToast(){if(AIV_WARNED)return;AIV_WARNED=true;toast("Today's free natural-voice time from Google is used up. It comes back around 8am. Using your phone's voice for now.")}
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
 function aivPlay(buf){return new Promise(res=>{const c=MUS.ctx;c.resume&&c.resume();const s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1.15;s.connect(g);g.connect(c.destination);AIV.src=s;s.onended=()=>{if(AIV.src===s)AIV.src=null;res()};s.start()})}
@@ -1451,6 +1471,7 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
   const g=$("#getApp");const N=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform();const SA=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/i.test(navigator.userAgent);
   g.innerHTML=N||SA?"":`<div class="ntbox" style="padding:12px 14px"><b>Get the app</b><p class="note" style="margin:6px 0 0">${ios?"On iPhone: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. The Bible opens full screen like an app and updates itself.":and?`On Android: <a href="${APK_URL}" style="color:var(--gold)">download Bible.apk</a> for the full app with notifications.`:"Bookmark this page, or install it from your browser's menu (Install app). Open it on your iPhone in Safari and tap Share, then Add to Home Screen."}</p></div>`});
+ $("#aivCheck").onclick=aivCheck;
  {const av=$("#aiVoiceSel");av.value=ls.get("aiVoice","Algieba");av.onchange=()=>{ls.set("aiVoice",av.value);if(av.value!=="off"&&!ls.get("aikey","")){toast("Add your Gemini key in Ask first, then the natural voice works");return}if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures. He leads me beside still waters. He restores my soul.")}}
  $("#voiceSel").onchange=e=>{const v=e.target.value;if(v){ls.set("voiceMode","custom");ls.set("voiceName",v)}else{ls.set("voiceMode","man")}paint();say()};}
 applyLook();load(S.b,S.c);showHome();
