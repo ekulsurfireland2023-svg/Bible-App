@@ -356,6 +356,31 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 /* "In simple words" box at the end of AI answers */
 .msga h4.simple{margin-top:20px;padding-top:14px;border-top:1px dashed var(--line)}
 .msga h4.simple+p,.msga h4.simple+p+p{background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:"Atkinson Hyperlegible",Inter,sans-serif;font-size:calc(var(--fs) - 1px);line-height:1.7}
+/* ===== Night read: warm, dark, gentle on the eyes ===== */
+[data-theme=night]{color-scheme:dark;--bg:#15110d;--bg2:#15110d;--card:#1f1913;--ink:#e6d8bd;--soft:#a99a80;--line:#3a3026;--acc:#d6a35c;--gold:#d6a35c;--gold2:#e2b878;--glow:transparent;--hl:#4a3a22}
+[data-theme=night] body,[data-theme=night] .sheet{background:#15110d!important}
+[data-theme=night] *{text-shadow:none!important}
+[data-theme=night] header,[data-theme=night] nav.tabs,[data-theme=night] .sh{background:#15110d!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+[data-theme=night] h1{background:none;-webkit-text-fill-color:var(--ink);color:var(--ink);filter:none;font-family:"Atkinson Hyperlegible",Inter,sans-serif;font-weight:700;letter-spacing:0}
+[data-theme=night] .ref,[data-theme=night] .sh h2,[data-theme=night] .grp,[data-theme=night] .vd h3,[data-theme=night] .msga h4,[data-theme=night] .ai-hero h3{font-family:"Atkinson Hyperlegible",Inter,sans-serif;letter-spacing:0;text-transform:none;filter:none}
+[data-theme=night] .ai-hero h3{background:none;-webkit-text-fill-color:var(--ink);color:var(--ink)}
+[data-theme=night] .text,[data-theme=night] .vd p,[data-theme=night] .vd blockquote,[data-theme=night] .pv p,[data-theme=night] .msga,[data-theme=night] .votd p,[data-theme=night] .item p,[data-theme=night] .item b,[data-theme=night] .tp b{font-family:"Atkinson Hyperlegible",Inter,sans-serif}
+[data-theme=night] .text{font-size:calc(var(--fs) + 1px);line-height:1.95;letter-spacing:.01em;word-spacing:.04em;max-width:62ch;margin:0 auto}
+[data-theme=night] .v sup{color:#8a7b62;font-weight:400}
+[data-theme=night] .item,[data-theme=night] .tp,[data-theme=night] .pv,[data-theme=night] .ser,[data-theme=night] .tsermon,[data-theme=night] .msga,[data-theme=night] .vd blockquote,[data-theme=night] .vd .bgq,[data-theme=night] .vd .prayer,[data-theme=night] .vd .wd,[data-theme=night] .votd{box-shadow:none!important;backdrop-filter:none!important;background:var(--card)}
+[data-theme=night] .vd blockquote::before,[data-theme=night] .vd h3::before{box-shadow:none;background:var(--acc)}
+[data-theme=night] .fab,[data-theme=night] .composer button,[data-theme=night] .seg button.on,[data-theme=night] .go button,[data-theme=night] .big{background:#6e4f26;color:#f3e6cc;box-shadow:none;animation:none}
+[data-theme=night] .ai-orb{background:radial-gradient(circle at 35% 30%,#f6e8c8,#b88a52 60%,transparent 62%);box-shadow:none;animation:none}
+[data-theme=night] .toast{background:#2b261e;color:#fbf6ea;border:0;box-shadow:none}
+[data-theme=night] .scr{background:#fbf6ea;backdrop-filter:none}
+[data-theme=night] .aib,[data-theme=night] #fab,[data-theme=night] #bar button.ai{background:#6e4f26!important;color:#f3e6cc!important;animation:none!important;box-shadow:none!important;border-color:#8a6a3a!important;text-shadow:none}
+[data-theme=night] .aib::after,[data-theme=night] #fab::after{display:none}
+[data-theme=night] .micb{background:#3a2d1e!important;color:#e2b878!important;border-color:#6e4f26!important;animation:none!important;box-shadow:none!important}
+[data-theme=night] #bar{background:#1f1913!important}[data-theme=night] #bar button{color:#e6d8bd!important}
+[data-theme=night] .votd p{color:#f3e6cc}
+[data-theme=night] .scr{background:#1f1913!important;border-color:#3a3026!important}[data-theme=night] .scr button{color:#d6a35c!important}
+[data-theme=night] img,[data-theme=night] canvas{filter:brightness(.85)}
+[data-theme=night] .rplayer button.pl-main{background:#6e4f26;color:#f3e6cc;border-color:#6e4f26}
 
 .pbar{height:6px;border-radius:6px;background:color-mix(in srgb,var(--line) 80%,transparent);overflow:hidden;margin:8px 0 2px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:6px}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -503,6 +528,7 @@ main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
     <button data-th="white" style="background:#fff" aria-label="White"></button>
     <button data-th="dark" style="background:#15130f" aria-label="Dark"></button>
     <button data-th="easy" style="background:#f3ead6;box-shadow:inset 0 0 0 2px #c9b48c" aria-label="Easy read"></button>
+    <button data-th="night" style="background:#15110d;box-shadow:inset 0 0 0 2px #d6a35c" aria-label="Night read"></button>
     <button data-th="aura" style="background:radial-gradient(circle at 35% 30%,#8fd3ff,#1b3a8a 55%,#050a18);box-shadow:0 0 14px rgba(110,190,255,.6)" aria-label="Aura"></button></div></div>
   <button class="lbtn castbtn" id="aaCast" style="margin:6px 0 10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg> Play on a speaker (Echo, Bluetooth, Nest)</button>
   <div id="getApp"></div>
