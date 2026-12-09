@@ -1062,7 +1062,8 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   const xm=(()=>{const d=new Date(),m=d.getMonth(),dd=d.getDate();return (m===10&&dd>=20)||m===11||(m===0&&dd<=6)})();
   const xcard=`<button class="item" id="xmasCard" style="${xm?"border-color:color-mix(in srgb,var(--gold) 55%,transparent)!important;box-shadow:0 0 30px -12px var(--glow)":""}"><b>⭐ The Meaning of Christmas</b><p>The Son of God was born, walked this earth, and came to save us</p></button>`;
   const ws=weekSermon();
-  $("#homeBody").innerHTML=(xm?xcard:"")+`<button class="item" id="talkCard"><b>🎙 Talk it through</b><p>Have a spoken conversation about God, the Bible or life, hands-free</p></button><button class="item" id="wsCard"><b>▶ Billy Graham sermon of the week</b><p>${ws?esc(ws[1]):""}</p></button><button class="item" id="truthCard"><b>✝ The Truth</b><p>The truth will set you free: not religion, but knowing Jesus</p></button><button class="item" id="gospelCard"><b>🕊 Share the gospel</b><p>The good news simply explained, and how to share it with friends</p></button><button class="item" id="planCard"><b>📖 Reading plans</b><p>${planContinueText()}</p></button><button class="item" id="surfCard"><b>🌊 Surfing with God</b><p>Catching waves, sitting out the back, sunsets, and the God who made the sea</p></button><button class="item" id="mornCard"><b>☀ Morning reflection</b><p>Beautiful verses to start your day, and verses to keep you safe</p></button><button class="item" id="dsCard"><b>Sermon of the day · ${esc(ds.topic)}</b><p>${esc(ds.t)} (${esc(ds.text)})</p></button><button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
+  const yd=yearNext();
+  $("#homeBody").innerHTML=(xm?xcard:"")+`<button class="item" id="yearCard"><b>📅 Bible in a year</b><p>${yd.done?`Day ${yd.i+1} of 365 · ${esc(yearRef(yd.i))}`:"Genesis to Revelation in 365 days, with a short lesson each day"}</p></button><button class="item" id="talkCard"><b>🎙 Talk it through</b><p>Have a spoken conversation about God, the Bible or life, hands-free</p></button><button class="item" id="wsCard"><b>▶ Billy Graham sermon of the week</b><p>${ws?esc(ws[1]):""}</p></button><button class="item" id="truthCard"><b>✝ The Truth</b><p>The truth will set you free: not religion, but knowing Jesus</p></button><button class="item" id="gospelCard"><b>🕊 Share the gospel</b><p>The good news simply explained, and how to share it with friends</p></button><button class="item" id="planCard"><b>📖 Reading plans</b><p>${planContinueText()}</p></button><button class="item" id="surfCard"><b>🌊 Surfing with God</b><p>Catching waves, sitting out the back, sunsets, and the God who made the sea</p></button><button class="item" id="mornCard"><b>☀ Morning reflection</b><p>Beautiful verses to start your day, and verses to keep you safe</p></button><button class="item" id="dsCard"><b>Sermon of the day · ${esc(ds.topic)}</b><p>${esc(ds.t)} (${esc(ds.text)})</p></button><button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
   <button class="item" data-q="PSA 23"><b>Psalm 23</b><p>The Lord is my shepherd</p></button>
   <button class="item" data-q="MAT 5"><b>Matthew 5</b><p>The Sermon on the Mount</p></button>
   <button class="item" data-q="1CO 13"><b>1 Corinthians 13</b><p>The love chapter</p></button>
@@ -1070,7 +1071,7 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   $("#cont").onclick=closeSheets;
   $("#surfCard").onclick=showHelp;
   $("#serCard").onclick=showSermons;
-  $("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#talkCard").onclick=talkStart;$("#wsCard").onclick=()=>showWeekSermon(0);$("#truthCard").onclick=()=>showTruth();$("#gospelCard").onclick=()=>showGospel();if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
+  $("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#yearCard").onclick=()=>yd.done?showYearDay(yd.i):showYear();$("#talkCard").onclick=talkStart;$("#wsCard").onclick=()=>showWeekSermon(0);$("#truthCard").onclick=()=>showTruth();$("#gospelCard").onclick=()=>showGospel();if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=dayNum(d);
@@ -1179,11 +1180,12 @@ $("#pnSpeak").onclick=()=>{if(speaking||PAUSE.on){stopSpeak();return}if(PN.read)
 function showPlans(){PN={b:null,i:null,read:null};$("#pnTitle").textContent="Reading plans";
   const a=ls.get("planActive","");const card=x=>{const L=(ls.get("planDays."+x[0])||[]).length||30,d=planDone(x[0]).length;return `<button class="pbk" data-pb="${x[0]}"><b>${esc(x[1])}</b><small>${d?`${d} of ${L} days`:`${L} days · ${x[2]} chapter${x[2]>1?"s":""}`}</small>${d?`<div class="pbar"><i style="width:${Math.round(d/L*100)}%"></i></div>`:""}</button>`};
   const feat=["JHN","PSA","PRO","ROM","MRK","GEN","PHP","JAS"];
-  $("#pnBody").innerHTML=`<p>Pick any book and read it in 30 days. Each day has the reading, an in-depth study, and you can have both read aloud to you.</p>
+  $("#pnBody").innerHTML=`<button class="item" id="pnYear" style="margin-bottom:16px"><b>📅 Bible in a year</b><p>The whole Bible, Genesis to Revelation, in 365 days, with a short lesson each day</p></button><p>Or pick any book and read it in 30 days. Each day has the reading, an in-depth study, and you can have both read aloud to you.</p>
   ${a?`<button class="big" id="pnCont" style="margin:4px 0 16px">${esc(planContinueText())}</button>`:""}
   <h3>Popular to start with</h3><div class="pgrid">${feat.map(id=>card(bk(id))).join("")}</div>
   <h3>Old Testament</h3><div class="pgrid">${B.slice(0,39).map(card).join("")}</div>
   <h3>New Testament</h3><div class="pgrid">${B.slice(39).map(card).join("")}</div>`;
+  $("#pnYear").onclick=()=>showYear();
   if(a)$("#pnCont").onclick=()=>showPlan(a);
   $$("#pnBody [data-pb]").forEach(x=>x.onclick=()=>showPlan(x.dataset.pb));
   openSheet("planSheet");$("#planSheet").scrollTop=0}
@@ -1206,12 +1208,12 @@ async function showPlan(b){PN={b,i:null,read:null};const [,name,C]=bk(b);$("#pnT
   $("#pnAbout").onclick=()=>planAI(b,"about",`Give an in-depth introduction to the book of ${name} for someone about to read it over 30 days, from a born-again evangelical perspective. Use these headings: ## Who wrote it and when, ## The big picture, ## Key themes, ## How it points to Jesus, ## What Billy Graham emphasised from it (themes only, no invented quotes), ## How to read it well, ## In simple words.`,$("#pnAboutOut"));
   if($("#pnReset"))$("#pnReset").onclick=()=>{ls.set("planDone."+b,[]);showPlan(b)}}
 const PLAN_SYS=`You are a warm, wise Bible teacher writing a daily study for a 30-day reading plan inside a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write in depth but readable: about 600-900 words. Use "## " headings and short paragraphs; "- " bullets where helpful; no tables. When describing what Billy Graham preached, describe only themes he is known for, never invent quotes. Always end with a heading exactly "## In simple words" followed by 2-4 very short, warm sentences anyone could understand.`;
-async function planAI(b,key,prompt,el,onDone){const ck=`planAI.${b}.${key}`;const have=ls.get(ck,"");
+async function planAI(b,key,prompt,el,onDone,sys){const ck=`planAI.${b}.${key}`;const have=ls.get(ck,"");
   const paint=t=>{el.innerHTML=`<div class="msga">${mdLite(t)}</div>`};
   if(have){paint(have);onDone&&onDone(have);return have}
   if(!ls.get("aikey","")){el.innerHTML=`<p class="note">The in-depth study is written by AI. Add your free key once to turn it on.</p><button class="lbtn" id="pnKey">Add my free key</button>`;el.querySelector("#pnKey").onclick=()=>keyDialog(false);return ""}
   el.innerHTML=`<div class="msga"><span class="typing"><i></i><i></i><i></i></span> Writing your study…</div>`;
-  try{const t=await aiCall([{role:"user",parts:[{text:prompt}]}],t=>paint(t),PLAN_SYS);ls.set(ck,t);paint(t);onDone&&onDone(t);return t}
+  try{const t=await aiCall([{role:"user",parts:[{text:prompt}]}],t=>paint(t),sys||PLAN_SYS);ls.set(ck,t);paint(t);onDone&&onDone(t);return t}
   catch(e){el.innerHTML=`<p class="note">${/quota|429/i.test(e.message)?"You've hit today's free AI limit. It resets around 8am.":"Couldn't write the study right now: "+esc(e.message)}</p>`;return ""}}
 async function showPlanDay(b,i,autoRead){const days=await planDays(b),d=days[i],name=bk(b)[1];let ref=dayRef(b,d);PN={b,i,read:null};
   $("#pnTitle").textContent=`${name} · Day ${i+1}`;const done=planDone(b).includes(i);
@@ -1240,6 +1242,62 @@ Write today's in-depth study with these headings: ## Where we are in ${name}, ##
     const head=`${name}, day ${i+1}. ${spokenRef(ref)}.`;const body=vs.map(x=>x[2]).join(" ");
     speakText(head+" ... "+body+(study?" ... Today's study. ... "+sayClean(study):""))};
   PN.read=hear;$("#pdHear").onclick=hear;if(autoRead)hear()}
+/* ===== Bible in a year ===== */
+const YEAR_SEC=[[0,"The Law"],[5,"History of Israel"],[17,"Poetry and Wisdom"],[22,"The Major Prophets"],[27,"The Minor Prophets"],[39,"The Gospels"],[43,"The early church"],[44,"Paul's letters"],[57,"Letters to all believers"],[65,"Revelation"]];
+let YDAYS=null;
+function yearDays(){if(YDAYS)return YDAYS;const flat=[];B.forEach(([id,,n])=>{for(let c=1;c<=n;c++)flat.push([id,c])});const N=flat.length;YDAYS=[];
+  for(let i=0;i<365;i++)YDAYS.push(flat.slice(Math.floor(i*N/365),Math.floor((i+1)*N/365)));return YDAYS}
+function yearRef(i){const d=yearDays()[i];const a=d[0],z=d[d.length-1];const na=bk(a[0])[1],nz=bk(z[0])[1];
+  if(a[0]===z[0])return a[1]===z[1]?`${na} ${a[1]}`:`${na} ${a[1]}-${z[1]}`;return `${na} ${a[1]} to ${nz} ${z[1]}`}
+function yearSec(i){const bi=B.findIndex(x=>x[0]===yearDays()[i][0][0]);let n="";for(const [k,t] of YEAR_SEC)if(bi>=k)n=t;return n}
+function yearDone(){return ls.get("yearDone",[])||[]}
+function yearNext(){const d=yearDone();let i=0;while(d.includes(i)&&i<364)i++;return {i,done:d.length}}
+function yearStreak(){const log=ls.get("yearLog",[])||[];let st=0,day=dayAbs(new Date());const set=new Set(log);if(!set.has(day))day--;while(set.has(day)){st++;day--}return st}
+function showYear(){const done=yearDone(),nx=yearNext().i;$("#pnTitle").textContent="Bible in a year";PN={b:null,i:null,read:()=>showYearDay(nx,true)};
+  const months=[];for(let m=0;m<12;m++)months.push([m*30.5|0,Math.min(365,(m+1)*30.5|0)]);
+  $("#pnBody").innerHTML=`<button class="back" id="pnBack">‹ All plans</button>
+  <h2 class="t" style="font:650 28px Literata,Georgia,serif;margin:4px 0">The Bible in a year</h2>
+  <p>Genesis to Revelation, about three chapters a day, following God's big story from creation to the new heaven and earth. Each day has a short lesson to help it make sense.</p>
+  <div class="pbar"><i style="width:${(done.length/365*100).toFixed(1)}%"></i></div><p class="note" style="margin:4px 0 12px">${done.length} of 365 days done${yearStreak()?` · 🔥 ${yearStreak()} day streak`:""}</p>
+  <button class="big" id="yGo">${done.length?`Continue: day ${nx+1}`:"Start day 1"}</button>
+  <h3>The journey</h3>${YEAR_SEC.map(([k,t],j)=>{const from=yearDays().findIndex(d=>B.findIndex(x=>x[0]===d[0][0])>=k);const nextK=(YEAR_SEC[j+1]||[99])[0];let to=yearDays().findIndex(d=>B.findIndex(x=>x[0]===d[0][0])>=nextK);if(to<0)to=365;return `<button class="pday${done.length&&nx>=to?" done":""}${nx>=from&&nx<to?" cur":""}" data-yd="${from}"><span class="n">${j+1}</span><span><b>${esc(t)}</b><small>Days ${from+1}-${to}</small></span></button>`}).join("")}
+  <h3>All 365 days</h3><div id="yList"></div>
+  ${done.length?`<button class="lbtn" id="yReset" style="margin-top:12px">Start the year over</button>`:""}`;
+  $("#yList").innerHTML=yearDays().map((_,i)=>`<button class="pday${done.includes(i)?" done":""}${i===nx?" cur":""}" data-yd="${i}"><span class="n">${done.includes(i)?"✓":i+1}</span><span><b>Day ${i+1}</b><small>${esc(yearRef(i))}</small></span></button>`).join("");
+  $("#pnBack").onclick=showPlans;$("#yGo").onclick=()=>showYearDay(nx);
+  $$("#pnBody [data-yd]").forEach(x=>x.onclick=()=>showYearDay(+x.dataset.yd));
+  if($("#yReset"))$("#yReset").onclick=()=>{if(!confirmInline($("#yReset")))return;ls.set("yearDone",[]);showYear()};
+  openSheet("planSheet");$("#planSheet").scrollTop=0;
+  const cur=$("#yList .cur");if(cur&&done.length)setTimeout(()=>cur.scrollIntoView({block:"center"}),50)}
+const YEAR_SYS=`You are a warm, wise Bible teacher writing a short daily lesson for someone reading through the whole Bible in a year, from an evangelical, born-again perspective, faithful to Scripture, in plain everyday Irish/UK English. Keep it to about 300 to 450 words: clear, encouraging and easy to follow on a phone. Use these "## " headings exactly: ## Where we are in the big story, ## What happens today, ## Today's lesson, ## Jesus in today's reading, ## A prayer, ## In simple words. Short paragraphs, no tables. Never invent quotes.`;
+async function showYearDay(i,autoRead){const d=yearDays()[i],ref=yearRef(i),sec=yearSec(i);PN={b:null,i,read:null};
+  $("#pnTitle").textContent=`Day ${i+1} of 365`;const done=yearDone().includes(i);
+  $("#pnBody").innerHTML=`<button class="back" id="pnBack">‹ Bible in a year</button>
+  <span class="chip">${esc(sec)}</span><h2 class="t" style="font:650 26px Literata,Georgia,serif;margin:2px 0 10px">${esc(ref)}</h2>
+  <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"><button class="big" id="ydHear" style="margin:0">🔊 Read aloud</button><button class="big" id="ydLes" style="margin:0;background:var(--card);color:var(--gold);border:1px solid var(--line)">Today's lesson</button></div>
+  <h3 id="ydLesH">Today's lesson</h3><div id="ydLesson"></div>
+  <h3>Today's reading</h3><div class="ptext" id="ydText"><p class="note">Loading the reading…</p></div>
+  <button class="big" id="ydDone" style="margin-top:18px">${done?"✓ Done. Go to day "+Math.min(365,i+2):"Mark day "+(i+1)+" as done"}</button>
+  <div style="display:flex;gap:8px;margin-top:10px">${i>0?`<button class="lbtn" id="ydPrev">‹ Day ${i}</button>`:""}${i<364?`<button class="lbtn" id="ydNext" style="margin-left:auto">Day ${i+2} ›</button>`:""}</div>
+  <button class="lbtn" id="ydAsk" style="margin-top:8px">Ask AI about today's reading</button>`;
+  $("#pnBack").onclick=showYear;openSheet("planSheet");$("#planSheet").scrollTop=0;
+  if($("#ydPrev"))$("#ydPrev").onclick=()=>showYearDay(i-1);if($("#ydNext"))$("#ydNext").onclick=()=>showYearDay(i+1);
+  $("#ydAsk").onclick=()=>openAI(`Help me understand ${ref}. What happens, what is God saying, and how does it point to Jesus?`);
+  $("#ydDone").onclick=()=>{const dn=yearDone();if(!dn.includes(i)){dn.push(i);ls.set("yearDone",dn);const lg=ls.get("yearLog",[])||[];const t=dayAbs(new Date());if(!lg.includes(t)){lg.push(t);ls.set("yearLog",lg.slice(-400))}
+      toast(dn.length>=365?"You've read the whole Bible! 🙌":`Day ${i+1} done · ${dn.length} of 365${yearStreak()>1?` · 🔥 ${yearStreak()} days`:""}`)}if(i<364)showYearDay(i+1);else showYear()};
+  const prompt=`Day ${i+1} of 365 reading the whole Bible in order. Section: ${sec}. Today's reading: ${ref}. Write today's short lesson.`;
+  let lesson=ls.get(`planAI.YEAR.d${i}`,"");
+  const loadL=()=>planAI("YEAR","d"+i,prompt,$("#ydLesson"),t=>{lesson=t},YEAR_SYS);
+  if(lesson)loadL();else{$("#ydLesson").innerHTML=`<button class="lbtn" id="ydLB">Open today's lesson</button>`;$("#ydLB").onclick=loadL}
+  $("#ydLes").onclick=async()=>{$("#ydLesH").scrollIntoView({behavior:"smooth",block:"start"});if(!lesson)await loadL()};
+  let parts=[];try{for(const [b,c] of d){const vs=await getChapter(b,c,S.tr);parts.push([b,c,vs])}}catch{}
+  if(parts.length){$("#ydText").innerHTML=parts.map(([b,c,vs])=>`<p class="note" style="margin:14px 0 4px;font-weight:700;color:var(--gold)">${esc(bk(b)[1])} ${c}</p>`+vs.map(([v,t])=>`<span><sup>${v}</sup>${esc(t)} </span>`).join("")).join("")}
+  else $("#ydText").innerHTML=`<p class="note">Couldn't load the reading just now.</p><button class="lbtn" id="ydRetry">Try again</button>`,$("#ydRetry").onclick=()=>showYearDay(i);
+  const hear=()=>{if(speaking||PAUSE.on){stopSpeak();return}if(!parts.length){toast("The reading is still loading");return}
+    const body=parts.map(([b,c,vs])=>`${bk(b)[1]} chapter ${c}. `+vs.map(x=>x[1]).join(" ")).join(" ... ");
+    speakText(`Day ${i+1}. ${spokenRef(ref)}. ... `+(lesson?"Today's lesson. "+sayClean(lesson)+" ... Now today's reading. ... ":"")+body)};
+  PN.read=hear;$("#ydHear").onclick=hear;if(autoRead)hear()}
+
 /* ===== Billy Graham sermon of the week ===== */
 function allSermons(){const out=[];for(const g of window.SERMONS||[])for(const it of g.items)out.push([...it,g.g]);return out}
 function weekNum(d){return Math.floor((dayAbs(d||new Date())+3)/7)}
