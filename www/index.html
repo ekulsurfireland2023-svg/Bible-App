@@ -1015,6 +1015,8 @@ async function listen(input,btn,done){
       const t=((res&&res.matches)||[])[0]||"";if(t){input.value=t;input.dispatchEvent(new Event("input"));done(t)}}
     catch(e){btn.classList.remove("on");if(!/cancel|no match|didn.t|not understand|7|11/i.test(String(e&&e.message||e)))toast("Couldn't hear that. Tap the mic and try again.")}
     return}
+  const C0=window.Capacitor,NAT=C0&&C0.isNativePlatform&&C0.isNativePlatform();
+  if(NAT&&/Android/i.test(navigator.userAgent)){$("#findBg").classList.add("show");$("#findOut").innerHTML=`<p><b>One quick step:</b> speaking needs the newest version of the app on your phone. Install it once. It goes over the top, so nothing is lost.</p><a class="big" style="display:block;text-align:center;text-decoration:none;padding:14px;margin:10px 0" href="${APK_URL}">Download the new Bible app</a><ol style="padding-left:20px;line-height:1.6"><li>Tap the button above. The file downloads.</li><li>Open it from your notifications or Downloads and tap <b>Install</b> (then <b>Update</b> if asked).</li><li>Open the Bible app, tap the 🎤 and tap <b>Allow</b> for the microphone.</li></ol><p class="note">Until then, you can tap the microphone on your keyboard.</p>`;return}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(SR){const r=new SR();LISTEN=r;r.lang="en-GB";r.interimResults=true;r.maxAlternatives=1;let fin="";
     btn.classList.add("on");toast("Listening… speak now");
