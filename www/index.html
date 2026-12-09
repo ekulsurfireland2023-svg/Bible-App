@@ -1177,6 +1177,39 @@ function parseRef(q){
 function go(){const q=$("#goIn").value.trim();const r=parseRef(q);if(!r){if(q.length>=3){findVerse(q)}else toast("Try John 3:16, a few words of a verse, or a topic like love");return}$("#goIn").value="";closeSheets();load(r.b,r.c,r.v)}
 $("#goBtn").onclick=go;
 /* speak instead of typing */
+async function recordSpeech(input,btn,done){
+  if(!ls.get("aikey","")){keyDialog(false);toast("Speaking uses your free AI key. Add it once, then try the mic again.");return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){toast("Allow the microphone: Settings, Safari (or Bible), Microphone, Allow");return}
+  const types=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/aac"];const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+  let rec;try{rec=new MediaRecorder(stream,mt?{mimeType:mt}:undefined)}catch{rec=new MediaRecorder(stream)}
+  const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  let ac=null,timer=0,maxT=0,heard=false,quietSince=0;
+  const stopAll=()=>{clearInterval(timer);clearTimeout(maxT);try{ac&&ac.close()}catch{}stream.getTracks().forEach(t=>t.stop())};
+  rec.onstop=async()=>{stopAll();btn.classList.remove("on");LISTEN=null;
+    const blob=new Blob(chunks,{type:rec.mimeType||mt||"audio/mp4"});
+    if(blob.size<1500){toast("I didn't catch that. Tap the mic and try again.");return}
+    input.value="";input.placeholder="Turning your words into text…";
+    try{const t=await transcribe(blob);input.placeholder=input.dataset.ph||input.placeholder;
+      if(t){input.value=t;input.dispatchEvent(new Event("input"));done(t)}else toast("I didn't catch that. Tap the mic and try again.")}
+    catch(e){input.placeholder=input.dataset.ph||"";toast(/quota|429/i.test(e.message)?"Today's free AI limit is used up. You can still type.":"Couldn't hear that: "+e.message)}};
+  if(!input.dataset.ph)input.dataset.ph=input.placeholder;
+  rec.start(250);btn.classList.add("on");toast("Listening… speak now, then pause");
+  LISTEN={stop:()=>{try{rec.state!=="inactive"&&rec.stop()}catch{}}};
+  try{const AC=window.AudioContext||window.webkitAudioContext;ac=new AC();const src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);const buf=new Uint8Array(an.fftSize);const t0=Date.now();
+    timer=setInterval(()=>{an.getByteTimeDomainData(buf);let sum=0;for(const x of buf){const d=(x-128)/128;sum+=d*d}const rms=Math.sqrt(sum/buf.length);
+      if(rms>0.035){heard=true;quietSince=0}else if(heard){if(!quietSince)quietSince=Date.now();else if(Date.now()-quietSince>1600)LISTEN&&LISTEN.stop()}
+      if(!heard&&Date.now()-t0>7000)LISTEN&&LISTEN.stop()},100)}catch{}
+  maxT=setTimeout(()=>LISTEN&&LISTEN.stop(),25000)}
+async function transcribe(blob){const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)});
+  const mime=(blob.type||"audio/mp4").split(";")[0];const key=ls.get("aikey","");let last;
+  for(const m of AI_MODELS){try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({contents:[{role:"user",parts:[{inline_data:{mime_type:mime,data:b64}},{text:"Transcribe exactly what the speaker says, in English. The speaker is usually naming a Bible verse, a Bible topic, or asking a question about the Bible, so spell Bible book names and references correctly (e.g. John 3:16). Reply with only the transcribed words, nothing else. If there is no speech, reply with nothing."}]}],generationConfig:{temperature:0,maxOutputTokens:300}})});
+    if(!r.ok){const j=await r.json().catch(()=>({}));last=new Error((j.error&&j.error.message)||("Error "+r.status));if(r.status===404||r.status===400)continue;throw last}
+    const j=await r.json();return ((((j.candidates||[])[0]||{}).content||{}).parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("").trim().replace(/^["']|["']$/g,"")}
+  catch(e){last=e;if(/quota|429|API key|Failed to fetch/i.test(e.message))throw e}}
+  throw last||new Error("couldn't transcribe")}
 function SRP(){const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;if(C.isPluginAvailable&&!C.isPluginAvailable("SpeechRecognition"))return null;return C.Plugins&&C.Plugins.SpeechRecognition||null}
 let LISTEN=null;
 async function listen(input,btn,done){
@@ -1217,6 +1250,8 @@ async function listen(input,btn,done){
   const C0=window.Capacitor,NAT=C0&&C0.isNativePlatform&&C0.isNativePlatform();
   if(NAT&&/Android/i.test(navigator.userAgent)){$("#findBg").classList.add("show");$("#findOut").innerHTML=`<p><b>One quick step:</b> speaking needs the newest version of the app on your phone. Install it once. It goes over the top, so nothing is lost.</p><a class="big" style="display:block;text-align:center;text-decoration:none;padding:14px;margin:10px 0" href="${APK_URL}">Download the new Bible app</a><ol style="padding-left:20px;line-height:1.6"><li>Tap the button above. The file downloads.</li><li>Open it from your notifications or Downloads and tap <b>Install</b> (then <b>Update</b> if asked).</li><li>Open the Bible app, tap the 🎤 and tap <b>Allow</b> for the microphone.</li></ol><p class="note">Until then, you can tap the microphone on your keyboard.</p>`;return}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const IOSD=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if((IOSD||!SR)&&window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){return recordSpeech(input,btn,done)}
   if(SR){const r=new SR();LISTEN=r;r.lang="en-GB";r.interimResults=true;r.maxAlternatives=1;let fin="";
     btn.classList.add("on");toast("Listening… speak now");
     r.onresult=e=>{let t="";for(const x of e.results)t+=x[0].transcript;input.value=t;input.dispatchEvent(new Event("input"));if(e.results[e.results.length-1].isFinal)fin=t};
