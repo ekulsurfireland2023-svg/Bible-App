@@ -1737,7 +1737,8 @@ $("#findX").onclick=closeFind;$("#findBg").onclick=e=>{if(e.target.id==="findBg"
 async function findVerse(q){const out=$("#findOut");$("#findBg").classList.add("show");
   if(!ls.get("aikey","")){out.innerHTML=`<p>Finding verses from a few words uses the AI. Add your own free Google AI key once, then try again.</p><button class="big" id="fvKey">Add my free key</button>`;$("#fvKey").onclick=()=>keyDialog(false);return}
   out.innerHTML=`<p class="note" style="margin:6px 0">Looking for: "${esc(q)}"</p><div class="msga" style="margin-top:10px"><span class="typing"><i></i><i></i><i></i></span> Searching the Bible…</div>`;
-  let refs=[];try{refs=await aiFind(q)}catch(e){out.innerHTML=`<p>${/quota|429/i.test(e.message)?"You've hit today's free AI limit. It resets around 8am.":/Failed to fetch|network/i.test(e.message)?"Couldn't connect. Check your internet and try again.":"Couldn't search right now: "+esc(e.message)}</p>`;return}
+  let refs=[];try{refs=await aiFind(q)}catch(e){if(/quota|429|exhausted/i.test(e.message)){const hits=appSearch(q);const pr=hits.flatMap(h=>h.refs).slice(0,7);if(pr.length){refs=pr;refs.mode="topic";refs.title=hits[0].title+" (from the app; AI resets around 8am)"}}
+    if(!refs.length)out.innerHTML=`<p>${/quota|429/i.test(e.message)?"You've hit today's free AI limit. It resets around 8am.":/Failed to fetch|network/i.test(e.message)?"Couldn't connect. Check your internet and try again.":"Couldn't search right now: "+esc(e.message)}</p><button class="lbtn" id="fvG">Search Google instead</button>`;if(!refs.length){const g=$("#fvG");if(g)g.onclick=()=>{const u="https://www.google.com/search?q="+encodeURIComponent(q+" Bible");const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())location.href=u;else window.open(u,"_blank","noopener")};return}}
   if(!refs.length){out.innerHTML=`<p>I couldn't find a Bible verse with those words. Try a few more words, or ask about it instead.</p><button class="big" id="fvAsk">Ask the AI about it</button>`;$("#fvAsk").onclick=()=>{closeFind();openAI(q)};return}
   const topic=refs.mode==="topic";
   out.innerHTML=(topic?`<h3 style="margin:4px 0 6px;color:var(--gold)">${esc(refs.title||"What the Bible says")}</h3><button class="big" id="fvMore" style="margin:6px 0 4px">Get a fuller answer from the Bible</button>`:`<p class="note" style="margin:6px 0">Looking for: "${esc(q)}"</p>`)+refs.map((r,i)=>`<div class="fv"><b>${esc(r)}</b>${!topic&&i===0&&refs.length>1?' <span class="note">best match</span>':""}<p data-t="${i}">Loading…</p><div class="row2"><button class="main" data-ex="${i}">What does it mean?</button><button data-op="${i}">Open in Bible</button><button data-sh="${i}">Share</button><button data-ph="${i}">Put on a photo</button></div></div>`).join("");
@@ -1750,6 +1751,33 @@ async function findVerse(q){const out=$("#findOut");$("#findBg").classList.add("
   out.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{const r=refs[+b.dataset.ex];closeFind();openAI(`Explain ${r} in detail. What is God saying here, and what is Jesus saying?`)});
   $("#goIn").value=""}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".vref");if(!a)return;const l=refToLoc(a.dataset.ref);if(l){closeSheets();load(l.b,l.c,l.v)}});
+/* ===== answers without the AI (when the daily limit is used up) ===== */
+const STOPW=new Set("a an the and or but of to in on for with about what does do did is are was were be been i me my we you your it its this that how why who when where can could should would will bible say says god jesus lord tell explain mean meaning please".split(" "));
+function kw(t){return String(t||"").toLowerCase().replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(w=>w.length>2&&!STOPW.has(w)).map(w=>w.replace(/(ing|ness|ed|es|s)$/,""))}
+function appIndex(){if(window.__AIX)return window.__AIX;const ix=[];
+  (typeof TOPICS!=="undefined"?TOPICS:[]).forEach((t,i)=>ix.push({kind:"topic",i,title:t.t,sub:t.s||"",text:[t.t,t.s,(t.a||[]).join(" ")].join(" "),body:(t.a||[]).join("\n\n"),refs:t.v||[]}));
+  [["SURFDEV","surf"],["XMASDEV","xmas"],["TRUTHDEV","truth"],["GOSPELDEV","gospel"]].forEach(([k,id])=>{const D=window[k];if(D)D.parts.forEach(p=>ix.push({kind:"dev",dev:id,part:p.id,title:D.title+": "+p.h,sub:p.sub,text:[p.h,p.sub,p.body.join(" ")].join(" "),body:p.body.slice(0,2).join("\n\n"),refs:p.refs||[]}))});
+  (window.DSERMONS||[]).forEach(d=>ix.push({kind:"sermon",id:d.id,title:"Sermon: "+d.t,sub:d.topic,text:[d.t,d.topic,d.big,d.intro,d.god].join(" "),body:d.big+"\n\n"+d.god,refs:[d.text]}));
+  ix.forEach(x=>{x.k=kw(x.text);x.kt=kw(x.title+" "+x.sub)});return window.__AIX=ix}
+function appSearch(q){const qk=kw(q);if(!qk.length)return [];const same=(a,b)=>a===b||(a.length>=5&&b.length>=5&&a.slice(0,5)===b.slice(0,5));return appIndex().map(x=>{let sc=0;for(const w of qk){if(x.kt.some(k=>same(k,w)))sc+=(x.kind==="topic"?6:4);sc+=Math.min(3,x.k.filter(k=>same(k,w)).length)}return {x,sc}}).filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3).map(r=>r.x)}
+async function offlineAnswer(q,quota){const hits=appSearch(q);const refs=findRefs(q);let vtxt="";
+  for(const r of refs){try{vtxt+=`<p><b>${esc(r)}</b>: ${esc(await getPassage(r,S.tr))}</p>`}catch{}}
+  const top=hits[0];let html=`<div class="msga"><p class="note" style="margin:0 0 10px">${quota?"Today's free AI answers are used up (they reset around 8am), so here's what the app has on this:":"No connection to the AI right now, so here's what the app has on this:"}</p>`;
+  if(vtxt)html+=`<h4>The verse</h4>${vtxt}`;
+  if(top){html+=`<h4>${esc(top.title)}</h4>${top.body.split("\n\n").map(p=>`<p>${esc(p)}</p>`).join("")}`;
+    if(top.refs.length)html+=`<h4>Verses to read</h4><p>${top.refs.slice(0,6).map(r=>`<a class="vref" data-ref="${esc(r.replace("–","-"))}">${esc(r)}</a>`).join(" · ")}</p>`;
+    html+=`<button class="lbtn" data-open="${hits.indexOf(top)}">Open this in full</button>`;
+    if(hits.length>1)html+=`<h4>Also in the app</h4>${hits.slice(1).map((h,i)=>`<button class="lbtn" data-open="${i+1}" style="display:block;margin:6px 0">${esc(h.title)}</button>`).join("")}`}
+  else if(!vtxt)html+=`<p>I couldn't find that in the app's own studies. Try Google below, or ask again after 8am for a full answer.</p>`;
+  html+=`<div class="acts2" style="margin-top:12px"><button data-g="${esc(q)}">Search Google</button><button data-fv="${esc(q)}">Find verses</button></div></div>`;
+  window.__OFF=hits;return html}
+function wireOffline(){const L=$("#aiLog");if(!L)return;
+  L.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const u="https://www.google.com/search?q="+encodeURIComponent(b.dataset.g+" Bible");const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())location.href=u;else window.open(u,"_blank","noopener")});
+  L.querySelectorAll("[data-fv]").forEach(b=>b.onclick=()=>findVerse(b.dataset.fv));
+  L.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const h=(window.__OFF||[])[+b.dataset.open];if(!h)return;
+    if(h.kind==="topic"){openSheet("helpSheet");showTopic(TOPICS[h.i])}
+    else if(h.kind==="dev"){({surf:showSurf,xmas:showXmas,truth:showTruth,gospel:showGospel})[h.dev](h.part)}
+    else if(h.kind==="sermon")showDS(h.id)})}
 function openAI(prefill){openSheet("aiSheet");aiView();if(prefill&&ls.get("aikey",""))aiAsk(prefill)}
 async function aiCall(contents,onText,sys){
   const key=ls.get("aikey","");let last;
@@ -1773,7 +1801,8 @@ async function aiCall(contents,onText,sys){
         if(!text.trim())throw new Error("No answer came back. Try asking again.");
         ls.set("aiModel",m);return text.trim();
       }catch(e){clearTimeout(to);if(e.name==="AbortError")e=new Error("The AI took too long. Try again.");last=e;
-        if(/API key|permission|401|403|quota|429|too long|No answer|Failed to fetch|network/i.test(e.message))throw e;break}
+        if(/quota|429|exhausted|rate/i.test(e.message)){last=e;break}
+        if(/API key|permission|401|403|too long|No answer|Failed to fetch|network/i.test(e.message))throw e;break}
     }
   }
   throw last||new Error("Couldn't reach the AI");
@@ -1793,6 +1822,7 @@ async function aiAsk(q){
     AI.log.push({r:"model",t:a});ls.set("aiLog",AI.log.slice(-20));
   }catch(e){
     const msg=/API key|permission|401|403/i.test(e.message)?"Your AI key didn't work: "+e.message+" Tap 'Change AI key' and paste it again.":/quota|429|exhausted/i.test(e.message)?"You've hit today's free AI limit. It resets at 8am.":/Failed to fetch|network/i.test(e.message)?"Couldn't connect. Check your signal and try again.":e.message;
+    if(/quota|429|exhausted|rate|Failed to fetch|network/i.test(e.message)){AI.busy=false;aiView();$("#aiLog").insertAdjacentHTML("beforeend",await offlineAnswer(q,/quota|429|exhausted|rate/i.test(e.message)));wireOffline();$("#aiSheet").scrollTop=$("#aiSheet").scrollHeight;return}
     AI.log.pop();ls.set("aiLog",AI.log);
     AI.busy=false;aiView();$("#aiIn").value=q;
     $("#aiLog").insertAdjacentHTML("beforeend",`<div class="msga" style="border-color:rgba(255,120,100,.4)"><h4>Something went wrong</h4><p>${esc(msg)}</p></div>`);$("#aiSheet").scrollTop=$("#aiSheet").scrollHeight;return;
