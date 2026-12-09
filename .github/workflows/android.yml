@@ -70,6 +70,10 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           grep -q POST_NOTIFICATIONS $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n</manifest>#' $M
           grep -n "permission" $M
+          J=android/app/src/main/java/com/ekulsurfireland/bible
+          mkdir -p $J && cp native/MainActivity.java native/AudioOutputPlugin.java $J/
+          grep -q "androidx.mediarouter" android/app/build.gradle || sed -i 's#^dependencies {#dependencies {\n    implementation "androidx.mediarouter:mediarouter:1.7.0"#' android/app/build.gradle
+          grep -n "mediarouter" android/app/build.gradle
 
       - name: App icon
         continue-on-error: true

@@ -468,7 +468,8 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 <div class="castbg" id="castBg" role="dialog" aria-label="Play on a speaker"><div class="castbox">
   <div style="display:flex;align-items:center;justify-content:space-between"><h2>Play on a speaker</h2><button class="ib" id="castX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <p class="note" style="margin:0">Everything the app plays (the voice, the music and the waves) will come out of the speaker, even with your screen off.</p>
-  <h3>Amazon Echo / Echo Dot</h3>
+  <div id="castNative"></div>
+  <h3>Amazon Echo / Echo Dot: first time</h3>
   <ol><li>First time only: say <b>"Alexa, pair"</b>. Alexa says it's ready to pair.</li>
   <li>On your phone, open <b>Bluetooth</b> (swipe down from the top and long-press the Bluetooth icon), and tap <b>Echo Dot</b> in the list.</li>
   <li>After that, any time, just say <b>"Alexa, connect to my phone"</b>.</li>
@@ -785,9 +786,16 @@ $("#speakBtn").onclick=()=>{
 };
 
 $("#plPause").onclick=togglePause;
-function openCast(){$("#castBg").classList.add("show")}
+function AOP(){const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AudioOutput||null}
+async function pickSpeaker(){const A=AOP();if(!A)return false;try{const r=await A.showPicker();if(r&&r.how==="bluetooth")toast("Tap your Echo in the Bluetooth list, then come back");return !!(r&&r.shown)}catch{return false}}
+function openCast(){const A=AOP(),and=/Android/i.test(navigator.userAgent);
+  $("#castNative").innerHTML=A?`<button class="big" id="castPick" style="margin-top:14px">Choose a speaker</button><button class="lbtn" id="castPair" style="margin-top:8px">Pair a new speaker</button><p class="note" style="margin:6px 0 0">Your Echo shows up in the list once it's been paired one time (see below).</p>`
+    :and?`<p class="note" style="margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px">To pick your Echo right here in the app, install the new version once (it installs over the top, nothing is lost): <a href="${APK_URL}" style="color:var(--gold)">download Bible.apk</a></p>`:"";
+  if(A){$("#castPick").onclick=async()=>{await pickSpeaker()};$("#castPair").onclick=()=>{try{A.openBluetooth()}catch{}}}
+  $("#castBg").classList.add("show")}
+async function castTap(){if(AOP()){const ok=await pickSpeaker();if(ok)return}openCast()}
 function closeCast(){$("#castBg").classList.remove("show")}
-$("#plCast").onclick=openCast;$("#castBtn").onclick=openCast;$("#aaCast").onclick=openCast;$("#castX").onclick=closeCast;
+$("#plCast").onclick=castTap;$("#castBtn").onclick=castTap;$("#aaCast").onclick=openCast;$("#castX").onclick=closeCast;
 $("#castBg").onclick=e=>{if(e.target.id==="castBg")closeCast()};
 $("#castTest").onclick=()=>{closeCast();if(speaking||PAUSE.on)stopSpeak();if(!MUS.on){startMusic(true)}speakText("Peace be with you. If you can hear this on your speaker, you're all set.")};
 $("#plStop").onclick=()=>{stopSpeak();toast("Stopped")};
@@ -1372,7 +1380,7 @@ async function startSleep(){
   try{SLP.lock=navigator.wakeLock?await navigator.wakeLock.request("screen"):null}catch{SLP.lock=null}
   $("#sleepSheet").classList.add("night");
   $("#sleepBody").innerHTML=`<div class="sl-run"><div class="sl-verse" id="slV"></div><div class="sl-ref" id="slR"></div><div class="sl-left" id="slL"></div><div class="sl-ctl"><label>Reading speed <span id="slRateV"></span><input type="range" id="slRate" min="0.4" max="1.1" step="0.05"></label><label>Pause between verses <span id="slGapV"></span><input type="range" id="slGap" min="5" max="60" step="1"></label></div><div class="sl-btns"><button class="sl-stop" id="slPause">Pause</button><button class="sl-stop" id="slStop">Stop</button><button class="sl-stop castbtn" id="slCast" aria-label="Play on a speaker"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg></button></div></div>`;
-  wireSleepCtl();$("#slPause").onclick=togglePause;$("#slCast").onclick=openCast;if(SLP.story){const gl=$("#slGap").closest("label");if(gl)gl.firstChild.textContent="Pause between paragraphs "}
+  wireSleepCtl();$("#slPause").onclick=togglePause;$("#slCast").onclick=castTap;if(SLP.story){const gl=$("#slGap").closest("label");if(gl)gl.firstChild.textContent="Pause between paragraphs "}
   $("#slStop").onclick=()=>endSleep(true);
   const style=ls.get("slStyle","sleepy");
   if(style!=="none"){const prev=ls.get("musStyle","dreamy");ls.set("musStyle",style);if(MUS.on)stopMusic();await wait(MUS.ctx?2700:0);startMusic(false);ls.set("musStyle",prev)}
