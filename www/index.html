@@ -452,7 +452,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 <section class="sheet" id="homeSheet">
   <div class="sh"><h2>Today</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="votd" id="votd"><canvas id="votdBg"></canvas><small>Verse of the day</small><p>Loading…</p><div class="vact"><button id="vRead">Read</button><button id="vImg">Change picture</button><button id="vShare">Share</button></div></div>
-  <div class="go"><input id="goIn" placeholder="John 3:16, or part of a verse…" autocomplete="off"><button id="goBtn">Go</button></div>
+  <div class="go"><input id="goIn" placeholder="John 3:16, a verse, or a topic like love…" autocomplete="off"><button id="goBtn">Go</button></div>
   <div id="homeBody"></div>
 </section>
 
@@ -483,7 +483,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
   <button class="big" id="castTest" style="margin-top:18px">Play a test on the speaker</button>
 </div></div>
 <div class="castbg" id="findBg" role="dialog" aria-label="Find a verse"><div class="castbox">
-  <div style="display:flex;align-items:center;justify-content:space-between"><h2>Find a verse</h2><button class="ib" id="findX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div style="display:flex;align-items:center;justify-content:space-between"><h2>Find in the Bible</h2><button class="ib" id="findX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="findOut"></div></div></div>
 <div class="toast" id="toast"></div>
 
@@ -991,7 +991,7 @@ function parseRef(q){
   let id=alias[nm];if(!id){const f=B.find(([i,n])=>n.toLowerCase().replace(/\s/g,"").startsWith(nm)||i.toLowerCase()===nm);if(f)id=f[0]}
   if(!id)return null;const c=Math.min(+(m[2]||1),bk(id)[2]);return{b:id,c,v:m[3]?+m[3]:null}
 }
-function go(){const q=$("#goIn").value.trim();const r=parseRef(q);if(!r){if(q.split(/\s+/).length>=2){findVerse(q)}else toast("Try John 3:16, or type a few words of a verse");return}$("#goIn").value="";closeSheets();load(r.b,r.c,r.v)}
+function go(){const q=$("#goIn").value.trim();const r=parseRef(q);if(!r){if(q.length>=3){findVerse(q)}else toast("Try John 3:16, a few words of a verse, or a topic like love");return}$("#goIn").value="";closeSheets();load(r.b,r.c,r.v)}
 $("#goBtn").onclick=go;$("#goIn").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
 
 /* help topics */
@@ -1252,15 +1252,15 @@ function aiView(){
   <input id="keyIn" placeholder="Paste your Gemini key" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="big" id="keySave" style="margin-top:0">Save and start</button>
   <p class="note">Your key stays on this phone only. It isn't stored in the app's code or online.</p></div>`;
    $("#keySave").onclick=()=>{const k=$("#keyIn").value.trim();if(k.length<20){toast("That key looks too short");return}ls.set("aikey",k);aiView()};return}
-  const chips=["for God so loved the world","Go deeper on Psalm 23:1","What does it mean to be born again?","Explain John 14:27","How can I be sure I'm saved?","What does the Bible say about the sea?"];
+  const chips=["🔎 loneliness","for God so loved the world","Go deeper on Psalm 23:1","What does it mean to be born again?","Explain John 14:27","How can I be sure I'm saved?","What does the Bible say about the sea?"];
   $("#aiBody").innerHTML=`<div class="ai-hero"><div class="ai-orb"></div><h3>Ask the Word</h3><p>Any verse, any question, answered from a born-again evangelical perspective.</p>${AI.log.length?"":`<div class="chips">${chips.map(c=>`<button data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>`}</div>
   <div id="aiLog">${AI.log.map(m=>m.r==="user"?`<div class="msgq">${esc(m.t)}</div>`:`<div class="msga"><div class="say2"><button data-say1>🔊 Read it to me</button>${/in simple words/i.test(m.t)?"<button data-say2>Just the simple summary</button>":""}</div>${mdLite(m.t)}<div class="acts2"><button data-copy>Copy</button><button data-share>Share</button><button data-say>Listen</button></div></div>`).join("")}</div>
-  <div class="composer"><textarea id="aiIn" rows="1" placeholder="Ask anything, or type part of a verse…"></textarea><button id="aiFind" aria-label="Find this verse in the Bible" title="Find this verse" style="background:transparent;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button id="aiSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  <div class="composer"><textarea id="aiIn" rows="1" placeholder="Ask anything. 🔎 finds verses on any topic…"></textarea><button id="aiFind" aria-label="Find this verse in the Bible" title="Find this verse" style="background:transparent;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button id="aiSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   <div class="ai-foot"><button id="aiClear">${AI.log.length?"Start a new conversation":""}</button><button id="aiKey">Change AI key</button></div>
   <p class="note">AI answers can make mistakes. Always weigh them against Scripture itself.</p>`;
-  $$("#aiBody [data-q]").forEach(b=>b.onclick=()=>aiAsk(b.dataset.q));
+  $$("#aiBody [data-q]").forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q.startsWith("🔎 "))findVerse(q.slice(3));else aiAsk(q)});
   $("#aiSend").onclick=()=>aiAsk($("#aiIn").value);
-  $("#aiFind").onclick=()=>{const q=$("#aiIn").value.trim();if(!q){toast("Type or say a few words of the verse first");$("#aiIn").focus();return}const pr=parseRef(q);if(pr){closeSheets();load(pr.b,pr.c,pr.v);return}findVerse(q)};
+  $("#aiFind").onclick=()=>{const q=$("#aiIn").value.trim();if(!q){toast("Type or say a topic or a few words of a verse first");$("#aiIn").focus();return}const pr=parseRef(q);if(pr){closeSheets();load(pr.b,pr.c,pr.v);return}findVerse(q)};
   $("#aiIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();aiAsk($("#aiIn").value)}});
   $("#aiIn").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(140,e.target.scrollHeight)+"px"});
   $("#aiClear").onclick=()=>{AI.log=[];ls.set("aiLog",[]);aiView()};
@@ -1275,17 +1275,21 @@ function aiView(){
   const sh=$("#aiSheet");setTimeout(()=>{sh.scrollTop=sh.scrollHeight},30);
 }
 function sayClean(t){return t.replace(/```[\s\S]*?```/g,"").replace(/^#+\s*(.*)$/gm,"$1.").replace(/\*+|_{2,}|`/g,"").replace(/^\s*[-•]\s+/gm,"").replace(/^\s*\d+\.\s+/gm,"").replace(/\[(.*?)\]\(.*?\)/g,"$1").replace(/\n{2,}/g," ... ").replace(/\n/g," ").replace(/\.\.\s*$/,".")}
-const FIND_SYS=`You identify Bible verses. The user gives part of a verse, which may be misremembered, paraphrased, misspelt, typed by voice, or from any translation. Reply ONLY with JSON like {"matches":[{"ref":"Romans 8:28"}]} listing up to 3 best matches, most likely first. Use full English book names and chapter:verse, or a short range like John 3:16-17 when the words span verses. If the words are not from the Bible, reply {"matches":[]}.`;
+const FIND_SYS=`You help people find Bible verses. The user types either (a) part of a Bible verse, which may be misremembered, paraphrased, misspelt, typed by voice, or from any translation, or (b) a topic, feeling, situation or question (for example "love", "loneliness", "feeling like a failure", "what does the Bible say about money").
+Reply ONLY with JSON: {"mode":"verse" or "topic","title":"short heading","matches":[{"ref":"Romans 8:28"}]}.
+For (a): mode "verse", title "", up to 3 best matches, most likely first.
+For (b): mode "topic", title like "What the Bible says about loneliness", and 7 of the most relevant, helpful verses from across the Bible (include words of Jesus where fitting), best first, from an evangelical, born-again perspective.
+Use full English book names and chapter:verse, or a short range like John 3:16-17. If nothing fits, reply {"mode":"verse","title":"","matches":[]}.`;
 async function aiFind(q){const key=ls.get("aikey","");if(!key)throw new Error("nokey");
   const pref=ls.get("aiModel","");const models=pref?[pref,...AI_MODELS.filter(m=>m!==pref)]:AI_MODELS;let last;
   for(const m of models){for(const think of [true,false]){try{
-    const body={systemInstruction:{parts:[{text:FIND_SYS}]},contents:[{role:"user",parts:[{text:q}]}],generationConfig:{temperature:0,responseMimeType:"application/json",maxOutputTokens:500}};
+    const body={systemInstruction:{parts:[{text:FIND_SYS}]},contents:[{role:"user",parts:[{text:q}]}],generationConfig:{temperature:0.2,responseMimeType:"application/json",maxOutputTokens:900}};
     if(think)body.generationConfig.thinkingConfig=m.includes("2.5")?{thinkingBudget:0}:{thinkingLevel:"minimal"};
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
     if(!r.ok){const j=await r.json().catch(()=>({}));last=new Error((j.error&&j.error.message)||("Error "+r.status));
       if(r.status===400&&think)continue;if(r.status===404||r.status===400)break;throw last}
     const j=await r.json();const t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("").replace(/^\s*```(?:json)?|```\s*$/g,"");
-    const o=JSON.parse(t);return (o.matches||[]).map(x=>String(x.ref||"").replace("–","-").trim()).filter(x=>x&&refToLoc(x)).slice(0,3)}
+    const o=JSON.parse(t);const refs=(o.matches||[]).map(x=>String(x.ref||"").replace("–","-").trim()).filter(x=>x&&refToLoc(x)).slice(0,8);refs.mode=o.mode==="topic"?"topic":"verse";refs.title=String(o.title||"");return refs}
   catch(e){last=e;if(/quota|429|API key|permission|Failed to fetch|network/i.test(e.message))throw e;break}}}
   throw last||new Error("fail")}
 function closeFind(){$("#findBg").classList.remove("show")}
@@ -1295,8 +1299,10 @@ async function findVerse(q){const out=$("#findOut");$("#findBg").classList.add("
   out.innerHTML=`<p class="note" style="margin:6px 0">Looking for: "${esc(q)}"</p><div class="msga" style="margin-top:10px"><span class="typing"><i></i><i></i><i></i></span> Searching the Bible…</div>`;
   let refs=[];try{refs=await aiFind(q)}catch(e){out.innerHTML=`<p>${/quota|429/i.test(e.message)?"You've hit today's free AI limit. It resets around 8am.":/Failed to fetch|network/i.test(e.message)?"Couldn't connect. Check your internet and try again.":"Couldn't search right now: "+esc(e.message)}</p>`;return}
   if(!refs.length){out.innerHTML=`<p>I couldn't find a Bible verse with those words. Try a few more words, or ask about it instead.</p><button class="big" id="fvAsk">Ask the AI about it</button>`;$("#fvAsk").onclick=()=>{closeFind();openAI(q)};return}
-  out.innerHTML=`<p class="note" style="margin:6px 0">Looking for: "${esc(q)}"</p>`+refs.map((r,i)=>`<div class="fv"><b>${esc(r)}</b>${i===0&&refs.length>1?' <span class="note">best match</span>':""}<p data-t="${i}">Loading…</p><div class="row2"><button class="main" data-ex="${i}">What does it mean?</button><button data-op="${i}">Open in Bible</button><button data-sh="${i}">Share</button><button data-ph="${i}">Put on a photo</button></div></div>`).join("");
+  const topic=refs.mode==="topic";
+  out.innerHTML=(topic?`<h3 style="margin:4px 0 6px;color:var(--gold)">${esc(refs.title||"What the Bible says")}</h3><button class="big" id="fvMore" style="margin:6px 0 4px">Get a fuller answer from the Bible</button>`:`<p class="note" style="margin:6px 0">Looking for: "${esc(q)}"</p>`)+refs.map((r,i)=>`<div class="fv"><b>${esc(r)}</b>${!topic&&i===0&&refs.length>1?' <span class="note">best match</span>':""}<p data-t="${i}">Loading…</p><div class="row2"><button class="main" data-ex="${i}">What does it mean?</button><button data-op="${i}">Open in Bible</button><button data-sh="${i}">Share</button><button data-ph="${i}">Put on a photo</button></div></div>`).join("");
   const txts=[];refs.forEach((r,i)=>getPassage(r,S.tr).then(t=>{txts[i]=t;const e=out.querySelector(`[data-t="${i}"]`);if(e)e.textContent=t}).catch(()=>{const e=out.querySelector(`[data-t="${i}"]`);if(e)e.textContent=""}));
+  if(topic)$("#fvMore").onclick=()=>{closeFind();openAI(/\?$/.test(q)||/^(what|how|why|does|is|can|should)\b/i.test(q)?q:`What does the Bible say about ${q}? Give me the key verses and what they mean for my life.`)};
   const need=i=>{if(!txts[i]){toast("Just a moment, the verse is still loading");return false}return true};
   out.querySelectorAll("[data-sh]").forEach(b=>b.onclick=()=>{const i=+b.dataset.sh;if(need(i))shareText(`"${txts[i]}" (${refs[i]})`)});
   out.querySelectorAll("[data-ph]").forEach(b=>b.onclick=()=>{const i=+b.dataset.ph;if(!need(i))return;closeFind();openMaker(txts[i],refs[i])});
