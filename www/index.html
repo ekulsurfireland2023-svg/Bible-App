@@ -542,6 +542,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 #plSpd{min-width:58px;padding:0 12px;font-variant-numeric:tabular-nums}
 @media(max-width:520px){#plTxt{display:none}.rplayer{gap:8px;padding:8px 10px}}
 .item b .ic{margin-right:10px}.ic{vertical-align:-3px;margin-right:9px;color:var(--gold);flex:none}.big .ic,.lbtn .ic,button .ic{margin-right:7px;color:currentColor}.item b .ic{color:var(--gold)}.nmk .ic{margin:0}.n .ic{margin:0;vertical-align:-2px}
+.newb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#3b82f6;color:#fff;font:700 10.5px/1.5 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:3px;box-shadow:0 0 12px -2px #3b82f6aa}
 </style>
 </head>
 <body>
@@ -671,7 +672,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 <!-- Home sheet -->
 <section class="sheet" id="homeSheet">
   <div class="sh"><div><h2>Today</h2><div id="todayDate" style="font:600 12.5px Inter,sans-serif;letter-spacing:.04em;color:var(--gold);margin-top:2px"></div></div><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="votd" id="votd"><canvas id="votdBg"></canvas><small>Verse of the day</small><p>Loading…</p><div class="vact"><button id="vRead">Read</button><button id="vImg">Change picture</button><button id="vShare">Share</button></div></div>
+  <div class="votd" id="votd"><canvas id="votdBg"></canvas><small>Verse of the day</small><p>Loading…</p><div class="vact"><button id="vRead">Read</button><button id="vImg">Picture</button><button id="vShare">Share</button><button id="vStudy">Study</button></div></div>
   <div class="go"><button class="micb" id="goMic" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><input id="goIn" placeholder="A topic, a verse, or John 3:16" autocomplete="off"><button id="goBtn" class="aib" aria-label="Go, search with AI"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" style="flex:none"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg><span>Go AI</span></button></div>
   <div id="homeBody"></div>
 </section>
@@ -715,6 +716,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 <script src="daily-sermons.js"></script>
 <script src="surf.js"></script>
 <script src="morning.js"></script>
+<script src="afternoon.js"></script>
 <script src="christmas.js"></script>
 <script src="truth.js"></script>
 <script src="gospel.js"></script>
@@ -1116,7 +1118,7 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   const xcard=`<button class="item" id="xmasCard" style="${xm?"border-color:color-mix(in srgb,var(--gold) 55%,transparent)!important;box-shadow:0 0 30px -12px var(--glow)":""}"><b>${ic("star")}The Meaning of Christmas</b><p>The Son of God was born, walked this earth, and came to save us</p></button>`;
   const ws=weekSermon();
   const yd=yearNext();
-  $("#homeBody").innerHTML=(xm?xcard:"")+`<button class="item" id="mornCard"><b>${ic("sun")}Morning reflection · ${esc(mornStory().t)}</b><p>Today's morning story to listen to, plus verses to start your day and keep you safe</p></button><button class="item" id="yearCard"><b>${ic("cal")}Bible in a year</b><p>${yd.done?`Day ${yd.i+1} of 365 · ${esc(yearRef(yd.i))}`:"Genesis to Revelation in 365 days, with a short lesson each day"}</p></button><button class="item" id="talkCard"><b>${ic("mic")}Talk it through</b><p>Have a spoken conversation about God, the Bible or life, hands-free</p></button><button class="item" id="wsCard"><b>${ic("play")}Billy Graham sermon of the week</b><p>${ws?esc(ws[1]):""}</p></button><button class="item" id="truthCard"><b>${ic("cross")}The Truth</b><p>The truth will set you free: not religion, but knowing Jesus</p></button><button class="item" id="gospelCard"><b>${ic("dove")}Share the gospel</b><p>The good news simply explained, and how to share it with friends</p></button><button class="item" id="planCard"><b>${ic("book")}Reading plans</b><p>${planContinueText()}</p></button><button class="item" id="surfCard"><b>${ic("wave")}Surfing with God</b><p>Catching waves, sitting out the back, sunsets, and the God who made the sea</p></button><button class="item" id="dsCard"><b>Sermon of the day · ${esc(ds.topic)}</b><p>${esc(ds.t)} (${esc(ds.text)})</p></button><button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
+  $("#homeBody").innerHTML=(xm?xcard:"")+`<button class="item" id="mornCard"><b>${ic("sun")}${reflSlot()} reflection · ${esc(mornStory().t)}</b><p>Today's ${reflSlot().toLowerCase()} story to listen to, plus verses for your day and to keep you safe</p></button><button class="item" id="yearCard"><b>${ic("cal")}Bible in a year</b><p>${yd.done?`Day ${yd.i+1} of 365 · ${esc(yearRef(yd.i))}`:"Genesis to Revelation in 365 days, with a short lesson each day"}</p></button><button class="item" id="talkCard"><b>${ic("mic")}Talk it through</b><p>Have a spoken conversation about God, the Bible or life, hands-free</p></button><button class="item" id="wsCard"><b>${ic("play")}Billy Graham sermon of the week</b><p>${ws?esc(ws[1]):""}</p></button><button class="item" id="truthCard"><b>${ic("cross")}The Truth</b><p>The truth will set you free: not religion, but knowing Jesus</p></button><button class="item" id="gospelCard"><b>${ic("dove")}Share the gospel</b><p>The good news simply explained, and how to share it with friends</p></button><button class="item" id="planCard"><b>${ic("book")}Reading plans</b><p>${planContinueText()}</p></button><button class="item" id="surfCard"><b>${ic("wave")}Surfing with God</b><p>Catching waves, sitting out the back, sunsets, and the God who made the sea</p></button><button class="item" id="dsCard"><b>Sermon of the day · ${esc(ds.topic)}</b><p>${esc(ds.t)} (${esc(ds.text)})</p></button><button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
   <button class="item" data-q="PSA 23"><b>Psalm 23</b><p>The Lord is my shepherd</p></button>
   <button class="item" data-q="MAT 5"><b>Matthew 5</b><p>The Sermon on the Mount</p></button>
   <button class="item" data-q="1CO 13"><b>1 Corinthians 13</b><p>The love chapter</p></button>
@@ -1124,13 +1126,13 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   $("#cont").onclick=closeSheets;
   $("#surfCard").onclick=showHelp;
   $("#serCard").onclick=showSermons;
-  $("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#yearCard").onclick=()=>yd.done?showYearDay(yd.i):showYear();$("#talkCard").onclick=talkStart;$("#wsCard").onclick=()=>showWeekSermon(0);$("#truthCard").onclick=()=>showTruth();$("#gospelCard").onclick=()=>showGospel();if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
+  markNew();$("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#yearCard").onclick=()=>yd.done?showYearDay(yd.i):showYear();$("#talkCard").onclick=talkStart;$("#wsCard").onclick=()=>showWeekSermon(0);$("#truthCard").onclick=()=>showTruth();$("#gospelCard").onclick=()=>showGospel();if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=dayNum(d);
   const [b,cv]=VOTD[day%VOTD.length].split(" "),[c,v]=cv.split(":").map(Number);
   const box=$("#votd p");
-  try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;const ref=`${bk(b)[1]} ${c}:${v}`;$("#votd small").textContent=`Verse of the day · ${ref}`;$("#vRead").onclick=()=>{closeSheets();load(b,c,v)};$("#vShare").onclick=()=>shareVotd(t,ref);$("#vImg").onclick=()=>openMaker(t,ref,true);votdScene=sceneFor(t,day);await votdPhotoImg();drawVotdBg()}
+  try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;const ref=`${bk(b)[1]} ${c}:${v}`;$("#votd small").textContent=`Verse of the day · ${ref}`;$("#vRead").onclick=()=>{closeSheets();load(b,c,v)};$("#vShare").onclick=()=>shareVotd(t,ref);$("#vStudy").onclick=()=>showVotdStudy(b,c,v,t,ref);$("#vImg").onclick=()=>openMaker(t,ref,true);votdScene=sceneFor(t,day);await votdPhotoImg();drawVotdBg()}
   catch{box.textContent="Connect to the internet to see today's verse."}
 }
 
@@ -1153,16 +1155,23 @@ const SAFEV=["Psalm 91:1-2","Psalm 91:11","Psalm 121:7-8","Isaiah 41:10","Deuter
 const MTHOUGHT=["His mercies are new this morning. Yesterday's failures don't get the first word today. God does.","Before the phone, before the news, before the waves report: give the first moment of the day to the One who made the day.","You don't walk into today alone. The Lord goes before you, walks beside you, and stands behind you.","Today is a gift you've never opened before. Ask God what He has prepared for you to do in it.","Whatever today holds, it is already held. Breathe in His peace and breathe out your worry.","God isn't waiting for you to get it all right today. He's inviting you to walk with Him in it.","The sun rose this morning because He told it to. The same faithful God is watching over you."];
 const MPRAYER="Good morning, Lord. Thank You for this new day and for Your mercies that are new every morning. I give You this day: my plans, my work, my words and my heart. Go before me and keep me safe. Guard my mind from fear and my heart from sin. Fill me with Your Holy Spirit, so that I can love people well and point them to You. Let me notice Your beauty in creation and Your hand in the small things. Whatever comes, I trust You. In Jesus' name, Amen.";
 function pickN(arr,n,seed){const out=[];for(let i=0;i<n&&i<arr.length;i++)out.push(arr[(seed*n+i)%arr.length]);return out}
-function mornStory(){const L=window.MORNSTORIES||[];return L[dayAbs(new Date())%(L.length||1)]||{t:"",p:[]}}
+const NEWVER={};/* bump an id here when a section gets new content */
+function newKey(el){const id=el.id;if(id==="mornCard")return reflSlot()+dayAbs(new Date());const b=el.querySelector("b");return (b?b.textContent.trim():"")+"|"+(NEWVER[id]||0)}
+function markNew(){const L=$$("#homeBody .item[id]");let seen=ls.get("seenCards",null);
+  if(!seen){seen={};L.forEach(el=>{if(el.id!=="mornCard")seen[el.id]=newKey(el)});ls.set("seenCards",seen)}
+  L.forEach(el=>{const k=newKey(el);if(seen[el.id]!==k){const b=el.querySelector("b");if(b&&!b.querySelector(".newb"))b.insertAdjacentHTML("beforeend",'<span class="newb">New</span>')}
+    el.addEventListener("click",()=>{const s2=ls.get("seenCards",{})||{};s2[el.id]=k;ls.set("seenCards",s2);const n=el.querySelector(".newb");if(n)n.remove()},{capture:true})})}
+function reflSlot(){return new Date().getHours()<12?"Morning":"Afternoon"}
+function mornStory(){const L=(reflSlot()==="Morning"?window.MORNSTORIES:window.NOONSTORIES)||[];return L[dayAbs(new Date())%(L.length||1)]||{t:"",p:[]}}
 function mornSpeech(m){return [m.t+".",...m.p].join(" ... ").replace(/\(([1-3]? ?[A-Z][a-z]+(?: of [A-Z][a-z]+)?) (\d+:\d+(?:-\d+)?)\)/g,(x,b,r)=>" ... "+b+" "+spokenRef(r)+" ...").replace(/\.\.\.\s*\./g,"...").replace(/LORD/g,"Lord")}
 async function showMorning(){
   const d=new Date(),seed=dayAbs(d),h=d.getHours();
   const hi=h<12?"Good morning":h<18?"Good afternoon":"Good evening";
   const mv=pickN(MORNV,5,seed),sv=pickN(SAFEV,5,seed);
-  $("#dyTitle").textContent="Morning";
+  $("#dyTitle").textContent=reflSlot();
   $("#dyBody").innerHTML=`<div class="sl-hero"><div class="sun"></div><h2 class="t" style="font:600 26px Literata,Georgia,serif;margin:0 0 6px">${hi}</h2><p class="lead" style="font-family:Literata,serif;font-style:italic">${esc(MTHOUGHT[seed%MTHOUGHT.length])}</p></div>
-  <h3>Morning reflection story</h3><div class="mstory"><h2 style="font:600 24px/1.25 Literata,Georgia,serif;margin:0 0 14px">${esc(mornStory().t)}</h2>
-  <button class="big" id="msListen" style="margin-bottom:18px">${ic("spk",17)}Play today's morning story</button>
+  <h3>${reflSlot()} reflection story</h3><div class="mstory"><h2 style="font:600 24px/1.25 Literata,Georgia,serif;margin:0 0 14px">${esc(mornStory().t)}</h2>
+  <button class="big" id="msListen" style="margin-bottom:18px">${ic("spk",17)}Play today's ${reflSlot().toLowerCase()} story</button>
   ${mornStory().p.map(t=>`<p style="font-family:Literata,Georgia,serif;font-size:1.06em;line-height:1.75">${esc(t)}</p>`).join("")}</div>
   <h3 style="margin-top:28px">Morning verses</h3><div id="mvList">${mv.map(r=>`<div class="mv" data-r="${esc(r)}"><p>Loading…</p><small>${esc(r)}</small></div>`).join("")}</div>
   <button class="big" id="mvListen">Listen to the morning verses</button>
@@ -1329,6 +1338,21 @@ function showYear(){const done=yearDone(),nx=yearNext().i;$("#pnTitle").textCont
   openSheet("planSheet");$("#planSheet").scrollTop=0;
   const cur=$("#yList .cur");if(cur&&done.length)setTimeout(()=>cur.scrollIntoView({block:"center"}),50)}
 const YEAR_SYS=`You are a warm, wise Bible teacher writing a short daily lesson for someone reading through the whole Bible in a year, from an evangelical, born-again perspective, faithful to Scripture, in plain everyday Irish/UK English. Keep it to about 300 to 450 words: clear, encouraging and easy to follow on a phone. Use these "## " headings exactly: ## Where we are in the big story, ## What happens today, ## Today's lesson, ## Jesus in today's reading, ## A prayer, ## In simple words. Short paragraphs, no tables. Never invent quotes.`;
+const VOTD_SYS=`You are a warm, wise Bible teacher explaining one Bible verse in a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write a couple of rich paragraphs (about 300-420 words in 3 or 4 short paragraphs, no headings, no bullets, no tables): first what the verse means in its setting, then what God is saying to us through it and what the Bible as a whole means by it, then how to apply it to our lives today: how to live it out, find joy and peace in it, and take it to heart as a word from God for our souls. Speak warmly and personally to the reader. Never invent quotes from anyone.`;
+async function showVotdStudy(b,c,v,t,ref){PN={b:null,i:0,read:null};
+  $("#pnTitle").textContent="Verse study";
+  $("#pnBody").innerHTML=`<span class="chip">Verse of the day</span><h2 class="t" style="font:650 26px Literata,Georgia,serif;margin:2px 0 10px">${esc(ref)}</h2>
+  <blockquote style="font:500 20px/1.6 Literata,Georgia,serif;margin:0 0 16px;padding:14px 16px;border-left:3px solid var(--gold);background:var(--card);border-radius:12px">${esc(t)}</blockquote>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"><button class="big" id="vsHear" style="margin:0">${ic("spk",17)}Read it to me</button><button class="big" id="vsOpen" style="margin:0;background:var(--card);color:var(--gold);border:1px solid var(--line)">Open in Bible</button></div>
+  <h3>Study</h3><div id="vsOut"></div>
+  <button class="lbtn" id="vsAsk" style="margin-top:12px">Ask AI more about this verse</button>`;
+  openSheet("planSheet");$("#planSheet").scrollTop=0;
+  let study="";const day=dayAbs(new Date());
+  planAI("VOTD",b+c+"_"+v,`Write an in-depth study of ${ref}: "${t}". Explain its context in the chapter and book, what it means, and how to live it today.`,$("#vsOut"),x=>{study=x},VOTD_SYS);
+  $("#vsOpen").onclick=()=>{closeSheets();load(b,c,v)};
+  $("#vsAsk").onclick=()=>openAI(`Tell me more about ${ref}: "${t}"`);
+  const hear=()=>{if(speaking||PAUSE.on){stopSpeak();return}study=ls.get(`planAI.VOTD.${b+c}_${v}`,"")||study;speakText(`Verse of the day. ${spokenRef(ref)}. ... ${t} ... `+(study?"The study. ... "+sayClean(study):""))};
+  PN.read=hear;$("#vsHear").onclick=hear}
 async function showYearDay(i,autoRead){const d=yearDays()[i],ref=yearRef(i),sec=yearSec(i);PN={b:null,i,read:null};
   $("#pnTitle").textContent=`Day ${i+1} of 365`;const done=yearDone().includes(i);
   $("#pnBody").innerHTML=`<button class="back" id="pnBack">‹ Bible in a year</button>
