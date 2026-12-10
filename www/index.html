@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>try{window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorUpdater&&window.Capacitor.Plugins.CapacitorUpdater.notifyAppReady()}catch(e){}</script>
+<script>
+const ICP={star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',cross:'<path d="M12 3v18M6.5 8.5h11"/>',dove:'<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.1-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M12 8.5v7M9 11h6"/>',play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',book:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/>',wave:'<path d="M2.5 15c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6 2-1.6 3-1.6M2.5 19.5c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6 2-1.6 3-1.6M5 11a7 7 0 0 1 14 0"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',spk:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',pen:'<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
+function ic(n,sz){return `<svg class="ic" viewBox="0 0 24 24" width="${sz||18}" height="${sz||18}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`}
+try{window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorUpdater&&window.Capacitor.Plugins.CapacitorUpdater.notifyAppReady()}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#15130f">
 <title>Bible</title>
@@ -538,6 +541,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 @media (prefers-reduced-motion:reduce){.sheet.open,#main>*{animation:none}button:active,.item:active{transform:none}}
 #plSpd{min-width:58px;padding:0 12px;font-variant-numeric:tabular-nums}
 @media(max-width:520px){#plTxt{display:none}.rplayer{gap:8px;padding:8px 10px}}
+.item b .ic{margin-right:10px}.ic{vertical-align:-3px;margin-right:9px;color:var(--gold);flex:none}.big .ic,.lbtn .ic,button .ic{margin-right:7px;color:currentColor}.item b .ic{color:var(--gold)}.nmk .ic{margin:0}.n .ic{margin:0;vertical-align:-2px}
 </style>
 </head>
 <body>
@@ -702,7 +706,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 <div class="castbg" id="findBg" role="dialog" aria-label="Find a verse"><div class="castbox">
   <div style="display:flex;align-items:center;justify-content:space-between"><h2>Find in the Bible</h2><button class="ib" id="findX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="findOut"></div></div></div>
-<div class="mpop" id="mpop"><button class="sw" data-hl="y" style="background:#facc15" aria-label="Yellow"></button><button class="sw" data-hl="g" style="background:#4ade80" aria-label="Green"></button><button class="sw" data-hl="b" style="background:#60a5fa" aria-label="Blue"></button><button class="sw" data-hl="p" style="background:#f472b6" aria-label="Pink"></button><div class="tx"><button id="mpNote">📝 Note</button><button id="mpClear">Clear</button></div></div>
+<div class="mpop" id="mpop"><button class="sw" data-hl="y" style="background:#facc15" aria-label="Yellow"></button><button class="sw" data-hl="g" style="background:#4ade80" aria-label="Green"></button><button class="sw" data-hl="b" style="background:#60a5fa" aria-label="Blue"></button><button class="sw" data-hl="p" style="background:#f472b6" aria-label="Pink"></button><div class="tx"><button id="mpNote">Note</button><button id="mpClear">Clear</button></div></div>
 <div class="talkbg" id="talkBg" data-st="idle"><div class="tstat" id="tStat">Talk it through</div><button class="torb" id="talkOrb" aria-label="Tap to speak"></button><div class="tyou" id="tYou">Tap the circle and ask anything about God, the Bible or life.</div><div class="tsay" id="tSay"></div><input id="talkIn" type="hidden"><form id="tType" style="display:flex;gap:8px;width:100%;max-width:520px"><input id="tTypeIn" placeholder="Or type here…" autocomplete="off" style="flex:1;min-width:0;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff"><button style="min-width:64px;border-radius:14px;border:1px solid rgba(255,255,255,.3);color:#fff;font:600 15px Inter,sans-serif">Send</button></form><div class="tbtns"><button id="tStop">End conversation</button></div></div>
 <div class="toast" id="toast"></div>
 
@@ -782,8 +786,8 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 const mkKey=(b,c,v)=>`${b}.${c}.${v}`;
 function MKS(){return ls.get("marks",{})||{}}
 function mkCls(b,c,v){const m=MKS()[mkKey(b,c,v)];return m&&m.h?" hl-"+m.h:""}
-function mkNote(b,c,v){const m=MKS()[mkKey(b,c,v)];return m&&m.n?`<button class="nmk" data-nv="${v}" aria-label="Your note">✎</button>`:""}
-function repaintMarks(){$$("#main .v").forEach(el=>{const v=+el.dataset.v;el.classList.remove("hl-y","hl-g","hl-b","hl-p");const m=MKS()[mkKey(S.b,S.c,v)];if(m&&m.h)el.classList.add("hl-"+m.h);const old=el.querySelector(".nmk");if(old)old.remove();if(m&&m.n)el.insertAdjacentHTML("beforeend",`<button class="nmk" data-nv="${v}" aria-label="Your note">✎</button>`)})}
+function mkNote(b,c,v){const m=MKS()[mkKey(b,c,v)];return m&&m.n?`<button class="nmk" data-nv="${v}" aria-label="Your note">${ic("pen",13)}</button>`:""}
+function repaintMarks(){$$("#main .v").forEach(el=>{const v=+el.dataset.v;el.classList.remove("hl-y","hl-g","hl-b","hl-p");const m=MKS()[mkKey(S.b,S.c,v)];if(m&&m.h)el.classList.add("hl-"+m.h);const old=el.querySelector(".nmk");if(old)old.remove();if(m&&m.n)el.insertAdjacentHTML("beforeend",`<button class="nmk" data-nv="${v}" aria-label="Your note">${ic("pen",13)}</button>`)})}
 function saveMark(b,c,v,patch){const all=MKS(),k=mkKey(b,c,v),m=Object.assign({},all[k]||{},patch,{t:Date.now(),tr:S.tr});if(!m.h&&!m.n)delete all[k];else all[k]=m;ls.set("marks",all)}
 function verseText(v){const x=S.verses.find(([n])=>+n===+v);return x?x[1]:""}
 $("#mkBtn").onclick=()=>$("#mpop").classList.toggle("open");
@@ -982,13 +986,13 @@ async function aivCheck(){const out=$("#aivCheckOut");const key=ls.get("aikey","
     const body=is38?{contents:[{role:"user",parts:[{text:"Peace be with you."}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{voice}}}}
       :{contents:[{role:"user",parts:[{text:"Say: Peace be with you."}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}};
     let st="",t="";try{const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});t=await r.text();
-      if(r.ok&&/inline_?[dD]ata/.test(t)){st="✅ working";ok=ok||m}
-      else if(r.status===429){if(/PerMinute/i.test(t)&&!/PerDay/i.test(t))st="⏳ busy, try again in a minute";else{st="⛔ today's free allowance used up (back around 8am)";aivKill(m)}}
-      else if(r.status===400&&/API key/i.test(t))st="🔑 the key isn't valid. Paste it again in Ask";
-      else if(r.status===403)st="🔑 this key isn't allowed to use it";
+      if(r.ok&&/inline_?[dD]ata/.test(t)){st="Working";ok=ok||m}
+      else if(r.status===429){if(/PerMinute/i.test(t)&&!/PerDay/i.test(t))st="Busy, try again in a minute";else{st="Today's free allowance used up (back around 8am)";aivKill(m)}}
+      else if(r.status===400&&/API key/i.test(t))st="The key isn't valid. Paste it again in Ask";
+      else if(r.status===403)st="This key isn't allowed to use it";
       else if(r.status===404)st="– not available on your key";
-      else st="⚠️ error "+r.status+": "+esc(((t.match(/"message":\s*"([^"]{0,140})/)||[])[1]||""));
-    }catch(e){st="📶 no internet connection"}
+      else st="Error "+r.status+": "+esc(((t.match(/"message":\s*"([^"]{0,140})/)||[])[1]||""));
+    }catch(e){st="No internet connection"}
     rows.push(`<div>${esc(m.replace("gemini-","").replace(/-/g," "))}: ${st}</div>`);out.innerHTML=rows.join("")}
   if(ok){AIV.model=ok;out.innerHTML+=`<p style="margin:8px 0 0"><b>The natural voice is working.</b> Playing a sample now.</p>`;if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures.")}
   else out.innerHTML+=`<p style="margin:8px 0 0"><b>No natural voice is available on your key right now.</b> If it says the allowance is used up, it comes back around 8am. To never run out, turn on billing for this key at aistudio.google.com.</p>`}
@@ -1096,7 +1100,7 @@ function showSaved(tab){tab=tab||ls.get("svTab","bm");ls.set("svTab",tab);
   else{const f=marks.filter(m=>!q||((m.r||"")+" "+bk(m.b)[1]+" "+(m.x||"")+" "+(m.n||"")).toLowerCase().includes(q));
     const col={y:"#facc15",g:"#4ade80",b:"#60a5fa",p:"#f472b6"};
     body=`<input id="svQ" placeholder="Search your highlights and notes" value="${esc(q)}" style="width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:12px">`+
-      (f.length?f.map(m=>`<button class="item hlitem" data-mk="${esc(m.k)}" style="border-left-color:${col[m.h]||"var(--gold)"}!important"><b>${esc(m.r||`${bk(m.b)[1]} ${m.c}:${m.v}`)}</b><p>${esc((m.x||"").slice(0,180))}</p>${m.n?`<p style="color:var(--ink)!important;margin-top:8px!important">✎ ${esc(m.n)}</p>`:""}</button>`).join(""):`<div class="msg">${marks.length?"Nothing matches that search.":"No highlights or notes yet.<br>Tap a verse while reading, then tap Mark."}</div>`)}
+      (f.length?f.map(m=>`<button class="item hlitem" data-mk="${esc(m.k)}" style="border-left-color:${col[m.h]||"var(--gold)"}!important"><b>${esc(m.r||`${bk(m.b)[1]} ${m.c}:${m.v}`)}</b><p>${esc((m.x||"").slice(0,180))}</p>${m.n?`<p style="color:var(--ink)!important;margin-top:8px!important">${ic("pen",14)} ${esc(m.n)}</p>`:""}</button>`).join(""):`<div class="msg">${marks.length?"Nothing matches that search.":"No highlights or notes yet.<br>Tap a verse while reading, then tap Mark."}</div>`)}
   $("#savedBody").innerHTML=head+body;
   $$("#savedBody [data-tab]").forEach(b=>b.onclick=()=>showSaved(b.dataset.tab));
   const sq=$("#svQ");if(sq){sq.oninput=()=>{const pos=sq.selectionStart;showSaved("hl");const n=$("#svQ");n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}
@@ -1108,10 +1112,10 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   const last=`${bk(S.b)[1]} ${S.c}`;
   const ds=dsToday();
   const xm=(()=>{const d=new Date(),m=d.getMonth(),dd=d.getDate();return (m===10&&dd>=20)||m===11||(m===0&&dd<=6)})();
-  const xcard=`<button class="item" id="xmasCard" style="${xm?"border-color:color-mix(in srgb,var(--gold) 55%,transparent)!important;box-shadow:0 0 30px -12px var(--glow)":""}"><b>⭐ The Meaning of Christmas</b><p>The Son of God was born, walked this earth, and came to save us</p></button>`;
+  const xcard=`<button class="item" id="xmasCard" style="${xm?"border-color:color-mix(in srgb,var(--gold) 55%,transparent)!important;box-shadow:0 0 30px -12px var(--glow)":""}"><b>${ic("star")}The Meaning of Christmas</b><p>The Son of God was born, walked this earth, and came to save us</p></button>`;
   const ws=weekSermon();
   const yd=yearNext();
-  $("#homeBody").innerHTML=(xm?xcard:"")+`<button class="item" id="yearCard"><b>📅 Bible in a year</b><p>${yd.done?`Day ${yd.i+1} of 365 · ${esc(yearRef(yd.i))}`:"Genesis to Revelation in 365 days, with a short lesson each day"}</p></button><button class="item" id="talkCard"><b>🎙 Talk it through</b><p>Have a spoken conversation about God, the Bible or life, hands-free</p></button><button class="item" id="wsCard"><b>▶ Billy Graham sermon of the week</b><p>${ws?esc(ws[1]):""}</p></button><button class="item" id="truthCard"><b>✝ The Truth</b><p>The truth will set you free: not religion, but knowing Jesus</p></button><button class="item" id="gospelCard"><b>🕊 Share the gospel</b><p>The good news simply explained, and how to share it with friends</p></button><button class="item" id="planCard"><b>📖 Reading plans</b><p>${planContinueText()}</p></button><button class="item" id="surfCard"><b>🌊 Surfing with God</b><p>Catching waves, sitting out the back, sunsets, and the God who made the sea</p></button><button class="item" id="mornCard"><b>☀ Morning reflection</b><p>Beautiful verses to start your day, and verses to keep you safe</p></button><button class="item" id="dsCard"><b>Sermon of the day · ${esc(ds.topic)}</b><p>${esc(ds.t)} (${esc(ds.text)})</p></button><button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
+  $("#homeBody").innerHTML=(xm?xcard:"")+`<button class="item" id="yearCard"><b>${ic("cal")}Bible in a year</b><p>${yd.done?`Day ${yd.i+1} of 365 · ${esc(yearRef(yd.i))}`:"Genesis to Revelation in 365 days, with a short lesson each day"}</p></button><button class="item" id="talkCard"><b>${ic("mic")}Talk it through</b><p>Have a spoken conversation about God, the Bible or life, hands-free</p></button><button class="item" id="wsCard"><b>${ic("play")}Billy Graham sermon of the week</b><p>${ws?esc(ws[1]):""}</p></button><button class="item" id="truthCard"><b>${ic("cross")}The Truth</b><p>The truth will set you free: not religion, but knowing Jesus</p></button><button class="item" id="gospelCard"><b>${ic("dove")}Share the gospel</b><p>The good news simply explained, and how to share it with friends</p></button><button class="item" id="planCard"><b>${ic("book")}Reading plans</b><p>${planContinueText()}</p></button><button class="item" id="surfCard"><b>${ic("wave")}Surfing with God</b><p>Catching waves, sitting out the back, sunsets, and the God who made the sea</p></button><button class="item" id="mornCard"><b>${ic("sun")}Morning reflection</b><p>Beautiful verses to start your day, and verses to keep you safe</p></button><button class="item" id="dsCard"><b>Sermon of the day · ${esc(ds.topic)}</b><p>${esc(ds.t)} (${esc(ds.text)})</p></button><button class="item" id="sleepCard"><b>Fall asleep in peace</b><p>Calm verses, soft music and a sleep timer</p></button><button class="item" id="serCard"><b>Watch</b><p>Billy Graham sermons and Abide Bible sleep meditations</p></button><button class="item" id="surfCard"><b>The Surfer's Bible</b><p>The sea is His, and a new song in your heart</p></button><button class="item" id="cont"><b>Continue reading</b><p>${esc(last)}</p></button>
   <button class="item" data-q="PSA 23"><b>Psalm 23</b><p>The Lord is my shepherd</p></button>
   <button class="item" data-q="MAT 5"><b>Matthew 5</b><p>The Sermon on the Mount</p></button>
   <button class="item" data-q="1CO 13"><b>1 Corinthians 13</b><p>The love chapter</p></button>
@@ -1189,7 +1193,7 @@ function showDS(id){
   <h3 id="ds-god">What God says about ${esc(x.topic.toLowerCase())}</h3><p>${esc(x.god)}</p>
   <h3 id="ds-apply">Living it out</h3><ul>${x.apply.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>
   <h3 id="ds-pr">Let's pray</h3><p class="prayer">${esc(x.pr)}</p>
-  ${vid?`<button class="big" id="dsWatch" style="background:var(--card);color:var(--gold);border:1px solid var(--line)">▶ Watch Billy Graham preach on this</button>`:""}
+  ${vid?`<button class="big" id="dsWatch" style="background:var(--card);color:var(--gold);border:1px solid var(--line)">${ic("play",17)}Watch Billy Graham preach on this</button>`:""}
   <h3 style="margin-top:30px">All sermons</h3>${L.map(s=>`<button class="item" data-ds="${s.id}"><b>${esc(s.t)}</b><p>${esc(s.topic)} · ${esc(s.text)}</p></button>`).join("")}
   <p class="note">Sermons written for this app from a born-again, evangelical perspective. A new one each day. The Billy Graham sections summarise themes he preached often, in our own words.</p>`;
   $$("#dyBody [data-go]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
@@ -1228,7 +1232,7 @@ $("#pnSpeak").onclick=()=>{if(speaking||PAUSE.on){stopSpeak();return}if(PN.read)
 function showPlans(){PN={b:null,i:null,read:null};$("#pnTitle").textContent="Reading plans";
   const a=ls.get("planActive","");const card=x=>{const L=(ls.get("planDays."+x[0])||[]).length||30,d=planDone(x[0]).length;return `<button class="pbk" data-pb="${x[0]}"><b>${esc(x[1])}</b><small>${d?`${d} of ${L} days`:`${L} days · ${x[2]} chapter${x[2]>1?"s":""}`}</small>${d?`<div class="pbar"><i style="width:${Math.round(d/L*100)}%"></i></div>`:""}</button>`};
   const feat=["JHN","PSA","PRO","ROM","MRK","GEN","PHP","JAS"];
-  $("#pnBody").innerHTML=`<button class="item" id="pnYear" style="margin-bottom:16px"><b>📅 Bible in a year</b><p>The whole Bible, Genesis to Revelation, in 365 days, with a short lesson each day</p></button><p>Or pick any book and read it in 30 days. Each day has the reading, an in-depth study, and you can have both read aloud to you.</p>
+  $("#pnBody").innerHTML=`<button class="item" id="pnYear" style="margin-bottom:16px"><b>${ic("cal")}Bible in a year</b><p>The whole Bible, Genesis to Revelation, in 365 days, with a short lesson each day</p></button><p>Or pick any book and read it in 30 days. Each day has the reading, an in-depth study, and you can have both read aloud to you.</p>
   ${a?`<button class="big" id="pnCont" style="margin:4px 0 16px">${esc(planContinueText())}</button>`:""}
   <h3>Popular to start with</h3><div class="pgrid">${feat.map(id=>card(bk(id))).join("")}</div>
   <h3>Old Testament</h3><div class="pgrid">${B.slice(0,39).map(card).join("")}</div>
@@ -1248,7 +1252,7 @@ async function showPlan(b){PN={b,i:null,read:null};const [,name,C]=bk(b);$("#pnT
   <button class="big" id="pnGo">${done.length?(next<0?"Read it again from day 1":`Continue: day ${next+1}`):"Start day 1"}</button>
   <button class="lbtn" id="pnAbout" style="margin:10px 0">About the book of ${esc(name)}</button>
   <div id="pnAboutOut"></div>
-  <h3>The ${days.length} days</h3>${days.map((d,i)=>`<button class="pday${done.includes(i)?" done":""}${i===next?" cur":""}" data-pd="${i}"><span class="n">${done.includes(i)?"✓":i+1}</span><span><b>Day ${i+1}</b><small>${esc(dayRef(b,d))}</small></span></button>`).join("")}
+  <h3>The ${days.length} days</h3>${days.map((d,i)=>`<button class="pday${done.includes(i)?" done":""}${i===next?" cur":""}" data-pd="${i}"><span class="n">${done.includes(i)?ic("check",15):i+1}</span><span><b>Day ${i+1}</b><small>${esc(dayRef(b,d))}</small></span></button>`).join("")}
   ${done.length?`<button class="lbtn" id="pnReset" style="margin-top:12px">Start this plan over</button>`:""}`;
   $("#pnBack").onclick=showPlans;
   $("#pnGo").onclick=()=>{ls.set("planActive",b);showPlanDay(b,next<0?0:next)};
@@ -1267,16 +1271,16 @@ async function showPlanDay(b,i,autoRead){const days=await planDays(b),d=days[i],
   $("#pnTitle").textContent=`${name} · Day ${i+1}`;const done=planDone(b).includes(i);
   $("#pnBody").innerHTML=`<button class="back" id="pnBack">‹ ${esc(name)} plan</button>
   <span class="chip">Day ${i+1} of ${days.length}</span><h2 class="t" style="font:650 26px Literata,Georgia,serif;margin:2px 0 10px">${esc(ref)}</h2>
-  <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"><button class="big" id="pdHear" style="margin:0">🔊 Read aloud</button><button class="big" id="pdStudyGo" style="margin:0;background:var(--card);color:var(--gold);border:1px solid var(--line)">Today's study</button></div>
+  <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"><button class="big" id="pdHear" style="margin:0">${ic("spk",17)}Read aloud</button><button class="big" id="pdStudyGo" style="margin:0;background:var(--card);color:var(--gold);border:1px solid var(--line)">Today's study</button></div>
   <h3>Today's reading</h3><div class="ptext" id="pdText"><p class="note">Loading the reading…</p></div>
   <h3 id="pdStudyH">Today's study</h3><div id="pdStudy"></div>
-  <button class="big" id="pdDone" style="margin-top:18px">${done?"✓ Done. Go to day "+Math.min(days.length,i+2):"Mark day "+(i+1)+" as done"}</button>
+  <button class="big" id="pdDone" style="margin-top:18px">${done?"Done · Go to day "+Math.min(days.length,i+2):"Mark day "+(i+1)+" as done"}</button>
   <div style="display:flex;gap:8px;margin-top:10px">${i>0?`<button class="lbtn" id="pdPrev">‹ Day ${i}</button>`:""}${i<days.length-1?`<button class="lbtn" id="pdNext" style="margin-left:auto">Day ${i+2} ›</button>`:""}</div>
   <button class="lbtn" id="pdAsk" style="margin-top:8px">Ask AI about today's reading</button>`;
   $("#pnBack").onclick=()=>showPlan(b);openSheet("planSheet");$("#planSheet").scrollTop=0;
   if($("#pdPrev"))$("#pdPrev").onclick=()=>showPlanDay(b,i-1);if($("#pdNext"))$("#pdNext").onclick=()=>showPlanDay(b,i+1);
   $("#pdAsk").onclick=()=>openAI(`Explain ${ref} in depth. What is God saying here, and what is Jesus saying?`);
-  $("#pdDone").onclick=()=>{const dn=planDone(b);if(!dn.includes(i)){dn.push(i);ls.set("planDone."+b,dn);toast(dn.length>=days.length?`You've finished ${name}! 🙌`:"Well done. Day "+(i+1)+" complete")}ls.set("planActive",b);if(i<days.length-1)showPlanDay(b,i+1);else showPlan(b)};
+  $("#pdDone").onclick=()=>{const dn=planDone(b);if(!dn.includes(i)){dn.push(i);ls.set("planDone."+b,dn);toast(dn.length>=days.length?`You've finished ${name}!`:"Well done. Day "+(i+1)+" complete")}ls.set("planActive",b);if(i<days.length-1)showPlanDay(b,i+1);else showPlan(b)};
   let vs=[];try{vs=await dayText(b,d)}catch{$("#pdText").innerHTML=`<p class="note">Couldn't load today's reading just now. Check your connection, then tap <b>Try again</b>.</p><button class="lbtn" id="pdRetry">Try again</button>`;$("#pdRetry").onclick=()=>showPlanDay(b,i)}
   if(vs.length){const r2=dayRef(b,d);if(r2!==ref){ref=r2;const h=$("#pnBody h2.t");if(h)h.textContent=ref}}
   if(vs.length){let lastC=0;$("#pdText").innerHTML=vs.map(([c,v,t])=>{const h=c!==lastC&&(vs[0][0]!==vs[vs.length-1][0])?`<p class="note" style="margin:14px 0 4px;font-weight:700">Chapter ${c}</p>`:"";lastC=c;return h+`<span><sup>${v}</sup>${esc(t)} </span>`}).join("")}
@@ -1306,12 +1310,12 @@ function showYear(){const done=yearDone(),nx=yearNext().i;$("#pnTitle").textCont
   $("#pnBody").innerHTML=`<button class="back" id="pnBack">‹ All plans</button>
   <h2 class="t" style="font:650 28px Literata,Georgia,serif;margin:4px 0">The Bible in a year</h2>
   <p>Genesis to Revelation, about three chapters a day, following God's big story from creation to the new heaven and earth. Each day has a short lesson to help it make sense.</p>
-  <div class="pbar"><i style="width:${(done.length/365*100).toFixed(1)}%"></i></div><p class="note" style="margin:4px 0 12px">${done.length} of 365 days done${yearStreak()?` · 🔥 ${yearStreak()} day streak`:""}</p>
+  <div class="pbar"><i style="width:${(done.length/365*100).toFixed(1)}%"></i></div><p class="note" style="margin:4px 0 12px">${done.length} of 365 days done${yearStreak()?` · ${yearStreak()} day streak`:""}</p>
   <button class="big" id="yGo">${done.length?`Continue: day ${nx+1}`:"Start day 1"}</button>
   <h3>The journey</h3>${YEAR_SEC.map(([k,t],j)=>{const from=yearDays().findIndex(d=>B.findIndex(x=>x[0]===d[0][0])>=k);const nextK=(YEAR_SEC[j+1]||[99])[0];let to=yearDays().findIndex(d=>B.findIndex(x=>x[0]===d[0][0])>=nextK);if(to<0)to=365;return `<button class="pday${done.length&&nx>=to?" done":""}${nx>=from&&nx<to?" cur":""}" data-yd="${from}"><span class="n">${j+1}</span><span><b>${esc(t)}</b><small>Days ${from+1}-${to}</small></span></button>`}).join("")}
   <h3>All 365 days</h3><div id="yList"></div>
   ${done.length?`<button class="lbtn" id="yReset" style="margin-top:12px">Start the year over</button>`:""}`;
-  $("#yList").innerHTML=yearDays().map((_,i)=>`<button class="pday${done.includes(i)?" done":""}${i===nx?" cur":""}" data-yd="${i}"><span class="n">${done.includes(i)?"✓":i+1}</span><span><b>Day ${i+1}</b><small>${esc(yearRef(i))}</small></span></button>`).join("");
+  $("#yList").innerHTML=yearDays().map((_,i)=>`<button class="pday${done.includes(i)?" done":""}${i===nx?" cur":""}" data-yd="${i}"><span class="n">${done.includes(i)?ic("check",15):i+1}</span><span><b>Day ${i+1}</b><small>${esc(yearRef(i))}</small></span></button>`).join("");
   $("#pnBack").onclick=showPlans;$("#yGo").onclick=()=>showYearDay(nx);
   $$("#pnBody [data-yd]").forEach(x=>x.onclick=()=>showYearDay(+x.dataset.yd));
   if($("#yReset"))$("#yReset").onclick=()=>{if(!confirmInline($("#yReset")))return;ls.set("yearDone",[]);showYear()};
@@ -1322,17 +1326,17 @@ async function showYearDay(i,autoRead){const d=yearDays()[i],ref=yearRef(i),sec=
   $("#pnTitle").textContent=`Day ${i+1} of 365`;const done=yearDone().includes(i);
   $("#pnBody").innerHTML=`<button class="back" id="pnBack">‹ Bible in a year</button>
   <span class="chip">${esc(sec)}</span><h2 class="t" style="font:650 26px Literata,Georgia,serif;margin:2px 0 10px">${esc(ref)}</h2>
-  <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"><button class="big" id="ydHear" style="margin:0">🔊 Read aloud</button><button class="big" id="ydLes" style="margin:0;background:var(--card);color:var(--gold);border:1px solid var(--line)">Today's lesson</button></div>
+  <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"><button class="big" id="ydHear" style="margin:0">${ic("spk",17)}Read aloud</button><button class="big" id="ydLes" style="margin:0;background:var(--card);color:var(--gold);border:1px solid var(--line)">Today's lesson</button></div>
   <h3 id="ydLesH">Today's lesson</h3><div id="ydLesson"></div>
   <h3>Today's reading</h3><div class="ptext" id="ydText"><p class="note">Loading the reading…</p></div>
-  <button class="big" id="ydDone" style="margin-top:18px">${done?"✓ Done. Go to day "+Math.min(365,i+2):"Mark day "+(i+1)+" as done"}</button>
+  <button class="big" id="ydDone" style="margin-top:18px">${done?"Done · Go to day "+Math.min(365,i+2):"Mark day "+(i+1)+" as done"}</button>
   <div style="display:flex;gap:8px;margin-top:10px">${i>0?`<button class="lbtn" id="ydPrev">‹ Day ${i}</button>`:""}${i<364?`<button class="lbtn" id="ydNext" style="margin-left:auto">Day ${i+2} ›</button>`:""}</div>
   <button class="lbtn" id="ydAsk" style="margin-top:8px">Ask AI about today's reading</button>`;
   $("#pnBack").onclick=showYear;openSheet("planSheet");$("#planSheet").scrollTop=0;
   if($("#ydPrev"))$("#ydPrev").onclick=()=>showYearDay(i-1);if($("#ydNext"))$("#ydNext").onclick=()=>showYearDay(i+1);
   $("#ydAsk").onclick=()=>openAI(`Help me understand ${ref}. What happens, what is God saying, and how does it point to Jesus?`);
   $("#ydDone").onclick=()=>{const dn=yearDone();if(!dn.includes(i)){dn.push(i);ls.set("yearDone",dn);const lg=ls.get("yearLog",[])||[];const t=dayAbs(new Date());if(!lg.includes(t)){lg.push(t);ls.set("yearLog",lg.slice(-400))}
-      toast(dn.length>=365?"You've read the whole Bible! 🙌":`Day ${i+1} done · ${dn.length} of 365${yearStreak()>1?` · 🔥 ${yearStreak()} days`:""}`)}if(i<364)showYearDay(i+1);else showYear()};
+      toast(dn.length>=365?"You've read the whole Bible!":`Day ${i+1} done · ${dn.length} of 365${yearStreak()>1?` · ${yearStreak()} day streak`:""}`)}if(i<364)showYearDay(i+1);else showYear()};
   const prompt=`Day ${i+1} of 365 reading the whole Bible in order. Section: ${sec}. Today's reading: ${ref}. Write today's short lesson.`;
   let lesson=ls.get(`planAI.YEAR.d${i}`,"");
   const loadL=()=>planAI("YEAR","d"+i,prompt,$("#ydLesson"),t=>{lesson=t},YEAR_SYS);
@@ -1405,7 +1409,7 @@ function showTruth(go){showDev(window.TRUTHDEV,"rays","heavenly","What Billy Gra
 function showGospel(go){showDev(window.GOSPELDEV,"dawn","heavenly","How Billy Graham shared the gospel",go);
   const h=$("#dyBody");h.insertAdjacentHTML("beforeend",`<div class="sfpart"><h3>Send the good news to a friend</h3><p>Share a short message about Jesus, or make a picture of John 3:16 to send.</p>
   <button class="big" id="gsSend">Send the gospel message</button><button class="lbtn" id="gsCard" style="margin-top:10px">Make a John 3:16 picture</button></div>`);
-  $("#gsSend").onclick=()=>shareText("I wanted to share something that changed my life. God loves you and made you to know Him (John 3:16). We've all gone our own way and that separates us from Him (Romans 3:23). But Jesus died on the cross for our sins and rose again to bring us back to God (1 Peter 3:18). If you turn to Him and trust Him, He forgives you and gives you a new life that lasts forever (Romans 10:9). If you ever want to chat about it, I'd love to. 🙏");
+  $("#gsSend").onclick=()=>shareText("I wanted to share something that changed my life. God loves you and made you to know Him (John 3:16). We've all gone our own way and that separates us from Him (Romans 3:23). But Jesus died on the cross for our sins and rose again to bring us back to God (1 Peter 3:18). If you turn to Him and trust Him, He forgives you and gives you a new life that lasts forever (Romans 10:9). If you ever want to chat about it, I'd love to.");
   $("#gsCard").onclick=async()=>{let t="For God so loved the world that He gave His one and only Son, that everyone who believes in Him shall not perish but have eternal life.";try{t=await getPassage("John 3:16",S.tr)}catch{}openMaker(t,"John 3:16")}}
 function showXmas(go){showDev(window.XMASDEV,"stars","heavenly","What Billy Graham preached about Christmas",go)}
 function showDev(D,scene,music,bgTitle,go){
@@ -1413,15 +1417,15 @@ function showDev(D,scene,music,bgTitle,go){
   $("#dyTitle").textContent=D.title;
   $("#dyBody").innerHTML=`<div class="sfhero"><canvas id="sfC"></canvas><div><h2>${esc(D.title)}</h2><p>${esc(D.sub)}</p></div></div>
   ${D.intro.map(t=>`<p>${esc(t)}</p>`).join("")}
-  <button class="big" id="sfAll">🔊 Read aloud: the whole section</button>
+  <button class="big" id="sfAll">${ic("spk",17)}Read aloud: the whole section</button>
   <div class="toc" style="margin-top:14px">${D.parts.map((p,i)=>`<button data-go="sf-${p.id}">${i+1}. ${esc(p.h)}</button>`).join("")}<button data-go="sf-bg">Billy Graham</button></div>
-  ${D.parts.map((p,i)=>`<div class="sfpart"><h3 id="sf-${p.id}">${i+1}. ${esc(p.h)}</h3><p class="sub">${esc(p.sub)}</p><button class="lbtn" data-sf="${i}">🔊 Listen to this part</button>
+  ${D.parts.map((p,i)=>`<div class="sfpart"><h3 id="sf-${p.id}">${i+1}. ${esc(p.h)}</h3><p class="sub">${esc(p.sub)}</p><button class="lbtn" data-sf="${i}">${ic("spk",17)}Listen to this part</button>
     ${p.body.map(t=>`<p>${esc(t)}</p>`).join("")}
     <h4 style="margin:18px 0 8px;color:var(--gold);font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase">Verses to soak in</h4>
     ${p.refs.map(r=>`<div class="mv" data-r="${esc(r)}"><p>Loading…</p><small>${esc(r)}</small></div>`).join("")}
     <p class="prayer">${esc(p.pray)}</p></div>`).join("")}
   <div class="sfpart"><h3 id="sf-bg">${esc(bgTitle)}</h3><p class="bgq">${esc(D.bg)}</p></div>
-  <div class="sfpart"><h3>${D.blessTitle||(D.id==="xmas"?"A Christmas blessing":"A blessing for the water")}</h3><p class="prayer">${esc(D.blessing)}</p><button class="lbtn" id="sfBless">🔊 Listen to the blessing</button></div>
+  <div class="sfpart"><h3>${D.blessTitle||(D.id==="xmas"?"A Christmas blessing":"A blessing for the water")}</h3><p class="prayer">${esc(D.blessing)}</p><button class="lbtn" id="sfBless">${ic("spk",17)}Listen to the blessing</button></div>
   <p class="note">Written for this app from a born-again, evangelical perspective. The Billy Graham section summarises themes he spoke about, in our own words.</p>`;
   const c=$("#sfC");requestAnimationFrame(()=>{const r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;SCENES[scene].d(c.getContext("2d"),c.width,c.height)});
   $$("#dyBody [data-go]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
@@ -1550,7 +1554,7 @@ async function listen(input,btn,done){
     }
     return}
   const C0=window.Capacitor,NAT=C0&&C0.isNativePlatform&&C0.isNativePlatform();
-  if(NAT&&/Android/i.test(navigator.userAgent)){$("#findBg").classList.add("show");$("#findOut").innerHTML=`<p><b>One quick step:</b> speaking needs the newest version of the app on your phone. Install it once. It goes over the top, so nothing is lost.</p><a class="big" style="display:block;text-align:center;text-decoration:none;padding:14px;margin:10px 0" href="${APK_URL}">Download the new Bible app</a><ol style="padding-left:20px;line-height:1.6"><li>Tap the button above. The file downloads.</li><li>Open it from your notifications or Downloads and tap <b>Install</b> (then <b>Update</b> if asked).</li><li>Open the Bible app, tap the 🎤 and tap <b>Allow</b> for the microphone.</li></ol><p class="note">Until then, you can tap the microphone on your keyboard.</p>`;return}
+  if(NAT&&/Android/i.test(navigator.userAgent)){$("#findBg").classList.add("show");$("#findOut").innerHTML=`<p><b>One quick step:</b> speaking needs the newest version of the app on your phone. Install it once. It goes over the top, so nothing is lost.</p><a class="big" style="display:block;text-align:center;text-decoration:none;padding:14px;margin:10px 0" href="${APK_URL}">Download the new Bible app</a><ol style="padding-left:20px;line-height:1.6"><li>Tap the button above. The file downloads.</li><li>Open it from your notifications or Downloads and tap <b>Install</b> (then <b>Update</b> if asked).</li><li>Open the Bible app, tap the microphone and tap <b>Allow</b> for the microphone.</li></ol><p class="note">Until then, you can tap the microphone on your keyboard.</p>`;return}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const IOSD=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   if((IOSD||!SR)&&window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){return recordSpeech(input,btn,done)}
@@ -1621,7 +1625,7 @@ async function showTopic(tp){
   const run=++topicRun;
   $("#hpTitle").textContent=tp.t;
   const sid=(window.TOPIC_SERMON||{})[tp.id],sm=sid&&findSermon(sid);
-  $("#hpBody").innerHTML=`<button class="back" id="hpBack">‹ All topics</button>`+(tp.a?`<div class="vd"><h3 style="margin-top:4px">What the Bible says</h3>${tp.a.map(t=>`<p>${esc(t)}</p>`).join("")}<button class="lbtn" id="tpListen">🔊 Read this to me</button> <button class="lbtn" id="tpAsk">Ask AI about this</button><h3>Verses for you</h3></div>`:"")+(sm?`<button class="tsermon" id="tSer"><div class="th" style="background-image:url('${thumb(sid)}')"></div><div><small>Billy Graham sermon</small><b>${esc(sm[1])}</b></div></button>`:"")+tp.v.map((r,i)=>`<button class="pv" data-i="${i}"><p>${TX[S.tr+r]?esc(TX[S.tr+r]):"Loading…"}</p><div class="pr"><b>${esc(r)}</b><span class="more">What it means ›</span></div></button>`).join("");
+  $("#hpBody").innerHTML=`<button class="back" id="hpBack">‹ All topics</button>`+(tp.a?`<div class="vd"><h3 style="margin-top:4px">What the Bible says</h3>${tp.a.map(t=>`<p>${esc(t)}</p>`).join("")}<button class="lbtn" id="tpListen">${ic("spk",17)}Read this to me</button> <button class="lbtn" id="tpAsk">Ask AI about this</button><h3>Verses for you</h3></div>`:"")+(sm?`<button class="tsermon" id="tSer"><div class="th" style="background-image:url('${thumb(sid)}')"></div><div><small>Billy Graham sermon</small><b>${esc(sm[1])}</b></div></button>`:"")+tp.v.map((r,i)=>`<button class="pv" data-i="${i}"><p>${TX[S.tr+r]?esc(TX[S.tr+r]):"Loading…"}</p><div class="pr"><b>${esc(r)}</b><span class="more">What it means ›</span></div></button>`).join("");
   $("#hpBack").onclick=showHelp;
   if(tp.a){$("#tpListen").onclick=()=>{if(speaking||PAUSE.on){stopSpeak();return}speakText(tp.t+". "+tp.a.join(" ... "))};$("#tpAsk").onclick=()=>openAI(`I'm struggling with: ${tp.t.toLowerCase()}. What does the Bible say, from a born-again evangelical perspective, and how can I apply it to my life?`)}
   if(sm)$("#tSer").onclick=()=>playSermon(sid,()=>{openSheet("helpSheet");showTopic(tp)});
@@ -1755,7 +1759,7 @@ function showSermons(){
   stopVideo();$("#serTitle").textContent="Watch";
   const seg=`<div class="seg" id="serSeg"><button data-st="graham" class="${serTab==="graham"?"on":""}">Billy Graham</button><button data-st="abide" class="${serTab==="abide"?"on":""}">Abide meditations</button></div>`;
   if(serTab==="abide"){const A=window.ABIDE||{lists:[],items:[]};
-    $("#serBody").innerHTML=seg+`<p class="lead">Christian Bible meditations and sleep stories from the official Abide YouTube channel.</p>`+A.lists.map(([id,t,d])=>`<button class="item" data-pl="${id}"><b>▶ ${esc(t)}</b><p>${esc(d)}</p></button>`).join("")+`<h3 class="grp">Featured</h3><div class="sers">${A.items.map(([id,t,d])=>`<button class="ser" data-id="${id}"><div class="th" style="background-image:url('${thumb(id)}')"></div><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join("")}</div>`;
+    $("#serBody").innerHTML=seg+`<p class="lead">Christian Bible meditations and sleep stories from the official Abide YouTube channel.</p>`+A.lists.map(([id,t,d])=>`<button class="item" data-pl="${id}"><b>${ic("play")}${esc(t)}</b><p>${esc(d)}</p></button>`).join("")+`<h3 class="grp">Featured</h3><div class="sers">${A.items.map(([id,t,d])=>`<button class="ser" data-id="${id}"><div class="th" style="background-image:url('${thumb(id)}')"></div><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join("")}</div>`;
     $$("#serBody [data-pl]").forEach(b=>b.onclick=()=>playList(b.dataset.pl));
   }else
   $("#serBody").innerHTML=seg+`<p class="lead">Full sermons from the official Billy Graham Evangelistic Association channel. Tap one to watch.</p>`+(window.SERMONS||[]).map(g=>`<h3 class="grp">${esc(g.g)}</h3><div class="sers">${g.items.map(([id,t,d])=>`<button class="ser" data-id="${id}"><div class="th" style="background-image:url('${thumb(id)}')"></div><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join("")}</div>`).join("");
@@ -1823,14 +1827,14 @@ function aiView(){
   <input id="keyIn" placeholder="Paste your Gemini key" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="big" id="keySave" style="margin-top:0">Save and start</button>
   <p class="note">Your key stays on this phone only. It isn't stored in the app's code or online.</p></div>`;
    $("#keySave").onclick=()=>{const k=$("#keyIn").value.trim();if(k.length<20){toast("That key looks too short");return}ls.set("aikey",k);aiView()};return}
-  const chips=["🔎 loneliness","for God so loved the world","Go deeper on Psalm 23:1","What does it mean to be born again?","Explain John 14:27","How can I be sure I'm saved?","What does the Bible say about the sea?"];
+  const chips=["Find: loneliness","for God so loved the world","Go deeper on Psalm 23:1","What does it mean to be born again?","Explain John 14:27","How can I be sure I'm saved?","What does the Bible say about the sea?"];
   $("#aiBody").innerHTML=`<div class="ai-hero"><div class="ai-orb"></div><h3>Ask the Word</h3><p>Any verse, any question, answered from a born-again evangelical perspective.</p>${AI.log.length?"":`<div class="chips">${chips.map(c=>`<button data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>`}</div>
-  <div id="aiLog">${AI.log.map(m=>m.r==="user"?`<div class="msgq">${esc(m.t)}</div>`:`<div class="msga"><div class="say2"><button data-say1>🔊 Read it to me</button>${/in simple words/i.test(m.t)?"<button data-say2>Just the simple summary</button>":""}</div>${mdLite(m.t)}<div class="acts2"><button data-copy>Copy</button><button data-share>Share</button><button data-say>Listen</button></div></div>`).join("")}</div>
-  <button class="lbtn" id="aiTalk" style="display:block;margin:14px auto 0">🎙 Talk it through (hands-free)</button>
+  <div id="aiLog">${AI.log.map(m=>m.r==="user"?`<div class="msgq">${esc(m.t)}</div>`:`<div class="msga"><div class="say2"><button data-say1>${ic("spk",17)}Read it to me</button>${/in simple words/i.test(m.t)?"<button data-say2>Just the simple summary</button>":""}</div>${mdLite(m.t)}<div class="acts2"><button data-copy>Copy</button><button data-share>Share</button><button data-say>Listen</button></div></div>`).join("")}</div>
+  <button class="lbtn" id="aiTalk" style="display:block;margin:14px auto 0">${ic("mic",17)}Talk it through (hands-free)</button>
   <div class="composer"><button class="micb" id="aiMic" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><textarea id="aiIn" rows="1" placeholder="Ask anything…"></textarea><button id="aiFind" aria-label="Find this verse in the Bible" title="Find this verse" style="background:transparent;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button id="aiSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   <div class="ai-foot"><button id="aiClear">${AI.log.length?"Start a new conversation":""}</button><button id="aiKey">Your AI key</button></div>
   <p class="note">AI answers can make mistakes. Always weigh them against Scripture itself.</p>`;
-  $$("#aiBody [data-q]").forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q.startsWith("🔎 "))findVerse(q.slice(3));else aiAsk(q)});
+  $$("#aiBody [data-q]").forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q.startsWith("Find: "))findVerse(q.slice(6));else aiAsk(q)});
   $("#aiSend").onclick=()=>aiAsk($("#aiIn").value);
   $("#aiTalk").onclick=talkStart;
   $("#aiMic").onclick=()=>listen($("#aiIn"),$("#aiMic"),t=>aiAsk(t));
@@ -1891,8 +1895,8 @@ function wireKeyForm(root,onDone){const q=sel=>root.querySelector(sel);
     m.textContent="Checking your key with Google…";q("#kSave").disabled=true;const r=await testKey(k);q("#kSave").disabled=false;
     if(!r.ok){m.textContent=r.msg+" It wasn't saved.";return}
     ls.set("aikey",k);ls.set("keyIntro",1);ls.set("aiModel","");AIV.model=null;ls.set("aivDead",{});
-    toast("Key saved");m.textContent=r.note||"Saved and working. 🙏";onDone&&onDone()};
-  if(q("#kTest"))q("#kTest").onclick=async()=>{const m=q("#kMsg");m.textContent="Testing…";const r=await testKey(ls.get("aikey",""));m.textContent=r.ok?(r.note||"Your key is working. ✅"):r.msg};
+    toast("Key saved");m.textContent=r.note||"Saved and working.";onDone&&onDone()};
+  if(q("#kTest"))q("#kTest").onclick=async()=>{const m=q("#kMsg");m.textContent="Testing…";const r=await testKey(ls.get("aikey",""));m.textContent=r.ok?(r.note||"Your key is working."):r.msg};
   if(q("#kDel"))q("#kDel").onclick=()=>{if(!confirmInline(q("#kDel")))return;ls.set("aikey","");toast("Key removed");onDone&&onDone()};
   if(q("#kLater"))q("#kLater").onclick=()=>{ls.set("keyIntro",1);closeFind()}}
 function confirmInline(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent="Tap again to remove";setTimeout(()=>{b.dataset.sure="";b.textContent="Remove key"},4000);return false}
@@ -1957,7 +1961,7 @@ async function aiCall(contents,onText,sys){
     for(const think of [true,false]){
       const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),60000);
       try{
-        const body={systemInstruction:{parts:[{text:sys||AI_SYS}]},contents,generationConfig:{temperature:.6,maxOutputTokens:sys?4500:3000}};
+        const body={systemInstruction:{parts:[{text:(sys||AI_SYS)+" Never use emojis or emoticons anywhere in your answer."}]},contents,generationConfig:{temperature:.6,maxOutputTokens:sys?4500:3000}};
         if(think)body.generationConfig.thinkingConfig={thinkingLevel:m.includes("2.5")?undefined:"minimal",thinkingBudget:m.includes("2.5")?0:undefined};
         const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
         if(!r.ok){const j=await r.json().catch(()=>({}));const msg=(j.error&&j.error.message)||("Error "+r.status);
@@ -1967,7 +1971,7 @@ async function aiCall(contents,onText,sys){
         const rd=r.body.getReader(),dec=new TextDecoder();let buf="",text="";
         for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
           let i;while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
-            if(!line.startsWith("data:"))continue;try{const j=JSON.parse(line.slice(5));for(const pt of ((j.candidates||[])[0]?.content?.parts||[]))if(pt.text&&!pt.thought){text+=pt.text;onText&&onText(text)}}catch{}}}
+            if(!line.startsWith("data:"))continue;try{const j=JSON.parse(line.slice(5));for(const pt of ((j.candidates||[])[0]?.content?.parts||[]))if(pt.text&&!pt.thought){text+=pt.text.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,"");onText&&onText(text)}}catch{}}}
         clearTimeout(to);
         if(!text.trim())throw new Error("No answer came back. Try asking again.");
         ls.set("aiModel",m);return text.trim();
