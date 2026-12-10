@@ -536,6 +536,8 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 /* crisper hairlines on high-density screens */
 @media (min-resolution:2dppx){.item,.tp,.mv,.fv,.pday,.pbk,.cb,.niv{border-width:.5px!important}header,nav.tabs,.sh{border-width:.5px!important}}
 @media (prefers-reduced-motion:reduce){.sheet.open,#main>*{animation:none}button:active,.item:active{transform:none}}
+#plSpd{min-width:58px;padding:0 12px;font-variant-numeric:tabular-nums}
+@media(max-width:520px){#plTxt{display:none}.rplayer{gap:8px;padding:8px 10px}}
 </style>
 </head>
 <body>
@@ -681,7 +683,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 <button class="fab" id="fab" aria-label="Ask about any scripture"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>Ask AI</button>
 <div class="tsz" id="tsz" aria-label="Text size"><button id="tszDn" aria-label="Smaller text">A<small>−</small></button><span></span><button id="tszUp" aria-label="Bigger text">A<small>+</small></button></div>
 <div class="scr" id="scr"><button id="scrPlay" aria-label="Auto-scroll"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Scroll</span></button><button id="scrDn" aria-label="Slower">−</button><b id="scrSp"></b><button id="scrUp" aria-label="Faster">+</button></div>
-<div class="rplayer" id="player" role="region" aria-label="Read aloud controls"><span class="pl-dot"></span><span id="plTxt">Reading aloud</span><button class="pl-main" id="plPause">Pause</button><button id="plCast" aria-label="Play on a speaker" class="castbtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg></button><button id="plStop">Stop</button></div>
+<div class="rplayer" id="player" role="region" aria-label="Read aloud controls"><span class="pl-dot"></span><span id="plTxt">Reading aloud</span><button id="plSpd" aria-label="Reading speed">1×</button><button class="pl-main" id="plPause">Pause</button><button id="plCast" aria-label="Play on a speaker" class="castbtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg></button><button id="plStop">Stop</button></div>
 <div class="castbg" id="castBg" role="dialog" aria-label="Play on a speaker"><div class="castbox">
   <div style="display:flex;align-items:center;justify-content:space-between"><h2>Play on a speaker</h2><button class="ib" id="castX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <p class="note" style="margin:0">Everything the app plays (the voice, the music and the waves) will come out of the speaker, even with your screen off.</p>
@@ -992,7 +994,22 @@ async function aivCheck(){const out=$("#aivCheckOut");const key=ls.get("aikey","
   else out.innerHTML+=`<p style="margin:8px 0 0"><b>No natural voice is available on your key right now.</b> If it says the allowance is used up, it comes back around 8am. To never run out, turn on billing for this key at aistudio.google.com.</p>`}
 function aivQuotaToast(){if(AIV_WARNED)return;AIV_WARNED=true;toast("Today's free natural-voice time from Google is used up. It comes back around 8am. Using your phone's voice for now.")}
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
-function aivPlay(buf){return new Promise(res=>{const c=MUS.ctx;c.resume&&c.resume();const s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1.15;s.connect(g);g.connect(c.destination);AIV.src=s;s.onended=()=>{if(AIV.src===s)AIV.src=null;res()};s.start()})}
+const SPDS=[[.6,"Very slow"],[.7,"Slow"],[.8,"Gentle"],[.9,"Relaxed"],[1,"Normal"]];
+function spd(){const v=+ls.get("spd",.8);return SPDS.some(x=>x[0]===v)?v:.8}
+function spdLabel(){return spd()===1?"1×":spd()+"×"}
+function setSpd(v){ls.set("spd",v);if(AIV.el){try{AIV.el.playbackRate=v}catch{}}if(AIV.src&&AIV.src.__buf){/* takes effect on next part */}paintPlayer();const l=SPDS.find(x=>x[0]===v);toast("Reading speed: "+(l?l[1]:v+"×"))}
+function cycleSpd(){const i=SPDS.findIndex(x=>x[0]===spd());setSpd(SPDS[(i+SPDS.length-1)%SPDS.length][0])}
+function bufWav(buf){const d=buf.getChannelData(0),n=d.length,r=buf.sampleRate,a=new ArrayBuffer(44+n*2),v=new DataView(a);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d[i]*1.1));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([a],{type:"audio/wav"})}
+function aivPlayBuf(buf){return new Promise(res=>{const c=MUS.ctx;c.resume&&c.resume();const s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1.15;s.connect(g);g.connect(c.destination);AIV.src=s;s.onended=()=>{if(AIV.src===s)AIV.src=null;res()};s.start()})}
+function aivPlay(buf){const r=spd();if(r>=.99)return aivPlayBuf(buf);
+  return new Promise(res=>{let url;try{url=URL.createObjectURL(bufWav(buf))}catch{return aivPlayBuf(buf).then(res)}
+    const el=new Audio(url);el.preservesPitch=true;el.webkitPreservesPitch=true;el.mozPreservesPitch=true;el.playbackRate=r;el.defaultPlaybackRate=r;
+    AIV.el=el;AIV.src={stop(){try{el.pause()}catch{}fin()}};let done=false;
+    const fin=()=>{if(done)return;done=true;if(AIV.el===el)AIV.el=null;if(AIV.src&&AIV.src.__el===el)AIV.src=null;try{URL.revokeObjectURL(url)}catch{}res()};AIV.src.__el=el;
+    el.onended=fin;el.onerror=()=>{if(done)return;done=true;AIV.el=null;AIV.src=null;aivPlayBuf(buf).then(res)};
+    const p=el.play();if(p&&p.catch)p.catch(()=>{if(done)return;done=true;AIV.el=null;AIV.src=null;aivPlayBuf(buf).then(res)})})}
 async function aivSpeak(text,run,voice){if(aivAllDead()){aivQuotaToast();return text}
   const cs=chunks(text,2400,380);let i=0;
   try{let next=aivFetch(cs[0],voice);
@@ -1003,11 +1020,11 @@ async function aivSpeak(text,run,voice){if(aivAllDead()){aivQuotaToast();return 
   catch(e){if(run!==speakRun)return "";if(e.quota)aivQuotaToast();else toast("Natural voice unavailable right now, using the phone voice");return cs.slice(i).join(" ")}}
 const PAUSE={on:false};
 async function holdPause(){while(PAUSE.on)await new Promise(r=>setTimeout(r,250))}
-function pauseSpeak(){if(PAUSE.on)return;PAUSE.on=true;try{MUS.ctx&&MUS.ctx.suspend()}catch{}const T=ttsNative();if(T&&!AIV.src){try{T.stop()}catch{}}if(window.speechSynthesis){try{speechSynthesis.pause()}catch{}}paintPlayer()}
-function resumeSpeak(){if(!PAUSE.on)return;PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}if(window.speechSynthesis){try{speechSynthesis.resume()}catch{}}paintPlayer()}
+function pauseSpeak(){if(PAUSE.on)return;PAUSE.on=true;if(AIV.el){try{AIV.el.pause()}catch{}}try{MUS.ctx&&MUS.ctx.suspend()}catch{}const T=ttsNative();if(T&&!AIV.src){try{T.stop()}catch{}}if(window.speechSynthesis){try{speechSynthesis.pause()}catch{}}paintPlayer()}
+function resumeSpeak(){if(!PAUSE.on)return;PAUSE.on=false;if(AIV.el){try{AIV.el.play()}catch{}}try{MUS.ctx&&MUS.ctx.resume()}catch{}if(window.speechSynthesis){try{speechSynthesis.resume()}catch{}}paintPlayer()}
 function togglePause(){PAUSE.on?resumeSpeak():pauseSpeak()}
 function paintPlayer(){const sl=typeof SLP!=="undefined"&&SLP.on;const p=$("#player");if(p){p.classList.toggle("show",speaking&&!sl);p.classList.toggle("paused",PAUSE.on)}
-  const b=$("#plPause");if(b)b.textContent=PAUSE.on?"Play":"Pause";const t=$("#plTxt");if(t)t.textContent=PAUSE.on?"Paused":"Reading aloud";
+  const b=$("#plPause");if(b)b.textContent=PAUSE.on?"Play":"Pause";const sb=$("#plSpd");if(sb)sb.textContent=spdLabel();const t=$("#plTxt");if(t)t.textContent=PAUSE.on?"Paused":"Reading aloud";
   const sp=$("#slPause");if(sp)sp.textContent=PAUSE.on?"Play":"Pause"}
 function stopSpeak(){speakRun++;speaking=false;if(PAUSE.on){PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}try{speechSynthesis.resume()}catch{}}setSpeakIcon(false);if(AIV.src){try{AIV.src.stop()}catch{}AIV.src=null}if(MUS.auto)stopMusic();const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
 async function speakText(text){
@@ -1018,9 +1035,9 @@ async function speakText(text){
     if(!text){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic();return}}
   try{
     const V=await pickVoice();
-    if(T){const cs=chunks(text);for(let i=0;i<cs.length;i++){const c=cs[i];if(run!==speakRun)return;await holdPause();if(run!==speakRun)return;try{await T.speak({text:c,lang:V?V.lang:"en-GB",voice:V?V.i:undefined,rate:window.__rateOverride||ls.get("rate",.75),pitch:voicePitch(),volume:1,category:"playback"})}catch(e){if(!PAUSE.on)throw e}if(run!==speakRun)return;if(PAUSE.on){await holdPause();i--}}}
+    if(T){const cs=chunks(text);for(let i=0;i<cs.length;i++){const c=cs[i];if(run!==speakRun)return;await holdPause();if(run!==speakRun)return;try{await T.speak({text:c,lang:V?V.lang:"en-GB",voice:V?V.i:undefined,rate:Math.max(.1,(window.__rateOverride||ls.get("rate",.75))*spd()),pitch:voicePitch(),volume:1,category:"playback"})}catch(e){if(!PAUSE.on)throw e}if(run!==speakRun)return;if(PAUSE.on){await holdPause();i--}}}
     else if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){
-      await new Promise(res=>{const cs=chunks(text);cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="en-GB";u.rate=window.__rateOverride||ls.get("rate",.75);u.pitch=voicePitch();if(V){const sv=speechSynthesis.getVoices().find(x=>x.name===V.name);if(sv)u.voice=sv}if(i===cs.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})});
+      await new Promise(res=>{const cs=chunks(text);cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="en-GB";u.rate=Math.max(.1,(window.__rateOverride||ls.get("rate",.75))*spd());u.pitch=voicePitch();if(V){const sv=speechSynthesis.getVoices().find(x=>x.name===V.name);if(sv)u.voice=sv}if(i===cs.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})});
     }else{toast("Read aloud needs the latest version of the app");}
   }catch(e){if(run===speakRun)toast("Couldn't read aloud. Check your phone's text-to-speech settings.")}
   if(run===speakRun){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic()}
@@ -1032,7 +1049,7 @@ $("#speakBtn").onclick=()=>{
   speakText(words);
 };
 
-$("#plPause").onclick=togglePause;
+$("#plPause").onclick=togglePause;$("#plSpd").onclick=cycleSpd;
 function AOP(){const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AudioOutput||null}
 async function pickSpeaker(){const A=AOP();if(!A)return false;try{const r=await A.showPicker();if(r&&r.how==="bluetooth")toast("Tap your Echo in the Bluetooth list, then come back");return !!(r&&r.shown)}catch{return false}}
 function openCast(){const A=AOP(),and=/Android/i.test(navigator.userAgent);
