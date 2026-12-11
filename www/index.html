@@ -544,6 +544,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 .item b .ic{margin-right:10px}.ic{vertical-align:-3px;margin-right:9px;color:var(--gold);flex:none}.big .ic,.lbtn .ic,button .ic{margin-right:7px;color:currentColor}.item b .ic{color:var(--gold)}.nmk .ic{margin:0}.n .ic{margin:0;vertical-align:-2px}
 .newb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#3b82f6;color:#fff;font:700 10.5px/1.5 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:3px;box-shadow:0 0 12px -2px #3b82f6aa}
 .sl-skip{margin-bottom:10px}.sl-skip .sl-stop{width:64px;min-width:64px;height:52px;min-height:52px;padding:0;display:grid;place-items:center;border-radius:999px}.sl-skip .ic{margin:0}
+.gd{border:1px solid var(--line);border-radius:16px;margin:0 0 10px;background:var(--card);overflow:hidden}.gd summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;position:relative;display:block}.gd summary::-webkit-details-marker{display:none}.gd summary b{display:block;font:650 17px/1.3 Literata,Georgia,serif}.gd summary span{display:block;font-size:13.5px;opacity:.7;margin-top:3px}.gd summary:after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:translateY(-70%) rotate(45deg);transition:transform .2s}.gd[open] summary:after{transform:translateY(-30%) rotate(-135deg)}.gdb{padding:0 16px 14px;line-height:1.65}.gdb p{font-family:inherit}.gdb ul{padding-left:20px;margin:6px 0 10px}.gdb li{margin:4px 0}
 </style>
 </head>
 <body>
@@ -609,6 +610,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
   <div class="row"><label for="wavesOn">Gentle waves</label><input type="checkbox" id="wavesOn" style="width:26px;height:26px;accent-color:var(--gold)"></div>
   <div class="row"><label for="musVol">Music volume</label><input type="range" id="musVol" min="0.02" max="0.5" step="0.02" style="width:55%;accent-color:var(--gold)"></div>
   <div class="row"><label for="musRead">Music with read aloud</label><input type="checkbox" id="musRead" style="width:26px;height:26px;accent-color:var(--gold)"></div>
+  <button class="lbtn" id="aaGuide" style="margin:6px 0 10px">How to use this app</button>
   <div class="row"><label>App version</label><span id="verTxt"></span></div>
   <button class="big" id="updBtn">Check for updates</button>
   <p class="note" id="updStatus"></p>
@@ -726,6 +728,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 <script src="surf.js"></script>
 <script src="morning.js"></script>
 <script src="afternoon.js"></script>
+<script src="guide.js"></script>
 <script src="christmas.js"></script>
 <script src="truth.js"></script>
 <script src="gospel.js"></script>
@@ -1151,7 +1154,7 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   $("#cont").onclick=closeSheets;
   $("#surfCard").onclick=showHelp;
   $("#serCard").onclick=showSermons;
-  markNew();$("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#yearCard").onclick=()=>yd.done?showYearDay(yd.i):showYear();$("#talkCard").onclick=talkStart;$("#wsCard").onclick=()=>showWeekSermon(0);$("#truthCard").onclick=()=>showTruth();$("#gospelCard").onclick=()=>showGospel();if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
+  $("#homeBody").insertAdjacentHTML("beforeend",`<button class="item" id="guideCard"><b>${ic("book")}How to use this app</b><p>Everything the app can do, from AI search on a verse to sleep stories</p></button>`);$("#guideCard").onclick=()=>showGuide();markNew();$("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#yearCard").onclick=()=>yd.done?showYearDay(yd.i):showYear();$("#talkCard").onclick=talkStart;$("#wsCard").onclick=()=>showWeekSermon(0);$("#truthCard").onclick=()=>showTruth();$("#gospelCard").onclick=()=>showGospel();if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=dayNum(d);
@@ -1364,6 +1367,13 @@ function showYear(){const done=yearDone(),nx=yearNext().i;$("#pnTitle").textCont
   openSheet("planSheet");$("#planSheet").scrollTop=0;
   const cur=$("#yList .cur");if(cur&&done.length)setTimeout(()=>cur.scrollIntoView({block:"center"}),50)}
 const YEAR_SYS=`You are a warm, wise Bible teacher writing a short daily lesson for someone reading through the whole Bible in a year, from an evangelical, born-again perspective, faithful to Scripture, in plain everyday Irish/UK English. Keep it to about 300 to 450 words: clear, encouraging and easy to follow on a phone. Use these "## " headings exactly: ## Where we are in the big story, ## What happens today, ## Today's lesson, ## Jesus in today's reading, ## A prayer, ## In simple words. Short paragraphs, no tables. Never invent quotes.`;
+function showGuide(open){PN={b:null,i:0,read:()=>{if(speaking||PAUSE.on){stopSpeak();return}speakText((window.GUIDE||[]).map(x=>x.t+". ... "+x.p.map(t=>t.replace(/^- /,"")).join(" ... ")).join(" ...... "))}};$("#pnTitle").textContent="How to use this app";
+  const G=window.GUIDE||[];const para=t=>t.startsWith("- ")?`<li>${esc(t.slice(2))}</li>`:`<p>${esc(t)}</p>`;
+  const body=x=>{let h="",ul=false;x.p.forEach(t=>{const li=t.startsWith("- ");if(li&&!ul){h+="<ul>";ul=true}if(!li&&ul){h+="</ul>";ul=false}h+=para(t)});return h+(ul?"</ul>":"")};
+  $("#pnBody").innerHTML=`<p class="note" style="margin:0 0 14px">Everything the app can do and how to use it. Tap a section to open it.</p>`+G.map((x,i)=>`<details class="gd"${i===open?" open":""}><summary><b>${esc(x.t)}</b><span>${esc(x.s)}</span></summary><div class="gdb">${body(x)}<button class="lbtn gdl" data-i="${i}">${ic("spk",16)}Read this section to me</button></div></details>`).join("");
+  openSheet("planSheet");$("#planSheet").scrollTop=0;
+  $$("#pnBody .gdl").forEach(b=>b.onclick=()=>{if(speaking||PAUSE.on){stopSpeak();return}const x=G[+b.dataset.i];speakText(x.t+". ... "+x.p.map(t=>t.replace(/^- /,"")).join(" ... "))})}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#aaGuide")){closeSheets();setTimeout(()=>showGuide(),250)}});
 const VOTD_SYS=`You are a warm, wise Bible teacher explaining one Bible verse in a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write a couple of rich paragraphs (about 300-420 words in 3 or 4 short paragraphs, no headings, no bullets, no tables): first what the verse means in its setting, then what God is saying to us through it and what the Bible as a whole means by it, then how to apply it to our lives today: how to live it out, find joy and peace in it, and take it to heart as a word from God for our souls. Speak warmly and personally to the reader. Never invent quotes from anyone.`;
 async function showVotdStudy(b,c,v,t,ref){PN={b:null,i:0,read:null};
   $("#pnTitle").textContent="Verse study";
@@ -1672,9 +1682,9 @@ function refToLoc(ref){const r=parseRef(ref.split("-")[0]);return r}
 function showHelp(){
   $("#hpTitle").textContent="Help";
   const card=(x,i)=>`<button class="tp" data-i="${i}"><i><svg viewBox="0 0 24 24">${IC[x.id]||ICG[x.g]||ICG.heart}</svg></i><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></button>`;
-  $("#hpBody").innerHTML=`<h3 class="grp">The Surfer's Bible</h3><div class="tps">${TOPICS.map((x,i)=>x.g==="surf"?card(x,i):"").join("")}</div><h3 class="grp">Know you are loved</h3><div class="tps">${TOPICS.map((x,i)=>x.g==="loved"?card(x,i):"").join("")}</div><h3 class="grp">When you're going through it</h3><div class="tps">${TOPICS.map((x,i)=>x.g?"":card(x,i)).join("")}</div>${[["rel","Love, family and relationships"],["heart","The heart and mind"],["life","Work, life and the big questions"]].map(([g,h])=>`<h3 class="grp">${h}</h3><div class="tps">${TOPICS.map((x,i)=>x.g===g?card(x,i):"").join("")}</div>`).join("")}`;
+  $("#hpBody").innerHTML=`<button class="item" id="hpGuide" style="width:100%;margin-bottom:6px"><b>${ic("book")}How to use this app</b><p>A guide to every feature</p></button><h3 class="grp">The Surfer's Bible</h3><div class="tps">${TOPICS.map((x,i)=>x.g==="surf"?card(x,i):"").join("")}</div><h3 class="grp">Know you are loved</h3><div class="tps">${TOPICS.map((x,i)=>x.g==="loved"?card(x,i):"").join("")}</div><h3 class="grp">When you're going through it</h3><div class="tps">${TOPICS.map((x,i)=>x.g?"":card(x,i)).join("")}</div>${[["rel","Love, family and relationships"],["heart","The heart and mind"],["life","Work, life and the big questions"]].map(([g,h])=>`<h3 class="grp">${h}</h3><div class="tps">${TOPICS.map((x,i)=>x.g===g?card(x,i):"").join("")}</div>`).join("")}`;
   if(0)$("#hpBody").innerHTML=`<div class="tps">${TOPICS.map((x,i)=>`<button class="tp" data-i="${i}"><i><svg viewBox="0 0 24 24">${IC[x.id]}</svg></i><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></button>`).join("")}</div>`;
-  $$("#hpBody [data-i]").forEach(b=>b.onclick=()=>showTopic(TOPICS[+b.dataset.i]));
+  $$("#hpBody [data-i]").forEach(b=>b.onclick=()=>showTopic(TOPICS[+b.dataset.i]));{const g=$("#hpGuide");if(g)g.onclick=()=>showGuide()}
   openSheet("helpSheet");
 }
 let topicRun=0;const TX={};
