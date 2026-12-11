@@ -694,11 +694,19 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
   <div style="display:flex;align-items:center;justify-content:space-between"><h2>Play on a speaker</h2><button class="ib" id="castX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <p class="note" style="margin:0">Everything the app plays (the voice, the music and the waves) will come out of the speaker, even with your screen off.</p>
   <div id="castNative"></div>
-  <h3>Amazon Echo / Echo Dot: first time</h3>
-  <ol><li>First time only: say <b>"Alexa, pair"</b>. Alexa says it's ready to pair.</li>
-  <li>On your phone, open <b>Bluetooth</b> (swipe down from the top and long-press the Bluetooth icon), and tap <b>Echo Dot</b> in the list.</li>
-  <li>After that, any time, just say <b>"Alexa, connect to my phone"</b>.</li>
-  <li>Come back here and press play. To stop, say <b>"Alexa, disconnect"</b>.</li></ol>
+  <h3>Amazon Echo / Echo Dot</h3>
+  <p class="note" style="margin:0 0 8px">Spotify finds your Echo over Wi-Fi because it's built into Alexa. Amazon doesn't open that to other apps, so this app connects to the Echo by Bluetooth instead. You only set it up once.</p>
+  <ol><li>Say <b>"Alexa, pair Bluetooth"</b>. Wait until Alexa says she's searching.</li>
+  <li>Straight away, tap <b>Open Bluetooth</b> below, then tap <b>Pair new device</b> and choose <b>Echo Dot</b> (it may show as Echo Dot-XXX).</li>
+  <li>Alexa says <b>"Now connected to your phone"</b>. Come back here and press play. The voice and music now come out of the Echo.</li>
+  <li>Next time, just say <b>"Alexa, connect to my phone"</b>. To stop, say <b>"Alexa, disconnect"</b>.</li></ol>
+  <button class="lbtn" id="castBT" style="margin-top:4px">Open Bluetooth</button>
+  <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--gold);font-weight:600">Echo still not showing?</summary>
+  <ul style="margin:8px 0 0;padding-left:20px;line-height:1.6"><li>Pairing mode only lasts about a minute. Say "Alexa, pair Bluetooth" again and pair straight away.</li>
+  <li>If the Echo is connected to another phone or tablet, say "Alexa, disconnect" first.</li>
+  <li>Make sure Bluetooth is on and you're in the same room as the Echo.</li>
+  <li>If it's listed but won't connect, tap it in Bluetooth settings, choose Forget/Unpair, and pair it again.</li>
+  <li>Or in the Alexa app: Devices, your Echo, Bluetooth Devices, Pair a new device.</li></ul></details>
   <h3>Google Nest or Chromecast speaker</h3>
   <ol><li>Open the <b>Google Home</b> app and tap your speaker.</li><li>Tap <b>Cast my audio</b>, then come back here and press play.</li></ol>
   <h3>Any Bluetooth speaker or car</h3>
@@ -1073,11 +1081,12 @@ $("#plPause").onclick=togglePause;$("#plSpd").onclick=cycleSpd;
 function AOP(){const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AudioOutput||null}
 async function pickSpeaker(){const A=AOP();if(!A)return false;try{const r=await A.showPicker();if(r&&r.how==="bluetooth")toast("Tap your Echo in the Bluetooth list, then come back");return !!(r&&r.shown)}catch{return false}}
 function openCast(){const A=AOP(),and=/Android/i.test(navigator.userAgent);
-  $("#castNative").innerHTML=A?`<button class="big" id="castPick" style="margin-top:14px">Choose a speaker</button><button class="lbtn" id="castPair" style="margin-top:8px">Pair a new speaker</button><p class="note" style="margin:6px 0 0">Your Echo shows up in the list once it's been paired one time (see below).</p>`
+  $("#castNative").innerHTML=A?`<button class="big" id="castPick" style="margin-top:14px">Choose a speaker</button><p class="note" style="margin:6px 0 0">Your Echo shows up in this list once it's been paired one time (steps below).</p><button class="lbtn" id="castPair" style="display:none">Pair</button>`
     :and?`<p class="note" style="margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px">To pick your Echo right here in the app, install the new version once (it installs over the top, nothing is lost): <a href="${APK_URL}" style="color:var(--gold)">download Bible.apk</a></p>`:"";
   if(A){$("#castPick").onclick=async()=>{await pickSpeaker()};$("#castPair").onclick=()=>{try{A.openBluetooth()}catch{}}}
+  $("#castBT").onclick=()=>{if(A){try{A.openBluetooth()}catch{}}else toast(and?"Swipe down from the top and long-press the Bluetooth icon":"Open Settings, then Bluetooth")};
   $("#castBg").classList.add("show")}
-async function castTap(){if(AOP()){const ok=await pickSpeaker();if(ok)return}openCast()}
+async function castTap(){openCast()}
 function closeCast(){$("#castBg").classList.remove("show")}
 $("#plCast").onclick=castTap;$("#castBtn").onclick=castTap;$("#aaCast").onclick=openCast;$("#castX").onclick=closeCast;
 $("#castBg").onclick=e=>{if(e.target.id==="castBg")closeCast()};
