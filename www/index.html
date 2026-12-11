@@ -1029,7 +1029,10 @@ function aivPlay(buf){const r=spd();if(r>=.99)return aivPlayBuf(buf);
     AIV.el=el;AIV.pos={el,dur:buf.duration};AIV.src={stop(){try{el.pause()}catch{}fin()}};let done=false;
     const fin=()=>{if(done)return;done=true;if(AIV.el===el)AIV.el=null;if(AIV.src&&AIV.src.__el===el)AIV.src=null;try{URL.revokeObjectURL(url)}catch{}res()};AIV.src.__el=el;
     el.onended=fin;el.onerror=()=>{if(done)return;done=true;AIV.el=null;AIV.src=null;aivPlayBuf(buf).then(res)};
-    const p=el.play();if(p&&p.catch)p.catch(()=>{if(done)return;done=true;AIV.el=null;AIV.src=null;aivPlayBuf(buf).then(res)})})}
+    const p=el.play();if(p&&p.catch)p.catch(()=>{if(done)return;done=true;AIV.el=null;AIV.src=null;aivPlayBuf(buf).then(res)});
+    let lastT=-1,still=0;const wd=setInterval(()=>{if(done){clearInterval(wd);return}if(PAUSE.on){still=0;return}const t=el.currentTime;if(t===lastT)still+=1;else{still=0;lastT=t}
+      if(still>=6){clearInterval(wd);if(t<0.2){done=true;try{el.pause()}catch{}AIV.el=null;AIV.src=null;aivPlayBuf(buf).then(res)}else{try{el.pause()}catch{}fin()}}
+      else if(el.duration&&isFinite(el.duration)&&t>=el.duration-0.05){clearInterval(wd);fin()}},1000)})}
 async function aivSpeak(text,run,voice){if(aivAllDead()){aivQuotaToast();return text}
   const cs=chunks(text,2400,380);let i=0;
   try{let next=aivFetch(cs[0],voice);
@@ -2135,7 +2138,9 @@ function wireSleepCtl(){const r=$("#slRate"),g=$("#slGap");if(!r||!g)return;
   const gk=()=>(SLP.on?SLP.story:ls.get("slMode","verses")==="story")?"stGap":"slGap",gd=()=>gk()==="stGap"?10:18;
   r.value=ls.get("slRate",.62);g.value=ls.get(gk(),gd());show();
   r.oninput=()=>{ls.set("slRate",+r.value);show()};g.oninput=()=>{ls.set(gk(),+g.value);show()}}
-async function waitGap(run,extra){let t0=Date.now();const gk=SLP.story?"stGap":"slGap",gd=SLP.story?10:18;while(SLP.on&&run===SLP.run&&!SLP.jump&&Date.now()-t0<ls.get(gk,gd)*1000+extra){await wait(400);if(PAUSE.on)t0+=400}}
+async function waitGap(run,extra){let t0=Date.now();const gk=SLP.story?"stGap":"slGap",gd=SLP.story?10:18;
+  while(SLP.on&&run===SLP.run&&!SLP.jump){const tot=ls.get(gk,gd)*1000+extra,left=tot-(Date.now()-t0);if(left<=0)break;const el=$("#slL");if(el&&!PAUSE.on){const m=Math.ceil(Math.max(0,SLP.end-Date.now())/60000);el.textContent=`${m} min left · resting, next part in ${Math.ceil(left/1000)}s`}await wait(400);if(PAUSE.on)t0+=400}
+  const el=$("#slL");if(el){const m=Math.ceil(Math.max(0,SLP.end-Date.now())/60000);el.textContent=`${m} min left`}}
 async function startSleep(){
   if(speaking||PAUSE.on)stopSpeak();const run=++SLP.run;SLP.on=true;const STL=window.STORIES||[];SLP.story=ls.get("slMode","verses")==="story"?(STL.find(x=>x.id===ls.get("slStory",""))||STL[nightNum()%STL.length]||null):null;SLP.end=Date.now()+ls.get("slMins",30)*60000;
   try{SLP.lock=navigator.wakeLock?await navigator.wakeLock.request("screen"):null}catch{SLP.lock=null}
@@ -2160,9 +2165,9 @@ async function startSleep(){
       v.classList.remove("show");await wait(1500);v.textContent=parts[0];r.textContent=st.t;v.classList.add("show");await wait(800);
       if(!SLP.on||run!==SLP.run)return;if(SLP.jump){gi=nextGi();continue}
       if(grp.length>1)unsync=syncText(parts,5,k=>{const e=$("#slV");if(e&&SLP.on&&run===SLP.run)e.textContent=parts[k]});
-      window.__rateOverride=ls.get("slRate",.62);await speakText(txt);unsync();window.__rateOverride=0;window.__aivChunk=null;
+      window.__rateOverride=ls.get("slRate",.62);try{await speakText(txt)}catch(e){console.warn("story speak",e)}unsync();window.__rateOverride=0;window.__aivChunk=null;
       if(SLP.jump){gi=nextGi();continue}
-      await waitGap(run,breathe?ls.get("stGap",10)*1500:0);if(SLP.jump){gi=nextGi();continue}gi++}
+      await waitGap(run,breathe?4000:0);if(SLP.jump){gi=nextGi();continue}gi++}
     if(!SLP.on||run!==SLP.run)return;
     const ve=$("#slV"),re=$("#slR");if(ve){ve.classList.remove("show");re.classList.remove("show");await wait(1500);ve.textContent="Rest now in God's Word...";ve.classList.add("show")}
     await waitGap(run,8000);SLP.story=null}
