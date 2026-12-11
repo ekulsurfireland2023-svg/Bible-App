@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-const ICP={star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',cross:'<path d="M12 3v18M6.5 8.5h11"/>',dove:'<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.1-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M12 8.5v7M9 11h6"/>',play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',book:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/>',wave:'<path d="M2.5 15c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6 2-1.6 3-1.6M2.5 19.5c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6 2-1.6 3-1.6M5 11a7 7 0 0 1 14 0"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',spk:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',pen:'<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
+const ICP={star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',cross:'<path d="M12 3v18M6.5 8.5h11"/>',dove:'<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.1-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M12 8.5v7M9 11h6"/>',play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',book:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/>',wave:'<path d="M2.5 15c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6 2-1.6 3-1.6M2.5 19.5c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6 2-1.6 3-1.6M5 11a7 7 0 0 1 14 0"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',spk:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',pen:'<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',first:'<path d="M6 5v14"/><path d="M18 6l-9 6 9 6z"/>',rew:'<path d="M11.5 6l-8 6 8 6z"/><path d="M20.5 6l-8 6 8 6z"/>',ffw:'<path d="M12.5 6l8 6-8 6z"/><path d="M3.5 6l8 6-8 6z"/>'};
 function ic(n,sz){return `<svg class="ic" viewBox="0 0 24 24" width="${sz||18}" height="${sz||18}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`}
 try{window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorUpdater&&window.Capacitor.Plugins.CapacitorUpdater.notifyAppReady()}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -543,6 +543,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 @media(max-width:520px){#plTxt{display:none}.rplayer{gap:8px;padding:8px 10px}}
 .item b .ic{margin-right:10px}.ic{vertical-align:-3px;margin-right:9px;color:var(--gold);flex:none}.big .ic,.lbtn .ic,button .ic{margin-right:7px;color:currentColor}.item b .ic{color:var(--gold)}.nmk .ic{margin:0}.n .ic{margin:0;vertical-align:-2px}
 .newb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#3b82f6;color:#fff;font:700 10.5px/1.5 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:3px;box-shadow:0 0 12px -2px #3b82f6aa}
+.sl-skip{margin-bottom:10px}.sl-skip .sl-stop{width:64px;min-width:64px;height:52px;min-height:52px;padding:0;display:grid;place-items:center;border-radius:999px}.sl-skip .ic{margin:0}
 </style>
 </head>
 <body>
@@ -2117,14 +2118,16 @@ function wireSleepCtl(){const r=$("#slRate"),g=$("#slGap");if(!r||!g)return;
   const gk=()=>(SLP.on?SLP.story:ls.get("slMode","verses")==="story")?"stGap":"slGap",gd=()=>gk()==="stGap"?10:18;
   r.value=ls.get("slRate",.62);g.value=ls.get(gk(),gd());show();
   r.oninput=()=>{ls.set("slRate",+r.value);show()};g.oninput=()=>{ls.set(gk(),+g.value);show()}}
-async function waitGap(run,extra){let t0=Date.now();const gk=SLP.story?"stGap":"slGap",gd=SLP.story?10:18;while(SLP.on&&run===SLP.run&&Date.now()-t0<ls.get(gk,gd)*1000+extra){await wait(400);if(PAUSE.on)t0+=400}}
+async function waitGap(run,extra){let t0=Date.now();const gk=SLP.story?"stGap":"slGap",gd=SLP.story?10:18;while(SLP.on&&run===SLP.run&&!SLP.jump&&Date.now()-t0<ls.get(gk,gd)*1000+extra){await wait(400);if(PAUSE.on)t0+=400}}
 async function startSleep(){
   if(speaking||PAUSE.on)stopSpeak();const run=++SLP.run;SLP.on=true;const STL=window.STORIES||[];SLP.story=ls.get("slMode","verses")==="story"?(STL.find(x=>x.id===ls.get("slStory",""))||STL[nightNum()%STL.length]||null):null;SLP.end=Date.now()+ls.get("slMins",30)*60000;
   try{SLP.lock=navigator.wakeLock?await navigator.wakeLock.request("screen"):null}catch{SLP.lock=null}
   $("#sleepSheet").classList.add("night");
-  $("#sleepBody").innerHTML=`<div class="sl-run"><div class="sl-verse" id="slV"></div><div class="sl-ref" id="slR"></div><div class="sl-left" id="slL"></div><div class="sl-ctl"><label>Reading speed <span id="slRateV"></span><input type="range" id="slRate" min="0.4" max="1.1" step="0.05"></label><label>Pause between verses <span id="slGapV"></span><input type="range" id="slGap" min="5" max="60" step="1"></label></div><div class="sl-btns"><button class="sl-stop" id="slPause">Pause</button><button class="sl-stop" id="slStop">Stop</button><button class="sl-stop castbtn" id="slCast" aria-label="Play on a speaker"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg></button></div></div>`;
+  $("#sleepBody").innerHTML=`<div class="sl-run"><div class="sl-verse" id="slV"></div><div class="sl-ref" id="slR"></div><div class="sl-left" id="slL"></div><div class="sl-ctl"><label>Reading speed <span id="slRateV"></span><input type="range" id="slRate" min="0.4" max="1.1" step="0.05"></label><label>Pause between verses <span id="slGapV"></span><input type="range" id="slGap" min="5" max="60" step="1"></label></div><div class="sl-btns sl-skip"><button class="sl-stop" id="slFirst" aria-label="Back to the start">${ic("first",20)}</button><button class="sl-stop" id="slBack" aria-label="Back">${ic("rew",20)}</button><button class="sl-stop" id="slFwd" aria-label="Forward">${ic("ffw",20)}</button></div><div class="sl-btns"><button class="sl-stop" id="slPause">Pause</button><button class="sl-stop" id="slStop">Stop</button><button class="sl-stop castbtn" id="slCast" aria-label="Play on a speaker"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18.5a2.5 2.5 0 0 1 2.5 2.5M3 14a7 7 0 0 1 7 7M3 9.5A11.5 11.5 0 0 1 14.5 21"/><path d="M3 6V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg></button></div></div>`;
   wireSleepCtl();$("#slPause").onclick=togglePause;$("#slCast").onclick=castTap;if(SLP.story){const gl=$("#slGap").closest("label");if(gl)gl.firstChild.textContent="Pause between paragraphs "}
   $("#slStop").onclick=()=>endSleep(true);
+  const jump=k=>{if(!SLP.on)return;SLP.jump=k;speakRun++;speaking=false;if(PAUSE.on){PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}}if(AIV.src){try{AIV.src.stop()}catch{}AIV.src=null}const T=ttsNative();if(T){try{T.stop()}catch{}}try{speechSynthesis.cancel()}catch{}paintPlayer&&paintPlayer();toast(k==="start"?"Back to the start":k==="back"?"Going back":"Skipping ahead")};
+  $("#slFirst").onclick=()=>jump("start");$("#slBack").onclick=()=>jump("back");$("#slFwd").onclick=()=>jump("fwd");SLP.jump=null;
   const style=ls.get("slStyle","sleepy");
   if(style!=="none"){const prev=ls.get("musStyle","dreamy");ls.set("musStyle",style);if(MUS.on)stopMusic();await wait(MUS.ctx?2700:0);startMusic(false);ls.set("musStyle",prev)}
   SLP.timer=setInterval(()=>{if(PAUSE.on){SLP.end+=5000;return}const left=Math.max(0,SLP.end-Date.now());const m=Math.ceil(left/60000);const el=$("#slL");if(el)el.textContent=left>0?`${m} min left`:"";if(left<=0)endSleep(false)},5000);
@@ -2132,19 +2135,22 @@ async function startSleep(){
     if(v){v.textContent=st.t;r.textContent=st.v;v.classList.add("show");r.classList.add("show")}
     await wait(4000);
     const groups=[];{let g=[];for(const para of st.p){const len=g.reduce((a,x)=>a+x.length,0);if(g.length&&(len+para.length>2200||!natOK())){groups.push(g);g=[]}g.push(para)}if(g.length)groups.push(g)}
-    for(const grp of groups){if(!SLP.on||run!==SLP.run)return;await holdPause();
+    let gi=0;const nextGi=()=>{const k=SLP.jump;SLP.jump=null;return k==="start"?0:k==="back"?Math.max(0,gi-1):gi+1};
+    while(gi<groups.length){const grp=groups[gi];if(!SLP.on||run!==SLP.run)return;await holdPause();if(SLP.jump){gi=nextGi();continue}
       const para=grp[grp.length-1],breathe=para.startsWith("~"),parts=grp.map(x=>x.replace(/^~/,"")),txt=parts.join(" ... ");
       if(grp.length>1){const tot=txt.length;window.__aivChunk=(ci,dur)=>{if(ci!==0)return;let acc=parts[0].length+5;parts.slice(1).forEach(pt=>{const at=acc/tot*dur*1000;acc+=pt.length+5;setTimeout(()=>{const e=$("#slV");if(e&&SLP.on&&run===SLP.run){e.textContent=pt}},at)})}}
       const v=$("#slV"),r=$("#slR");if(!v)return;
       v.classList.remove("show");await wait(1500);v.textContent=parts[0];r.textContent=st.t;v.classList.add("show");await wait(800);
-      if(!SLP.on||run!==SLP.run)return;
+      if(!SLP.on||run!==SLP.run)return;if(SLP.jump){gi=nextGi();continue}
       window.__rateOverride=ls.get("slRate",.62);await speakText(txt);window.__rateOverride=0;window.__aivChunk=null;
-      await waitGap(run,breathe?ls.get("stGap",10)*1500:0)}
+      if(SLP.jump){gi=nextGi();continue}
+      await waitGap(run,breathe?ls.get("stGap",10)*1500:0);if(SLP.jump){gi=nextGi();continue}gi++}
     if(!SLP.on||run!==SLP.run)return;
     const ve=$("#slV"),re=$("#slR");if(ve){ve.classList.remove("show");re.classList.remove("show");await wait(1500);ve.textContent="Rest now in God's Word...";ve.classList.add("show")}
     await waitGap(run,8000);SLP.story=null}
   const order=tonightVerses();let i=0;
   while(SLP.on&&run===SLP.run){
+    if(SLP.jump){const n=ls.get("slSpeak",true)&&natOK()?4:1;i=SLP.jump==="start"?0:SLP.jump==="back"?Math.max(0,i-2*n):i;SLP.jump=null}
     if(ls.get("slSpeak",true)&&natOK()){const grp=[];for(let k=0;k<4;k++){const rf=order[i%order.length];i++;try{grp.push([rf,await getPassage(rf,S.tr)])}catch{}}
       if(!grp.length){await wait(5000);continue}
       const v=$("#slV"),r=$("#slR");if(!v)break;
