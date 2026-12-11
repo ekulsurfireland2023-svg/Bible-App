@@ -724,6 +724,10 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 <script src="stories1.js"></script>
 <script src="stories2.js"></script>
 <script src="stories3.js"></script>
+<script src="stories4.js"></script>
+<script src="stories5.js"></script>
+<script src="stories6.js"></script>
+<script src="stories7.js"></script>
 <script src="study/sea.js"></script>
 <script src="study/song.js"></script>
 <script src="study/worry.js"></script>
@@ -1155,7 +1159,8 @@ const SAFEV=["Psalm 91:1-2","Psalm 91:11","Psalm 121:7-8","Isaiah 41:10","Deuter
 const MTHOUGHT=["His mercies are new this morning. Yesterday's failures don't get the first word today. God does.","Before the phone, before the news, before the waves report: give the first moment of the day to the One who made the day.","You don't walk into today alone. The Lord goes before you, walks beside you, and stands behind you.","Today is a gift you've never opened before. Ask God what He has prepared for you to do in it.","Whatever today holds, it is already held. Breathe in His peace and breathe out your worry.","God isn't waiting for you to get it all right today. He's inviting you to walk with Him in it.","The sun rose this morning because He told it to. The same faithful God is watching over you."];
 const MPRAYER="Good morning, Lord. Thank You for this new day and for Your mercies that are new every morning. I give You this day: my plans, my work, my words and my heart. Go before me and keep me safe. Guard my mind from fear and my heart from sin. Fill me with Your Holy Spirit, so that I can love people well and point them to You. Let me notice Your beauty in creation and Your hand in the small things. Whatever comes, I trust You. In Jesus' name, Amen.";
 function pickN(arr,n,seed){const out=[];for(let i=0;i<n&&i<arr.length;i++)out.push(arr[(seed*n+i)%arr.length]);return out}
-const NEWVER={};/* bump an id here when a section gets new content */
+const NEWVER={sleepCard:1};
+const NEWST="prodigal hagar zacchaeus rainbow water children lilies daniel bartimaeus bethany ocean joseph lighthouse wings potter nicodemus mephibosheth emmaus garden rest".split(" ");/* bump an id here when a section gets new content */
 function newKey(el){const id=el.id;if(id==="mornCard")return reflSlot()+dayAbs(new Date());const b=el.querySelector("b");return (b?b.textContent.trim():"")+"|"+(NEWVER[id]||0)}
 function markNew(){const L=$$("#homeBody .item[id]");let seen=ls.get("seenCards",null);
   if(!seen){seen={};L.forEach(el=>{if(el.id!=="mornCard")seen[el.id]=newKey(el)});ls.set("seenCards",seen)}
@@ -2094,8 +2099,8 @@ function showSleep(){
   const tv=tonightVerses();getPassage(tv[0],S.tr).then(t=>{const e=$("#slHeroV");if(e)e.textContent=`"${t}" (${tv[0]})`}).catch(()=>{});
   const paintMode=()=>{const md=ls.get("slMode","verses");$$("#slMode button").forEach(b=>b.classList.toggle("on",b.dataset.md===md));
     const L=window.STORIES||[];const sel=ls.get("slStory",L[nightNum()%L.length]?L[nightNum()%L.length].id:"");
-    $("#slStories").innerHTML=md==="story"?`<p class="note" style="margin:0 0 10px">About half an hour each, read slowly and gently with music. Pick one:</p>${L.map(x=>`<button class="item${x.id===sel?" on":""}" data-st="${x.id}" style="${x.id===sel?"border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset":""}"><b>${esc(x.t)}</b><p>${esc(x.sub)}</p></button>`).join("")}`:`<p class="note" style="margin:0 0 10px">Tonight's verses: ${tv.slice(0,5).map(esc).join(", ")} and more. A completely new set every night.</p>`;
-    $$("#slStories [data-st]").forEach(b=>b.onclick=()=>{ls.set("slStory",b.dataset.st);paintMode()});
+    $("#slStories").innerHTML=md==="story"?`<p class="note" style="margin:0 0 10px">About 15 to 30 minutes each, read slowly and gently with music. Pick one:</p>${L.map(x=>`<button class="item${x.id===sel?" on":""}" data-st="${x.id}" style="${x.id===sel?"border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset":""}"><b>${esc(x.t)}${NEWST.includes(x.id)&&!(ls.get("stSeen",[])||[]).includes(x.id)?'<span class="newb">New</span>':""}</b><p>${esc(x.sub)}</p></button>`).join("")}`:`<p class="note" style="margin:0 0 10px">Tonight's verses: ${tv.slice(0,5).map(esc).join(", ")} and more. A completely new set every night.</p>`;
+    $$("#slStories [data-st]").forEach(b=>b.onclick=()=>{ls.set("slStory",b.dataset.st);const sn=ls.get("stSeen",[])||[];if(!sn.includes(b.dataset.st)){sn.push(b.dataset.st);ls.set("stSeen",sn)}paintMode()});
     const gl=$("#slGap")&&$("#slGap").closest("label");if(gl)gl.firstChild.textContent=md==="story"?"Pause between paragraphs ":"Pause between verses "};
   $$("#slMode button").forEach(b=>b.onclick=()=>{ls.set("slMode",b.dataset.md);if(b.dataset.md==="story"&&ls.get("slMins",30)<45){ls.set("slMins",45);$$("#slMins button").forEach(x=>x.classList.toggle("on",+x.dataset.m===45))}paintMode()});
   paintMode();
