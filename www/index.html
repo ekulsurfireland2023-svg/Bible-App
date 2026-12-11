@@ -545,6 +545,37 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 .newb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#3b82f6;color:#fff;font:700 10.5px/1.5 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:3px;box-shadow:0 0 12px -2px #3b82f6aa}
 .sl-skip{margin-bottom:10px}.sl-skip .sl-stop{width:64px;min-width:64px;height:52px;min-height:52px;padding:0;display:grid;place-items:center;border-radius:999px}.sl-skip .ic{margin:0}
 .gd{border:1px solid var(--line);border-radius:16px;margin:0 0 10px;background:var(--card);overflow:hidden}.gd summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;position:relative;display:block}.gd summary::-webkit-details-marker{display:none}.gd summary b{display:block;font:650 17px/1.3 Literata,Georgia,serif}.gd summary span{display:block;font-size:13.5px;opacity:.7;margin-top:3px}.gd summary:after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:translateY(-70%) rotate(45deg);transition:transform .2s}.gd[open] summary:after{transform:translateY(-30%) rotate(-135deg)}.gdb{padding:0 16px 14px;line-height:1.65}.gdb p{font-family:inherit}.gdb ul{padding-left:20px;margin:6px 0 10px}.gdb li{margin:4px 0}
+
+/* ---- visual layer ---- */
+#todayDate{display:none}
+.sky{position:relative;margin:0 0 14px;border-radius:20px;overflow:hidden;height:132px;border:1px solid var(--line);box-shadow:0 14px 40px -20px rgba(0,0,0,.7)}
+.sky svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.skyt{position:absolute;left:18px;top:16px;right:18px;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.45)}
+.skyt b{display:block;font:600 25px/1.15 Literata,Georgia,serif;letter-spacing:-.01em}
+.skyt span{display:block;font:600 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.88;margin-top:5px}
+.sky[data-p=day] .skyt{color:#fff}
+.sky .wv1,.sky .wv2,.sky .wv3{animation:wv 14s linear infinite}.sky .wv2{animation-duration:10s;animation-direction:reverse}.sky .wv3{animation-duration:7s}
+@keyframes wv{from{transform:translateX(0)}to{transform:translateX(-100px)}}
+.sky .tw{animation:tw 3.2s ease-in-out infinite}@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+.sky .cl{animation:cl 60s linear infinite}.sky .cl2{animation:cl 90s linear infinite}@keyframes cl{from{transform:translateX(-30px)}to{transform:translateX(60px)}}
+.item.has-art{padding-left:88px!important;min-height:84px}
+.item .art{overflow:hidden;position:absolute;left:16px;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:14px;box-shadow:0 8px 20px -10px rgba(0,0,0,.6);color:var(--gold)}
+.item .art svg{display:block;width:56px;height:56px}
+.item.has-art b .ic{display:none}
+.btiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:10px!important}
+.btile{position:relative;display:flex!important;align-items:center;gap:11px;padding:10px 12px!important;min-height:62px!important;border-radius:14px!important;text-align:left;overflow:hidden}
+.btile:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--g1),var(--g2))}
+.bmono{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font:700 12.5px/1 Inter,system-ui,sans-serif;color:#fff;background:linear-gradient(145deg,var(--g1),var(--g2));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px -8px var(--g2);letter-spacing:.02em}
+.bname{min-width:0;flex:1}.bname b{display:block;font:600 15px/1.2 Literata,Georgia,serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bname small{display:block;font:600 10.5px/1.3 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-top:3px}
+.bring{flex:none;color:var(--soft);display:grid}
+.pbk{position:relative;overflow:hidden}.pbk:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+.pring{position:absolute;right:8px;top:10px;color:var(--soft);display:grid}
+.orn{display:flex;justify-content:center;color:var(--gold);margin:-12px 0 22px;opacity:.9}
+.v1 sup{display:none}
+.dc{float:left;font:600 3.6em/.8 Literata,Georgia,serif;margin:.08em .12em 0 0;color:var(--gold);background:linear-gradient(180deg,var(--gold2,var(--gold)),var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-top:.04em}
+[data-theme=easy] .dc,[data-theme=paper] .dc,[data-theme=white] .dc{-webkit-text-fill-color:currentColor;color:#9a7536}
+@media (prefers-reduced-motion:reduce){.sky .wv1,.sky .wv2,.sky .wv3,.sky .tw,.sky .cl,.sky .cl2{animation:none}}
 </style>
 </head>
 <body>
@@ -675,6 +706,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 <!-- Home sheet -->
 <section class="sheet" id="homeSheet">
   <div class="sh"><div><h2>Today</h2><div id="todayDate" style="font:600 12.5px Inter,sans-serif;letter-spacing:.04em;color:var(--gold);margin-top:2px"></div></div><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="skyBox"></div>
   <div class="votd" id="votd"><canvas id="votdBg"></canvas><small>Verse of the day</small><p>Loading…</p><div class="vact"><button id="vRead">Read</button><button id="vImg">Picture</button><button id="vShare">Share</button><button id="vStudy">Study</button></div></div>
   <div class="go"><button class="micb" id="goMic" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><input id="goIn" placeholder="A topic, a verse, or John 3:16" autocomplete="off"><button id="goBtn" class="aib" aria-label="Go, search with AI"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" style="flex:none"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg><span>Go AI</span></button></div>
   <div id="homeBody"></div>
@@ -729,6 +761,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 <script src="morning.js"></script>
 <script src="afternoon.js"></script>
 <script src="guide.js"></script>
+<script src="art.js"></script>
 <script src="christmas.js"></script>
 <script src="truth.js"></script>
 <script src="gospel.js"></script>
@@ -782,7 +815,7 @@ async function load(b,c,scrollTo){
   try{
     S.verses=await getChapter(b,c,S.tr);
     const i=bi(b),prev=c>1||i>0,next=c<n||i<B.length-1;
-    $("#main").innerHTML=`<h1><span>${esc(name)}</span>Chapter ${c}</h1><div class="cband"><button class="cb" data-cb="scroll" aria-label="Auto-scroll"><svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M8 5v14l11-7z"/></svg>Scroll</button><a class="niv" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(name+" "+c)}&version=NIV" target="_blank" rel="noopener">Read in NIV ›</a><span class="cb tsr"><button data-cb="dn" aria-label="Smaller text">A<small>−</small></button><i></i><button data-cb="up" aria-label="Bigger text">A<small>+</small></button></span></div><div class="text">${S.verses.map(([v,t])=>`<span class="v${mkCls(S.b,c,v)}" data-v="${v}"><sup>${v}</sup>${esc(t)}${mkNote(S.b,c,v)}</span> `).join("")}</div>
+    $("#main").innerHTML=`<h1><span>${esc(name)}</span>Chapter ${c}</h1>${ornament}<div class="cband"><button class="cb" data-cb="scroll" aria-label="Auto-scroll"><svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M8 5v14l11-7z"/></svg>Scroll</button><a class="niv" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(name+" "+c)}&version=NIV" target="_blank" rel="noopener">Read in NIV ›</a><span class="cb tsr"><button data-cb="dn" aria-label="Smaller text">A<small>−</small></button><i></i><button data-cb="up" aria-label="Bigger text">A<small>+</small></button></span></div><div class="text">${S.verses.map(([v,t])=>`<span class="v${mkCls(S.b,c,v)}${v==1?" v1":""}" data-v="${v}"><sup>${v}</sup>${v==1?dropCap(t):esc(t)}${mkNote(S.b,c,v)}</span> `).join("")}</div>
     <div class="pager"><button id="pv" ${prev?"":"disabled"}>‹ Previous</button><button id="nx" ${next?"":"disabled"}>Next ›</button></div>`;
     $("#pv").onclick=()=>step(-1);$("#nx").onclick=()=>step(1);
     if(scrollTo){const el=document.querySelector(`.v[data-v="${scrollTo}"]`);if(el){el.classList.add("sel");S.sel.add(+scrollTo);bar();el.scrollIntoView({block:"center"});return}}
@@ -1111,7 +1144,7 @@ function showBooks(){
   const list=B.filter((_,i)=>testament==="ot"?i<39:i>=39);
   $("#bkTitle").textContent="Books";
   $("#bkBody").innerHTML=`<div class="seg"><button data-t="ot" class="${testament==="ot"?"on":""}">Old Testament</button><button data-t="nt" class="${testament==="nt"?"on":""}">New Testament</button></div>
-  <div class="books">${list.map(([id,n])=>`<button data-b="${id}" class="${id===S.b?"cur":""}">${esc(n)}</button>`).join("")}</div>`;
+  <div class="books btiles">${list.map(([id,n])=>{const i=B.findIndex(x=>x[0]===id);let fr=0;try{fr=planDone(id).length/((ls.get("planDays."+id)||[]).length||30)}catch{}return bookTile(id,esc(n),i,id===S.b,fr)}).join("")}</div>`;
   $$("#bkBody [data-t]").forEach(x=>x.onclick=()=>{testament=x.dataset.t;showBooks()});
   $$("#bkBody [data-b]").forEach(x=>x.onclick=()=>{const b=bk(x.dataset.b);if(b[2]===1){closeSheets();load(b[0],1)}else showChapters(b)});
   openSheet("booksSheet");
@@ -1154,7 +1187,7 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   $("#cont").onclick=closeSheets;
   $("#surfCard").onclick=showHelp;
   $("#serCard").onclick=showSermons;
-  $("#mornCard").insertAdjacentHTML("afterend",`<button class="item" id="guideCard"><b>${ic("book")}How to use this app</b><p>Everything the app can do, from AI search on a verse to sleep stories</p></button>`);$("#guideCard").onclick=()=>showGuide();markNew();$("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#yearCard").onclick=()=>yd.done?showYearDay(yd.i):showYear();$("#talkCard").onclick=talkStart;$("#wsCard").onclick=()=>showWeekSermon(0);$("#truthCard").onclick=()=>showTruth();$("#gospelCard").onclick=()=>showGospel();if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
+  try{$("#skyBox").innerHTML=skyHTML()}catch{}$("#mornCard").insertAdjacentHTML("afterend",`<button class="item" id="guideCard"><b>${ic("book")}How to use this app</b><p>Everything the app can do, from AI search on a verse to sleep stories</p></button>`);$("#guideCard").onclick=()=>showGuide();try{artDecorate($("#homeBody"))}catch{}markNew();$("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#yearCard").onclick=()=>yd.done?showYearDay(yd.i):showYear();$("#talkCard").onclick=talkStart;$("#wsCard").onclick=()=>showWeekSermon(0);$("#truthCard").onclick=()=>showTruth();$("#gospelCard").onclick=()=>showGospel();if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=dayNum(d);
@@ -1275,14 +1308,14 @@ async function dayText(b,d){if(!Array.isArray(d)){const vs=await getChapter(b,d.
 let PN={b:null,i:null,read:null};
 $("#pnSpeak").onclick=()=>{if(speaking||PAUSE.on){stopSpeak();return}if(PN.read)PN.read();else toast("Open a day of a plan to hear it read")};
 function showPlans(){PN={b:null,i:null,read:null};$("#pnTitle").textContent="Reading plans";
-  const a=ls.get("planActive","");const card=x=>{const L=(ls.get("planDays."+x[0])||[]).length||30,d=planDone(x[0]).length;return `<button class="pbk" data-pb="${x[0]}"><b>${esc(x[1])}</b><small>${d?`${d} of ${L} days`:`${L} days · ${x[2]} chapter${x[2]>1?"s":""}`}</small>${d?`<div class="pbar"><i style="width:${Math.round(d/L*100)}%"></i></div>`:""}</button>`};
+  const a=ls.get("planActive","");const card=x=>{const L=(ls.get("planDays."+x[0])||[]).length||30,d=planDone(x[0]).length;const gi=bookGenre(B.findIndex(y=>y[0]===x[0]));return `<button class="pbk" data-pb="${x[0]}" style="--g1:${gi[3]};--g2:${gi[4]}">${d?`<span class="pring">${artRing(d/L,30)}</span>`:""}<b>${esc(x[1])}</b><small>${d?`${d} of ${L} days`:`${L} days · ${x[2]} chapter${x[2]>1?"s":""}`}</small>${d?`<div class="pbar"><i style="width:${Math.round(d/L*100)}%"></i></div>`:""}</button>`};
   const feat=["JHN","PSA","PRO","ROM","MRK","GEN","PHP","JAS"];
   $("#pnBody").innerHTML=`<button class="item" id="pnYear" style="margin-bottom:16px"><b>${ic("cal")}Bible in a year</b><p>The whole Bible, Genesis to Revelation, in 365 days, with a short lesson each day</p></button><p>Or pick any book and read it in 30 days. Each day has the reading, an in-depth study, and you can have both read aloud to you.</p>
   ${a?`<button class="big" id="pnCont" style="margin:4px 0 16px">${esc(planContinueText())}</button>`:""}
   <h3>Popular to start with</h3><div class="pgrid">${feat.map(id=>card(bk(id))).join("")}</div>
   <h3>Old Testament</h3><div class="pgrid">${B.slice(0,39).map(card).join("")}</div>
   <h3>New Testament</h3><div class="pgrid">${B.slice(39).map(card).join("")}</div>`;
-  $("#pnYear").onclick=()=>showYear();
+  try{artDecorate($("#pnBody"))}catch{}$("#pnYear").onclick=()=>showYear();
   if(a)$("#pnCont").onclick=()=>showPlan(a);
   $$("#pnBody [data-pb]").forEach(x=>x.onclick=()=>showPlan(x.dataset.pb));
   openSheet("planSheet");$("#planSheet").scrollTop=0}
@@ -1374,6 +1407,7 @@ function showGuide(open){PN={b:null,i:0,read:()=>{if(speaking||PAUSE.on){stopSpe
   openSheet("planSheet");$("#planSheet").scrollTop=0;
   $$("#pnBody .gdl").forEach(b=>b.onclick=()=>{if(speaking||PAUSE.on){stopSpeak();return}const x=G[+b.dataset.i];speakText(x.t+". ... "+x.p.map(t=>t.replace(/^- /,"")).join(" ... "))})}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#aaGuide")){closeSheets();setTimeout(()=>showGuide(),250)}});
+function dropCap(t){const m=String(t).match(/^([\s"'“‘(\[]*)([A-Za-z])/);if(!m)return esc(t);return esc(m[1])+`<span class="dc">${m[2]}</span>`+esc(String(t).slice(m[0].length))}
 const VOTD_SYS=`You are a warm, wise Bible teacher explaining one Bible verse in a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write a couple of rich paragraphs (about 300-420 words in 3 or 4 short paragraphs, no headings, no bullets, no tables): first what the verse means in its setting, then what God is saying to us through it and what the Bible as a whole means by it, then how to apply it to our lives today: how to live it out, find joy and peace in it, and take it to heart as a word from God for our souls. Speak warmly and personally to the reader. Never invent quotes from anyone.`;
 async function showVotdStudy(b,c,v,t,ref){PN={b:null,i:0,read:null};
   $("#pnTitle").textContent="Verse study";
