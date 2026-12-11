@@ -2087,6 +2087,7 @@ function showSleep(){
   <div id="slStories"></div>
   <div class="row"><label for="slStyle">Music</label><select id="slStyle"><option value="sleepy">Sleepy piano</option><option value="acoustic">Acoustic guitar</option><option value="heavenly">Heavenly choir</option><option value="angels">Angels praising</option><option value="waves">Lapping waves only</option><option value="dreamy">Dreamy piano and guitar</option><option value="none">No music</option></select></div>
   <div class="row"><label for="slSpeak">Read the verses softly</label><input type="checkbox" id="slSpeak" style="width:26px;height:26px;accent-color:var(--gold)"></div>
+  <div class="row"><label for="slVoice">Narrator</label><div style="display:flex;gap:8px;align-items:center;flex:1;justify-content:flex-end;min-width:0"><select id="slVoice" style="min-width:0;flex:1;max-width:300px;font-size:15px;padding-left:12px;padding-right:28px">${$("#aiVoiceSel").innerHTML}</select><button class="lbtn" id="slVoiceHear" aria-label="Hear this voice" style="margin:0;padding:0;width:48px;min-width:48px;height:48px;min-height:48px;display:grid;place-items:center;border-radius:50%">${ic("spk",20)}</button></div></div>
   <div class="row"><label>Sleep timer</label><div class="seg" id="slMins" style="margin:0;max-width:62%;flex:1">${[15,30,45,60].map(m=>`<button data-m="${m}" class="${m===mins?"on":""}">${m}m</button>`).join("")}</div></div>
   <div class="sl-ctl"><label>Reading speed <span id="slRateV"></span><input type="range" id="slRate" min="0.4" max="1.1" step="0.05"></label><label>Pause between verses <span id="slGapV"></span><input type="range" id="slGap" min="5" max="60" step="1"></label></div>
   <button class="sl-start" id="slGo">Begin</button>
@@ -2096,6 +2097,9 @@ function showSleep(){
   $("#slSpeak").onchange=e=>ls.set("slSpeak",e.target.checked);
   $$("#slMins button").forEach(b=>b.onclick=()=>{ls.set("slMins",+b.dataset.m);$$("#slMins button").forEach(x=>x.classList.toggle("on",x===b))});
   wireSleepCtl();
+  {const sv=$("#slVoice");sv.value=ls.get("aiVoice","Algieba");
+   sv.onchange=()=>{ls.set("aiVoice",sv.value);const av=$("#aiVoiceSel");if(av)av.value=sv.value;if(sv.value!=="off"&&!ls.get("aikey",""))toast("Add your free Gemini key to use the natural voices");else toast("Narrator: "+sv.options[sv.selectedIndex].text)};
+   $("#slVoiceHear").onclick=()=>{if(speaking||PAUSE.on){stopSpeak();return}speakText("Come to me, all you who are weary and burdened, and I will give you rest. Sleep in peace tonight.")}}
   const tv=tonightVerses();getPassage(tv[0],S.tr).then(t=>{const e=$("#slHeroV");if(e)e.textContent=`"${t}" (${tv[0]})`}).catch(()=>{});
   const paintMode=()=>{const md=ls.get("slMode","verses");$$("#slMode button").forEach(b=>b.classList.toggle("on",b.dataset.md===md));
     const L=window.STORIES||[];const sel=ls.get("slStory",L[nightNum()%L.length]?L[nightNum()%L.length].id:"");
