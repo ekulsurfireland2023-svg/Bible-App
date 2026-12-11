@@ -1014,11 +1014,11 @@ function cycleSpd(){const i=SPDS.findIndex(x=>x[0]===spd());setSpd(SPDS[(i+SPDS.
 function bufWav(buf){const d=buf.getChannelData(0),n=d.length,r=buf.sampleRate,a=new ArrayBuffer(44+n*2),v=new DataView(a);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
   for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d[i]*1.1));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([a],{type:"audio/wav"})}
-function aivPlayBuf(buf){return new Promise(res=>{const c=MUS.ctx;c.resume&&c.resume();const s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1.15;s.connect(g);g.connect(c.destination);AIV.src=s;s.onended=()=>{if(AIV.src===s)AIV.src=null;res()};s.start()})}
+function aivPlayBuf(buf){return new Promise(res=>{const c=MUS.ctx;c.resume&&c.resume();const s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1.15;s.connect(g);g.connect(c.destination);AIV.src=s;s.onended=()=>{if(AIV.src===s)AIV.src=null;res()};s.start();AIV.pos={ctx:c,t0:c.currentTime,dur:buf.duration}})}
 function aivPlay(buf){const r=spd();if(r>=.99)return aivPlayBuf(buf);
   return new Promise(res=>{let url;try{url=URL.createObjectURL(bufWav(buf))}catch{return aivPlayBuf(buf).then(res)}
     const el=new Audio(url);el.preservesPitch=true;el.webkitPreservesPitch=true;el.mozPreservesPitch=true;el.playbackRate=r;el.defaultPlaybackRate=r;
-    AIV.el=el;AIV.src={stop(){try{el.pause()}catch{}fin()}};let done=false;
+    AIV.el=el;AIV.pos={el,dur:buf.duration};AIV.src={stop(){try{el.pause()}catch{}fin()}};let done=false;
     const fin=()=>{if(done)return;done=true;if(AIV.el===el)AIV.el=null;if(AIV.src&&AIV.src.__el===el)AIV.src=null;try{URL.revokeObjectURL(url)}catch{}res()};AIV.src.__el=el;
     el.onended=fin;el.onerror=()=>{if(done)return;done=true;AIV.el=null;AIV.src=null;aivPlayBuf(buf).then(res)};
     const p=el.play();if(p&&p.catch)p.catch(()=>{if(done)return;done=true;AIV.el=null;AIV.src=null;aivPlayBuf(buf).then(res)})})}
@@ -1026,10 +1026,18 @@ async function aivSpeak(text,run,voice){if(aivAllDead()){aivQuotaToast();return 
   const cs=chunks(text,2400,380);let i=0;
   try{let next=aivFetch(cs[0],voice);
     for(i=0;i<cs.length;i++){const buf=await next;if(run!==speakRun)return "";next=i+1<cs.length?aivFetch(cs[i+1],voice):null;if(next)next.catch(()=>{});
-      try{window.__aivChunk&&window.__aivChunk(i,buf.duration,cs.length)}catch{}
+      AIV.ck={i,cs};AIV.pos=null;try{window.__aivChunk&&window.__aivChunk(i,buf.duration,cs.length)}catch{}
       await aivPlay(buf);if(run!==speakRun)return ""}
     return ""}
   catch(e){if(run!==speakRun)return "";if(e.quota)aivQuotaToast();else toast("Natural voice unavailable right now, using the phone voice");return cs.slice(i).join(" ")}}
+function aivProgress(){const ck=AIV.ck,p=AIV.pos;if(!ck||!p)return -1;let f=0;
+  if(p.el){const d=p.el.duration&&isFinite(p.el.duration)?p.el.duration:p.dur/(p.el.playbackRate||1);f=d?p.el.currentTime/(p.el.duration&&isFinite(p.el.duration)?p.el.duration:p.dur):0}
+  else f=(p.ctx.currentTime-p.t0)/p.dur;f=Math.max(0,Math.min(1,f));
+  let off=0;for(let k=0;k<ck.i;k++)off+=ck.cs[k].length+1;return off+f*ck.cs[ck.i].length}
+function syncText(parts,sepLen,onPart){/* follows the real audio position; returns a stop function */
+  const starts=[];let a=0;parts.forEach(pt=>{starts.push(a);a+=pt.length+sepLen});let cur=0;
+  const iv=setInterval(()=>{const pos=aivProgress();if(pos<0)return;let k=0;for(let j=0;j<starts.length;j++)if(pos>=starts[j]+6)k=j;if(k!==cur){cur=k;try{onPart(k)}catch{}}},250);
+  return ()=>{clearInterval(iv);AIV.ck=null;AIV.pos=null}}
 const PAUSE={on:false};
 async function holdPause(){while(PAUSE.on)await new Promise(r=>setTimeout(r,250))}
 function pauseSpeak(){if(PAUSE.on)return;PAUSE.on=true;if(AIV.el){try{AIV.el.pause()}catch{}}try{MUS.ctx&&MUS.ctx.suspend()}catch{}const T=ttsNative();if(T&&!AIV.src){try{T.stop()}catch{}}if(window.speechSynthesis){try{speechSynthesis.pause()}catch{}}paintPlayer()}
@@ -2138,11 +2146,12 @@ async function startSleep(){
     let gi=0;const nextGi=()=>{const k=SLP.jump;SLP.jump=null;return k==="start"?0:k==="back"?Math.max(0,gi-1):gi+1};
     while(gi<groups.length){const grp=groups[gi];if(!SLP.on||run!==SLP.run)return;await holdPause();if(SLP.jump){gi=nextGi();continue}
       const para=grp[grp.length-1],breathe=para.startsWith("~"),parts=grp.map(x=>x.replace(/^~/,"")),txt=parts.join(" ... ");
-      if(grp.length>1){const tot=txt.length;window.__aivChunk=(ci,dur)=>{if(ci!==0)return;let acc=parts[0].length+5;parts.slice(1).forEach(pt=>{const at=acc/tot*dur*1000;acc+=pt.length+5;setTimeout(()=>{const e=$("#slV");if(e&&SLP.on&&run===SLP.run){e.textContent=pt}},at)})}}
+      let unsync=()=>{};
       const v=$("#slV"),r=$("#slR");if(!v)return;
       v.classList.remove("show");await wait(1500);v.textContent=parts[0];r.textContent=st.t;v.classList.add("show");await wait(800);
       if(!SLP.on||run!==SLP.run)return;if(SLP.jump){gi=nextGi();continue}
-      window.__rateOverride=ls.get("slRate",.62);await speakText(txt);window.__rateOverride=0;window.__aivChunk=null;
+      if(grp.length>1)unsync=syncText(parts,5,k=>{const e=$("#slV");if(e&&SLP.on&&run===SLP.run)e.textContent=parts[k]});
+      window.__rateOverride=ls.get("slRate",.62);await speakText(txt);unsync();window.__rateOverride=0;window.__aivChunk=null;
       if(SLP.jump){gi=nextGi();continue}
       await waitGap(run,breathe?ls.get("stGap",10)*1500:0);if(SLP.jump){gi=nextGi();continue}gi++}
     if(!SLP.on||run!==SLP.run)return;
@@ -2157,9 +2166,9 @@ async function startSleep(){
       v.classList.remove("show");r.classList.remove("show");await wait(3000);await holdPause();if(!SLP.on||run!==SLP.run)break;
       v.textContent=grp[0][1];r.textContent=grp[0][0];v.classList.add("show");r.classList.add("show");
       const parts=grp.map(([rf,t])=>t+". "+spokenRef(rf)),txt=parts.join(" ... ... "),tot=txt.length;
-      window.__aivChunk=(ci,dur)=>{if(ci!==0)return;let acc=parts[0].length+9;grp.slice(1).forEach(([rf,t],k)=>{const at=acc/tot*dur*1000;acc+=parts[k+1].length+9;setTimeout(()=>{const e=$("#slV"),f=$("#slR");if(e&&SLP.on&&run===SLP.run){e.classList.remove("show");setTimeout(()=>{e.textContent=t;f.textContent=rf;e.classList.add("show")},900)}},at)})};
+      const unsyncV=syncText(parts,9,k=>{const e=$("#slV"),f=$("#slR");if(!e||!SLP.on||run!==SLP.run)return;e.classList.remove("show");setTimeout(()=>{e.textContent=grp[k][1];f.textContent=grp[k][0];e.classList.add("show")},700)});
       await wait(2500);await holdPause();if(!SLP.on||run!==SLP.run)break;
-      window.__rateOverride=ls.get("slRate",.62);await speakText(txt);window.__rateOverride=0;window.__aivChunk=null;await waitGap(run,0);continue}
+      window.__rateOverride=ls.get("slRate",.62);await speakText(txt);unsyncV();window.__rateOverride=0;window.__aivChunk=null;await waitGap(run,0);continue}
     const ref=order[i%order.length];i++;let t="";
     try{t=await getPassage(ref,S.tr)}catch{continue}
     const v=$("#slV"),r=$("#slR");if(!v)break;
