@@ -576,6 +576,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 .dc{float:left;font:600 3.6em/.8 Literata,Georgia,serif;margin:.08em .12em 0 0;color:var(--gold);background:linear-gradient(180deg,var(--gold2,var(--gold)),var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-top:.04em}
 [data-theme=easy] .dc,[data-theme=paper] .dc,[data-theme=white] .dc{-webkit-text-fill-color:currentColor;color:#9a7536}
 @media (prefers-reduced-motion:reduce){.sky .wv1,.sky .wv2,.sky .wv3,.sky .tw,.sky .cl,.sky .cl2{animation:none}}
+.musPick{margin:12px 0 4px}.musPick span{display:block;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}.musPick div{display:flex;flex-wrap:wrap;gap:8px}.musPick button{font:500 14px Inter,sans-serif;padding:8px 13px;border-radius:999px;border:1px solid rgba(212,175,55,.35);background:rgba(255,255,255,.04);color:inherit}.musPick button.on{background:var(--gold);color:#1a1408;border-color:var(--gold);box-shadow:0 0 12px var(--glow)}
 </style>
 </head>
 <body>
@@ -1504,7 +1505,7 @@ $("#tStop").onclick=talkEnd;
 /* surfing with God */
 function sfSpeech(p){return `${p.h}. ${p.sub}. ... ${p.body.join(" ... ")} ... Let's pray. ${p.pray}`}
 let SFMUS="acoustic";
-function sfListen(text){if(speaking||PAUSE.on)stopSpeak();if(typeof SLP!=="undefined"&&SLP.on)endSleep(true);if(!MUS.on){const prev=ls.get("musStyle","dreamy");ls.set("musStyle",SFMUS);startMusic(true);ls.set("musStyle",prev);try{if(SFMUS==="acoustic"&&typeof wavesStart==="function"&&!WAVES)wavesStart()}catch{}}speakText(text)}
+function sfListen(text){if(speaking||PAUSE.on)stopSpeak();if(typeof SLP!=="undefined"&&SLP.on)endSleep(true);if(!MUS.on&&SFMUS!=="off"){const prev=ls.get("musStyle","dreamy");ls.set("musStyle",SFMUS);startMusic(true);ls.set("musStyle",prev);try{if(SFMUS==="acoustic"&&typeof wavesStart==="function"&&!WAVES)wavesStart()}catch{}}speakText(text)}
 function showSurf(go){showDev(window.SURFDEV,"sea","acoustic","What Billy Graham said about creation",go)}
 function showTruth(go){showDev(window.TRUTHDEV,"rays","heavenly","What Billy Graham preached about the truth",go)}
 function showGospel(go){showDev(window.GOSPELDEV,"dawn","heavenly","How Billy Graham shared the gospel",go);
@@ -1514,11 +1515,12 @@ function showGospel(go){showDev(window.GOSPELDEV,"dawn","heavenly","How Billy Gr
   $("#gsCard").onclick=async()=>{let t="For God so loved the world that He gave His one and only Son, that everyone who believes in Him shall not perish but have eternal life.";try{t=await getPassage("John 3:16",S.tr)}catch{}openMaker(t,"John 3:16")}}
 function showXmas(go){showDev(window.XMASDEV,"stars","heavenly","What Billy Graham preached about Christmas",go)}
 function showDev(D,scene,music,bgTitle,go){
-  if(!D)return;SFMUS=music;
+  if(!D)return;SFMUS=ls.get("devMus_"+D.id,music);
   $("#dyTitle").textContent=D.title;
   $("#dyBody").innerHTML=`<div class="sfhero"><canvas id="sfC"></canvas><div><h2>${esc(D.title)}</h2><p>${esc(D.sub)}</p></div></div>
   ${D.intro.map(t=>`<p>${esc(t)}</p>`).join("")}
   <button class="big" id="sfAll">${ic("spk",17)}Read aloud: the whole section</button>
+  <div class="musPick"><span>Background music while she reads</span><div>${[["off","Off"],["acoustic","Acoustic guitar"],["angels","Angels praising"],["heavenly","Heavenly choir"],["sleepy","Sleepy piano"],["dreamy","Piano and guitar"],["waves","Waves only"]].map(([k,n])=>`<button data-mus="${k}" class="${SFMUS===k?"on":""}">${n}</button>`).join("")}</div></div>
   <div class="toc" style="margin-top:14px">${D.parts.map((p,i)=>`<button data-go="sf-${p.id}">${i+1}. ${esc(p.h)}</button>`).join("")}<button data-go="sf-bg">Billy Graham</button></div>
   ${D.parts.map((p,i)=>`<div class="sfpart"><h3 id="sf-${p.id}">${i+1}. ${esc(p.h)}</h3><p class="sub">${esc(p.sub)}</p><button class="lbtn" data-sf="${i}">${ic("spk",17)}Listen to this part</button>
     ${p.body.map(t=>`<p>${esc(t)}</p>`).join("")}
@@ -1531,6 +1533,9 @@ function showDev(D,scene,music,bgTitle,go){
   const c=$("#sfC");requestAnimationFrame(()=>{const r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;SCENES[scene].d(c.getContext("2d"),c.width,c.height)});
   $$("#dyBody [data-go]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
   $$("#dyBody [data-sf]").forEach(b=>b.onclick=()=>sfListen(sfSpeech(D.parts[+b.dataset.sf])));
+  $$("#dyBody [data-mus]").forEach(b=>b.onclick=()=>{SFMUS=b.dataset.mus;ls.set("devMus_"+D.id,SFMUS);$$("#dyBody [data-mus]").forEach(x=>x.classList.toggle("on",x===b));
+    if(SFMUS==="off"){stopMusic();try{wavesStop()}catch{}return}
+    const was=MUS.on;if(was){stopMusic();try{wavesStop()}catch{}}setTimeout(()=>{const prev=ls.get("musStyle","dreamy");ls.set("musStyle",SFMUS);startMusic(true);ls.set("musStyle",prev)},was?350:0)});
   $("#sfAll").onclick=()=>sfListen([D.title+". "+D.sub+".",...D.intro,...D.parts.map(sfSpeech),bgTitle+". "+D.bg,"A blessing. "+D.blessing].join(" ... "));
   $("#sfBless").onclick=()=>sfListen(D.blessing);DAYREAD=()=>$("#sfAll").click();
   openSheet("daySheet");$("#daySheet").scrollTop=0;
