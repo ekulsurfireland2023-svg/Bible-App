@@ -995,20 +995,32 @@ function aiVoice(){if(window.__phoneOnly)return "off";const v=ls.get("aiVoice","
 /* own natural voices (Kokoro): free, unlimited, no key, made on this phone */
 const isOwnV=v=>/^k:/.test(v||"");
 if(!ls.get("ownVoiceMig",false)){ls.set("ownVoiceMig",true);ls.set("aiVoice","k:bm_george")}
-const KOK={tts:null,p:null};
+const KOK={w:null,p:null,n:0,cb:new Map(),ready:false};
+const KOK_SRC=`const ID="onnx-community/Kokoro-82M-v1.0-ONNX";let L=null,Q=Promise.resolve();
+function load(mob){if(L)return L;L=(async()=>{let m;try{m=await import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js")}catch(e){m=await import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm")}
+ const gpu=!!(self.navigator&&self.navigator.gpu)&&!mob,f={};
+ const o={dtype:gpu?"fp32":"q8",device:gpu?"webgpu":"wasm",progress_callback:e=>{if(e.status==="progress"&&e.total){f[e.file]=[e.loaded,e.total];let l=0,t=0;for(const k in f){l+=f[k][0];t+=f[k][1]}postMessage({t:"prog",l,tot:t})}}};
+ try{return await m.KokoroTTS.from_pretrained(ID,o)}catch(e){if(!gpu)throw e;o.dtype="q8";o.device="wasm";return await m.KokoroTTS.from_pretrained(ID,o)}})();L.catch(()=>{L=null});return L}
+onmessage=e=>{const d=e.data;Q=Q.then(async()=>{try{const x=await load(d.mob);
+ if(d.t==="load"){postMessage({t:"ok",id:d.id});return}
+ const a=await x.generate(d.text,{voice:d.voice,speed:1});const au=new Float32Array(a.audio);postMessage({t:"ok",id:d.id,au,sr:a.sampling_rate||24000},[au.buffer])}
+ catch(err){postMessage({t:"err",id:d.id,msg:String(err&&err.message||err)})}})};`;
+function kokCall(msg){return new Promise((res,rej)=>{const id=++KOK.n;KOK.cb.set(id,{res,rej});KOK.w.postMessage(Object.assign({id,mob:/Android|iPhone|iPad/i.test(navigator.userAgent)},msg))})}
 function kokLoad(){if(KOK.p)return KOK.p;
-  KOK.p=(async()=>{let mod;try{mod=await import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js")}catch{mod=await import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm")}
-    const mob=/Android|iPhone|iPad/i.test(navigator.userAgent),gpu=!!navigator.gpu&&!mob;const files={};let shown=0;
-    const opts={dtype:gpu?"fp32":"q8",device:gpu?"webgpu":"wasm",progress_callback:e=>{if(e.status==="progress"&&e.total){files[e.file]=[e.loaded,e.total];let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1]}
-      const pc=Math.floor(l/t*100);if(t>5e6&&pc>=shown+20&&pc<100){shown=pc;toast("Setting up your natural voice (first time only): "+pc+"%")}}}};
-    if(!ls.get("kokReady",false))toast("Setting up your natural voice. This happens once and takes a minute.");
-    try{KOK.tts=await mod.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",opts)}
-    catch(e){if(!gpu)throw e;opts.dtype="q8";opts.device="wasm";KOK.tts=await mod.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",opts)}
+  KOK.p=(async()=>{
+    if(!KOK.w){KOK.w=new Worker(URL.createObjectURL(new Blob([KOK_SRC],{type:"text/javascript"})),{type:"module"});let shown=-10;
+      KOK.w.onmessage=e=>{const d=e.data;if(d.t==="prog"){if(d.tot>5e6&&!KOK.ready){const pc=Math.floor(d.l/d.tot*100);if(pc>=shown+10&&pc<100){shown=pc;toast("Getting your natural voice ready (first time only): "+pc+"%")}}return}
+        const c=KOK.cb.get(d.id);if(!c)return;KOK.cb.delete(d.id);d.t==="ok"?c.res(d):c.rej(new Error(d.msg||"voice error"))};
+      KOK.w.onerror=e=>{const err=new Error("voice engine failed");KOK.cb.forEach(c=>c.rej(err));KOK.cb.clear();try{KOK.w.terminate()}catch{}KOK.w=null;KOK.p=null}}
+    if(!ls.get("kokReady",false))toast("Getting your natural voice ready. This happens once and takes a minute or two on Wi-Fi.");
+    await kokCall({t:"load"});KOK.ready=true;
     if(!ls.get("kokReady",false)){ls.set("kokReady",true);toast("Your natural voice is ready")}
-    return KOK.tts})();
+    return true})();
   KOK.p.catch(()=>{KOK.p=null});return KOK.p}
-async function kokGen(text,voice){const tts=await kokLoad();const a=await tts.generate(text,{voice:voice.slice(2),speed:1});
-  const c=MUS.ctx,d=a.audio,sr=a.sampling_rate||24000,buf=c.createBuffer(1,d.length,sr);buf.getChannelData(0).set(d);return buf}
+async function kokGen(text,voice){await kokLoad();const r=await kokCall({t:"gen",text,voice:voice.slice(2)});
+  const c=MUS.ctx,buf=c.createBuffer(1,r.au.length,r.sr);buf.getChannelData(0).set(r.au);return buf}
+/* warm the voice up in the background once it has been downloaded before, so Listen starts quickly */
+setTimeout(()=>{try{if(isOwnV(ls.get("aiVoice","k:bm_george"))&&ls.get("kokReady",false))kokLoad().catch(()=>{})}catch{}},4000);
 function paceStyle(){const r=window.__rateOverride||ls.get("rate",.75);return r<.6?"Read very slowly, softly and peacefully, like a calm late-night Bible reading, with gentle pauses between sentences":r<.85?"Read slowly, warmly and reverently, like a gentle audiobook narrator reading Scripture":r<1.05?"Read warmly and naturally at a relaxed pace":"Read warmly at a natural, steady pace"}
 function b64bytes(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 async function aivDecode(bytes,mime){const c=MUS.ctx;
