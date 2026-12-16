@@ -581,6 +581,8 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 .setH{margin:22px 0 4px;font:600 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--gold,#e8c27a)}
 #setSheet .setH:first-of-type{margin-top:6px}
 .nv-reading{background:color-mix(in srgb,var(--gold,#e8c27a) 16%,transparent);border-radius:6px;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold,#e8c27a) 16%,transparent);transition:background .4s}
+.rplayer{background:color-mix(in srgb,var(--bg) 80%,var(--card))!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body.bar-open #fab{display:none!important}
 </style>
 </head>
 <body>
@@ -1577,6 +1579,10 @@ function showGuide(open){PN={b:null,i:0,read:()=>{if(speaking||PAUSE.on){stopSpe
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#aaGuide")){closeSheets();setTimeout(()=>showGuide(),250)}});
 function dropCap(t){const m=String(t).match(/^([\s"'“‘(\[]*)([A-Za-z])/);if(!m)return esc(t);return esc(m[1])+`<span class="dc">${m[2]}</span>`+esc(String(t).slice(m[0].length))}
 const STORY_SYS=`You are a gifted Christian storyteller writing a spoken story for a Bible app, from a warm evangelical, born-again perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). The story is read aloud slowly and should last 15 to 20 minutes: write about 2,000 to 2,400 words. Structure: begin gently, inviting the listener to settle in; then retell one real Bible story that fits the topic, vividly and accurately (sights, sounds, feelings), without inventing events that contradict Scripture; weave in the key verses naturally, quoting them with their references; then turn to the listener personally and warmly, showing what the Bible says about this struggle, how much God loves them, that He sees them and is with them, how Jesus can change their life, and simple ways to hand it to God and trust Him; end with a short heartfelt prayer and a word of peace. Write in flowing paragraphs only: no headings, no bullet points, no lists, no markdown, no emojis. Never invent quotes from real people.`;
+/* keep the read-aloud player above the verse bar when both are showing */
+(function(){const fit=()=>{const bar=document.getElementById("bar"),pl=document.querySelector(".rplayer");if(!pl)return;
+  document.body.classList.toggle("bar-open",!!(bar&&bar.classList.contains("open")));if(bar&&bar.classList.contains("open")){const r=bar.getBoundingClientRect();if(r.height){pl.style.bottom=(window.innerHeight-r.top+10)+"px";return}}pl.style.bottom=""};
+  const go=()=>{const bar=document.getElementById("bar");if(!bar){setTimeout(go,500);return}new MutationObserver(()=>requestAnimationFrame(fit)).observe(bar,{attributes:true,attributeFilter:["class","style"]});addEventListener("resize",fit);fit()};go();window.fitPlayer=fit})();
 const VOTD_SYS=`You are a warm, wise Bible teacher explaining one Bible verse in a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write a couple of rich paragraphs (about 300-420 words in 3 or 4 short paragraphs, no headings, no bullets, no tables): first what the verse means in its setting, then what God is saying to us through it and what the Bible as a whole means by it, then how to apply it to our lives today: how to live it out, find joy and peace in it, and take it to heart as a word from God for our souls. Speak warmly and personally to the reader. Never invent quotes from anyone.`;
 async function showVotdStudy(b,c,v,t,ref){PN={b:null,i:0,read:null};
   $("#pnTitle").textContent="Verse study";
