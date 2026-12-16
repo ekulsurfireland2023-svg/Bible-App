@@ -246,6 +246,13 @@ public class NaturalVoicePlugin extends Plugin {
         call.resolve();
     }
 
+    @PluginMethod
+    public void version(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("v", 2);
+        call.resolve(r);
+    }
+
     /* why the app last closed (Android 11+), so a crash can be reported and fixed */
     @PluginMethod
     public void lastExit(PluginCall call) {

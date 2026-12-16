@@ -992,7 +992,7 @@ function setSpeakIcon(on){setTimeout(paintPlayer,0);const b=$("#speakBtn");if(b)
 /* natural AI voice (Gemini TTS) */
 const AIV_MODELS=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-3.1-flash-tts","gemini-3.1-flash-tts-preview","gemini-2.5-flash-preview-tts","gemini-2.5-pro-preview-tts"];
 const AIV={model:null,src:null,cache:new Map()};
-function aiVoice(){try{if(ttsNative()&&!ls.get("sysMig3",false)){ls.set("sysMig3",true);ls.set("aiVoice","sys");const a=document.getElementById("aiVoiceSel");if(a)a.value="sys"}else if(ttsNative()&&!NVP()&&!ls.get("sysMig2",false)){ls.set("sysMig2",true);ls.set("aiVoice","sys");const a=document.getElementById("aiVoiceSel");if(a)a.value="sys"}}catch{}if(/^nv:/.test(ls.get("aiVoice",""))&&!window.__phoneOnly&&window.__nvTest)return "nv";if(/^nv:/.test(ls.get("aiVoice","")))return "off";if(window.__phoneOnly)return "off";const v=ls.get("aiVoice","k:bm_george");if(v==="sys")return "off";if(isOwnV(v))return v;return ls.get("aikey","")?v:"off"}
+function aiVoice(){try{if(ttsNative()&&!ls.get("sysMig3",false)){ls.set("sysMig3",true);ls.set("aiVoice","sys");const a=document.getElementById("aiVoiceSel");if(a)a.value="sys"}else if(ttsNative()&&!NVP()&&!ls.get("sysMig2",false)){ls.set("sysMig2",true);ls.set("aiVoice","sys");const a=document.getElementById("aiVoiceSel");if(a)a.value="sys"}}catch{}if(/^nv:/.test(ls.get("aiVoice",""))&&!window.__phoneOnly&&(NVOK||window.__nvTest))return "nv";if(/^nv:/.test(ls.get("aiVoice","")))return "off";if(window.__phoneOnly)return "off";const v=ls.get("aiVoice","k:bm_george");if(v==="sys")return "off";if(isOwnV(v))return v;return ls.get("aikey","")?v:"off"}
 /* own natural voices (Kokoro): free, unlimited, no key, made on this phone */
 const isOwnV=v=>/^k:/.test(v||"");
 /* "sys": the phone's own natural voice engine (VoxSherpa TTS: Kokoro and Piper voices running natively, free, unlimited) */
@@ -1000,7 +1000,8 @@ const sysV=()=>!!ttsNative()&&ls.get("aiVoice","")==="sys";
 /* the app's own built-in natural voice engine (Android app, NaturalVoicePlugin) */
 function NVP(){const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.NaturalVoice||null}
 const nvSid=()=>{const v=ls.get("aiVoice","");return /^nv:\d+$/.test(v)?+v.slice(3):null};
-let NVREADY=false;
+let NVREADY=false,NVOK=false;
+setTimeout(()=>{try{const N=NVP();if(N&&N.version)N.version().then(r=>{if(r&&r.v>=2){NVOK=true;if(!ls.get("nvMig2",false)){ls.set("nvMig2",true);ls.set("aiVoice","nv:9");const a=document.getElementById("aiVoiceSel");if(a)a.value="nv:9"}}}).catch(()=>{})}catch{}},300);
 setTimeout(()=>{try{const N=NVP();if(!N||!N.lastExit)return;
   N.lastExit().then(r=>{if(!r||!r.time||Date.now()-r.time>20*60e3||ls.get("nvSeenExit",0)===r.time)return;
     const m={2:"stopped by a system signal",3:"phone ran low on memory",4:"Java error",5:"native crash in the voice engine",6:"app froze (not responding)",9:"system killed it"};
@@ -1172,7 +1173,7 @@ async function speakText(text){
   if(ls.get("musRead",true)&&!MUS.on&&!(typeof SLP!=="undefined"&&SLP.on))startMusic(true);
   const T=ttsNative();let nv=aiVoice();
   if(nv==="nv"){const NV=NVP(),sid=nvSid();
-    if(NV&&sid!==null&&ls.get("nvBroken",0)!==APP_BUILD){try{if(!NVREADY){toast("Getting your voice ready…");ls.set("nvLoading",APP_BUILD);await NV.init();ls.set("nvLoading",0);NVREADY=true}if(run!==speakRun)return;
+    if(NV&&sid!==null&&(NVOK||ls.get("nvBroken",0)!==APP_BUILD)){try{if(!NVREADY){toast("Getting your voice ready…");ls.set("nvLoading",APP_BUILD);await NV.init();ls.set("nvLoading",0);NVREADY=true}if(run!==speakRun)return;
         await NV.speak({text,sid,speed:Math.max(.5,Math.min(1.6,((window.__rateOverride||ls.get("rate",.75))/.75)*spd()))})}
       catch(e){if(run===speakRun)toast("Voice problem: "+((e&&e.message)||e))}
       if(run===speakRun){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic()}return}
