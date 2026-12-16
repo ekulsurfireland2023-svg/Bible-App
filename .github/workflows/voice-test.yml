@@ -25,12 +25,14 @@ jobs:
           {
             echo "== download"; curl -fsSL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-en-v0_19.tar.bz2 | tar xj; ls -la kokoro-en-v0_19
             echo "== install"; pip install -q sherpa-onnx==1.13.2 onnx onnxruntime soundfile 2>&1 | tail -5; pip list 2>/dev/null | grep -i -E "sherpa|onnx"
-            echo "== quantize"; python tools/voice-test/test.py quantize 2>&1 | tail -8
             echo "== fp32"; python tools/voice-test/test.py model.onnx 2>&1 | tail -8
-            echo "== int8"; python tools/voice-test/test.py model.int8.onnx 2>&1 | tail -8
           } > out/results.txt 2>&1
-          ffmpeg -loglevel error -y -i out-model.int8.onnx.wav -b:a 48k out/sample-int8.mp3
-          ffmpeg -loglevel error -y -i out-model.onnx.wav -b:a 48k out/sample-fp32.mp3
+          {
+            echo "== kokoro 1.0"; curl -fsSL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2 | tar xj; ls kokoro-multi-lang-v1_0
+            python tools/voice-test/samples.py 2>&1 | tail -20
+          } >> out/results.txt 2>&1
+          for f in v1-*.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 96k "out/${f%.wav}.mp3"; done
+          ffmpeg -loglevel error -y -i out-model.onnx.wav -b:a 96k out/v019-bm_george-current.mp3
           cat out/results.txt
           exit 0
       - name: Keep the int8 model for the app build
