@@ -578,6 +578,8 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 @media (prefers-reduced-motion:reduce){.sky .wv1,.sky .wv2,.sky .wv3,.sky .tw,.sky .cl,.sky .cl2{animation:none}}
 .musPick{margin:12px 0 4px}.musPick span{display:block;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}.musPick div{display:flex;flex-wrap:wrap;gap:8px}.musPick button{font:500 14px Inter,sans-serif;padding:8px 13px;border-radius:999px;border:1px solid rgba(212,175,55,.35);background:rgba(255,255,255,.04);color:inherit}.musPick button.on{background:var(--gold);color:#1a1408;border-color:var(--gold);box-shadow:0 0 12px var(--glow)}
 .tsbox{position:relative}.tsbox .msga{font-family:Literata,Georgia,serif;font-size:1.04em;line-height:1.75}.tsbox.clip{max-height:340px;overflow:hidden}.tsbox.clip:after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--bg))}
+.setH{margin:22px 0 4px;font:600 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--gold,#e8c27a)}
+#setSheet .setH:first-of-type{margin-top:6px}
 .nv-reading{background:color-mix(in srgb,var(--gold,#e8c27a) 16%,transparent);border-radius:6px;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold,#e8c27a) 16%,transparent);transition:background .4s}
 </style>
 </head>
@@ -610,7 +612,8 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 
 <!-- Settings sheet -->
 <section class="sheet" id="setSheet">
-  <div class="sh"><h2>Reading</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sh"><h2>Settings</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <h3 class="setH">Reading</h3>
   <div class="row"><label for="trSel">Translation</label>
     <select id="trSel">
       <option value="bsb">Berean Standard (modern, NIV-style)</option>
@@ -633,6 +636,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
   <div class="row"><label>Ask AI button</label><span class="note" style="margin:0;text-align:right">Press and drag it anywhere</span></div><button class="lbtn" id="fabReset" style="margin:0 0 10px">Put it back in the corner</button>
   <div id="keyAa"></div>
   <div id="ntAa"></div>
+  <h3 class="setH">Voice and speed</h3>
   <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><optgroup label="Built into this app · free, unlimited"><option value="nv1:26">George · British man, deep and steady</option><option value="nv1:25">Fable · British man, storyteller</option><option value="nv1:27">Lewis · British man, warm</option><option value="nv1:24">Daniel · British man, calm</option><option value="nv1:21">Emma · British woman, warm</option><option value="nv1:22">Isabella · British woman, bright</option><option value="nv1:20">Alice · British woman, crisp</option><option value="nv1:23">Lily · British woman, gentle</option><option value="nv1:3">Heart · American woman, most natural</option><option value="nv1:2">Bella · American woman, lively</option><option value="nv1:6">Nicole · American woman, soft</option><option value="nv1:16">Michael · American man, gentle</option><option value="nv1:14">Fenrir · American man, deep</option><option value="nv1:18">Puck · American man, upbeat</option></optgroup><option value="sys">Phone's own voice</option><optgroup label="Your own voices · free, unlimited"><option value="k:bm_george">George · British man, deep and steady (plays instantly)</option><option value="k:bm_fable">Fable · British man, storyteller</option><option value="k:bm_lewis">Lewis · British man, warm</option><option value="k:bm_daniel">Daniel · British man, calm</option><option value="k:am_michael">Michael · American man, gentle</option><option value="k:am_fenrir">Fenrir · American man, deep</option><option value="k:am_onyx">Onyx · American man, low</option><option value="k:bf_emma">Emma · British woman, warm</option><option value="k:bf_isabella">Isabella · British woman, bright</option><option value="k:af_heart">Heart · American woman, very natural</option><option value="k:af_bella">Bella · American woman, lively</option><option value="k:af_nicole">Nicole · American woman, soft</option></optgroup><optgroup label="Google voices · need your Gemini key"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option></optgroup><option value="off">Off (use the phone's voice)</option></select></div>
   <button class="lbtn" id="aivCheck" style="margin:0 0 6px">Check natural voice</button><div id="aivCheckOut" class="note" style="margin:0 0 8px"></div>
   <p class="note" id="nvNote" style="margin:-4px 0 12px">The built-in voices run on your phone in the Android app: no key, no account, no limit, and they work offline. If they don't appear to work, install the newest Bible.apk once.</p>
@@ -641,10 +645,12 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
   <div class="row"><label for="voiceSel">Pick a voice</label><select id="voiceSel"><option value="">Automatic</option></select></div>
   <div class="row"><label for="rateIn">Reading speed</label><div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end"><input type="range" id="rateIn" min="0.4" max="1.2" step="0.05" style="width:55%;accent-color:var(--gold)"><span id="rateVal" style="min-width:42px;text-align:right"></span></div></div>
   <button class="big" id="rateTest" style="margin-top:6px;background:var(--card);color:var(--gold);border:1px solid var(--line)">Test the voice</button>
+  <h3 class="setH">Music</h3>
   <div class="row"><label>Music style</label><select id="musStyleSel"><option value="acoustic">Acoustic guitar</option><option value="angels">Angels praising</option><option value="heavenly">Heavenly choir</option><option value="waves">Lapping waves only</option><option value="sleepy">Sleepy piano</option><option value="dreamy">Dreamy piano and guitar</option></select></div>
   <div class="row"><label for="wavesOn">Gentle waves</label><input type="checkbox" id="wavesOn" style="width:26px;height:26px;accent-color:var(--gold)"></div>
   <div class="row"><label for="musVol">Music volume</label><input type="range" id="musVol" min="0.02" max="0.5" step="0.02" style="width:55%;accent-color:var(--gold)"></div>
   <div class="row"><label for="musRead">Music with read aloud</label><input type="checkbox" id="musRead" style="width:26px;height:26px;accent-color:var(--gold)"></div>
+  <h3 class="setH">App</h3>
   <button class="lbtn" id="aaGuide" style="margin:6px 0 10px">How to use this app</button>
   <div class="row"><label>App version</label><span id="verTxt"></span></div>
   <button class="big" id="updBtn">Check for updates</button>
@@ -723,6 +729,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
   <button data-tab="help"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>Help</button>
   <button data-tab="sermons"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>Watch</button>
   <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
+  <button data-tab="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
 </nav>
 <button class="fab" id="fab" aria-label="Ask about any scripture"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg>Ask AI</button>
 <div class="tsz" id="tsz" aria-label="Text size"><button id="tszDn" aria-label="Smaller text">A<small>−</small></button><span></span><button id="tszUp" aria-label="Bigger text">A<small>+</small></button></div>
@@ -1236,10 +1243,10 @@ $("#castBg").onclick=e=>{if(e.target.id==="castBg")closeCast()};
 $("#castTest").onclick=()=>{closeCast();if(speaking||PAUSE.on)stopSpeak();if(!MUS.on){startMusic(true)}speakText("Peace be with you. If you can hear this on your speaker, you're all set.")};
 $("#plStop").onclick=()=>{stopSpeak();toast("Stopped")};
 /* sheets */
-function openSheet(id){document.body.classList.toggle("any-sheet",!!id);document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={planSheet:"home",daySheet:"home",booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
+function openSheet(id){document.body.classList.toggle("any-sheet",!!id);document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={planSheet:"home",daySheet:"home",booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons",setSheet:"settings"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function closeSheets(){openSheet(null)}
 $$("[data-close]").forEach(b=>b.onclick=closeSheets);
-$$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome();if(t==="help")showHelp();if(t==="sermons")showSermons()});
+$$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome();if(t==="help")showHelp();if(t==="sermons")showSermons();if(t==="settings"){if($("#setSheet").classList.contains("open"))closeSheets();else $("#aaBtn").click()}});
 $("#refBtn").onclick=showBooks;
 $("#aaBtn").onclick=()=>openSheet("setSheet");
 
