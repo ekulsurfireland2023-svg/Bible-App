@@ -114,7 +114,8 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee ../build.log | tail -60
           cp app/build/outputs/apk/debug/app-debug.apk ../Bible.apk
 
       - name: Package update for installed apps
@@ -130,3 +131,13 @@ jobs:
             Bible.apk
             web.zip
           make_latest: true
+
+      - name: Save the build log (readable by Claude)
+        if: always()
+        run: |
+          mkdir -p logs && cp build.log logs/ 2>/dev/null || echo "no gradle log" > logs/build.log
+          tail -c 200000 logs/build.log > logs/tail.log
+          cd logs && git init -q && git checkout -q -b build-logs
+          git config user.name "Bible build robot"; git config user.email "noreply@github.com"
+          git add -A && git commit -q -m "Android build log ${{ github.run_number }}"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build-logs

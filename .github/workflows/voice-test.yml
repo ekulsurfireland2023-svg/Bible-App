@@ -18,31 +18,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Get the voice model
-        run: |
-          curl -fsSL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-en-v0_19.tar.bz2 | tar xj
-          ls -la kokoro-en-v0_19
-      - name: Install
-        run: pip install sherpa-onnx==1.13.2 onnx onnxruntime soundfile
-      - name: Run tests
+      - name: Test (everything logged to the voice-test branch)
         run: |
           set +e
+          mkdir -p out
           {
-            echo "== quantize"; python tools/voice-test/test.py quantize 2>&1 | tail -5
-            echo "== fp32"; python tools/voice-test/test.py model.onnx 2>&1 | tail -3
-            echo "== int8"; python tools/voice-test/test.py model.int8.onnx 2>&1 | tail -3
-          } | tee results.txt
-          ffmpeg -loglevel error -y -i out-model.int8.onnx.wav -b:a 48k sample-int8.mp3 || true
-          ffmpeg -loglevel error -y -i out-model.onnx.wav -b:a 48k sample-fp32.mp3 || true
+            echo "== download"; curl -fsSL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-en-v0_19.tar.bz2 | tar xj; ls -la kokoro-en-v0_19
+            echo "== install"; pip install -q sherpa-onnx==1.13.2 onnx onnxruntime soundfile 2>&1 | tail -5; pip list 2>/dev/null | grep -i -E "sherpa|onnx"
+            echo "== quantize"; python tools/voice-test/test.py quantize 2>&1 | tail -8
+            echo "== fp32"; python tools/voice-test/test.py model.onnx 2>&1 | tail -8
+            echo "== int8"; python tools/voice-test/test.py model.int8.onnx 2>&1 | tail -8
+          } > out/results.txt 2>&1
+          ffmpeg -loglevel error -y -i out-model.int8.onnx.wav -b:a 48k out/sample-int8.mp3
+          ffmpeg -loglevel error -y -i out-model.onnx.wav -b:a 48k out/sample-fp32.mp3
+          cat out/results.txt
+          exit 0
       - name: Keep the int8 model for the app build
         uses: actions/upload-artifact@v4
         with:
           name: kokoro-int8
           path: kokoro-en-v0_19/model.int8.onnx
+          if-no-files-found: ignore
           retention-days: 30
-      - name: Save results to the voice-test branch
+      - name: Save results
+        if: always()
         run: |
-          mkdir out && cp results.txt sample-*.mp3 out/ 2>/dev/null; cd out
+          cd out
           git init -q && git checkout -q -b voice-test
           git config user.name "Bible voice robot"; git config user.email "noreply@github.com"
           git add -A && git commit -q -m "Voice engine test results"
