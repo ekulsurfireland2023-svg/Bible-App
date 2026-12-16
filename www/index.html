@@ -992,7 +992,7 @@ function setSpeakIcon(on){setTimeout(paintPlayer,0);const b=$("#speakBtn");if(b)
 /* natural AI voice (Gemini TTS) */
 const AIV_MODELS=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-3.1-flash-tts","gemini-3.1-flash-tts-preview","gemini-2.5-flash-preview-tts","gemini-2.5-pro-preview-tts"];
 const AIV={model:null,src:null,cache:new Map()};
-function aiVoice(){if(window.__phoneOnly)return "off";const v=ls.get("aiVoice","k:bm_george");if(v==="sys")return "off";if(isOwnV(v))return v;return ls.get("aikey","")?v:"off"}
+function aiVoice(){try{if(ttsNative()&&!ls.get("sysMig2",false)){ls.set("sysMig2",true);ls.set("aiVoice","sys");const a=document.getElementById("aiVoiceSel");if(a)a.value="sys"}}catch{}if(window.__phoneOnly)return "off";const v=ls.get("aiVoice","k:bm_george");if(v==="sys")return "off";if(isOwnV(v))return v;return ls.get("aikey","")?v:"off"}
 /* own natural voices (Kokoro): free, unlimited, no key, made on this phone */
 const isOwnV=v=>/^k:/.test(v||"");
 /* "sys": the phone's own natural voice engine (VoxSherpa TTS: Kokoro and Piper voices running natively, free, unlimited) */
@@ -1015,7 +1015,7 @@ async function ownParts(text,voice){const id=voice.slice(2),ss=sents(text),ks=ss
 function preBuf(k,voice){const ck=voice+"|"+k;if(PREB.has(ck))return PREB.get(ck);
   const p=fetch(AUD+voice.slice(2)+"/"+k+".mp3").then(r=>{if(!r.ok)throw new Error("rec "+r.status);return r.arrayBuffer()}).then(ab=>MUS.ctx.decodeAudioData(ab));
   p.catch(()=>PREB.delete(ck));PREB.set(ck,p);if(PREB.size>40)PREB.delete(PREB.keys().next().value);return p}
-const ownGet=(x,voice)=>x.k?preBuf(x.k,voice).catch(()=>aivFetch(x.t,voice)):aivFetch(x.t,voice);
+const ownGet=(x,voice)=>preBuf(x.k,voice);
 function kokCut(){if(KOK.w){KOK.g++;try{KOK.w.postMessage({t:"cut",g:KOK.g})}catch{}}}
 const KOK_SRC=`const ID="onnx-community/Kokoro-82M-v1.0-ONNX";let L=null,Q=Promise.resolve(),G=0;
 function load(mob){if(L)return L;L=(async()=>{let m;try{m=await import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js")}catch(e){m=await import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm")}
@@ -1040,8 +1040,7 @@ function kokLoad(){if(KOK.p)return KOK.p;
   KOK.p.catch(()=>{KOK.p=null});return KOK.p}
 async function kokGen(text,voice){await kokLoad();const r=await kokCall({t:"gen",text,voice:voice.slice(2)});
   const c=MUS.ctx,n=Math.max(r.au.length,Math.round(r.sr*.2)),buf=c.createBuffer(1,n,r.sr);buf.getChannelData(0).set(r.au);return buf}
-/* warm the voice up in the background once it has been downloaded before, so Listen starts quickly */
-setTimeout(()=>{try{if(isOwnV(ls.get("aiVoice","k:bm_george"))&&ls.get("kokReady",false))kokLoad().catch(()=>{})}catch{}},4000);
+
 function paceStyle(){const r=window.__rateOverride||ls.get("rate",.75);return r<.6?"Read very slowly, softly and peacefully, like a calm late-night Bible reading, with gentle pauses between sentences":r<.85?"Read slowly, warmly and reverently, like a gentle audiobook narrator reading Scripture":r<1.05?"Read warmly and naturally at a relaxed pace":"Read warmly at a natural, steady pace"}
 function b64bytes(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 async function aivDecode(bytes,mime){const c=MUS.ctx;
@@ -1126,13 +1125,13 @@ function aivPlay(buf){const r=spd();if(r>=.99)return aivPlayBuf(buf);
       else if(el.duration&&isFinite(el.duration)&&t>=el.duration-0.05){clearInterval(wd);fin()}},1000)})}
 async function aivSpeak(text,run,voice){const own=isOwnV(voice);if(!own&&aivAllDead()){aivQuotaToast();return text}
   let its,i=0;
-  if(own){try{its=await ownParts(text,voice)}catch{its=chunks(text,200,90).map(t=>({t}))}if(run!==speakRun)return ""}
+  if(own){try{its=await ownParts(text,voice)}catch{return text}if(run!==speakRun)return "";if(!its.length||its.some(x=>!x.k))return text}
   else its=chunks(text,2400,380).map(t=>({t}));
   const cs=its.map(x=>x.t),ps=[];
   const get=j=>{if(!ps[j]){ps[j]=own?ownGet(its[j],voice):aivFetch(its[j].t,voice);ps[j].catch(()=>{})}return ps[j]};
   try{
     for(i=0;i<its.length;i++){for(let j=i;j<Math.min(its.length,i+(own?8:2));j++)get(j);
-      const wt=own&&i>0?setTimeout(()=>{if(run===speakRun)toast("Preparing the next part…")},6000):0;
+      const wt=0;
       const buf=await get(i);clearTimeout(wt);ps[i]=true;if(run!==speakRun)return "";
       AIV.ck={i,cs};AIV.pos=null;try{window.__aivChunk&&window.__aivChunk(i,buf.duration,cs.length)}catch{}
       await aivPlay(buf);if(run!==speakRun)return ""}
@@ -2292,7 +2291,7 @@ async function startSleep(){
       v.classList.remove("show");await wait(1500);v.textContent=parts[0];r.textContent=st.t;v.classList.add("show");await wait(800);
       if(!SLP.on||run!==SLP.run)return;if(SLP.jump){gi=nextGi();continue}
       if(grp.length>1)unsync=syncText(parts,5,k=>{const e=$("#slV");if(e&&SLP.on&&run===SLP.run)e.textContent=parts[k]});
-      {const nv=aiVoice(),nx=groups[gi+1];if(isOwnV(nv)&&nx)setTimeout(()=>{if(SLP.on&&run===SLP.run)ownParts(nx.map(x=>x.replace(/^~/,"")).join(" ... "),nv).then(its=>its.slice(0,4).forEach(x=>ownGet(x,nv).catch(()=>{}))).catch(()=>{})},800)}
+      {const nv=aiVoice(),nx=groups[gi+1];if(isOwnV(nv)&&nx)setTimeout(()=>{if(SLP.on&&run===SLP.run)ownParts(nx.map(x=>x.replace(/^~/,"")).join(" ... "),nv).then(its=>{if(its.every(x=>x.k))its.slice(0,4).forEach(x=>ownGet(x,nv).catch(()=>{}))}).catch(()=>{})},800)}
       window.__rateOverride=ls.get("slRate",.62);try{await speakText(txt)}catch(e){console.warn("story speak",e)}unsync();window.__rateOverride=0;window.__aivChunk=null;
       if(SLP.jump){gi=nextGi();continue}
       await waitGap(run,breathe?4000:0);if(SLP.jump){gi=nextGi();continue}gi++}
