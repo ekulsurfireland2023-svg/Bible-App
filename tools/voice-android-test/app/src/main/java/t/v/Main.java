@@ -73,12 +73,17 @@ public class Main extends Activity {
                 Log.i("VOICETEST", "loaded in " + (System.currentTimeMillis() - t0) + " ms, speakers " + t.numSpeakers() + ", rate " + t.sampleRate());
                 final int[] n = {0};
                 long t1 = System.currentTimeMillis();
-                t.generateWithCallback("The prophet Zephaniah spoke to the nation of Judah. The Lord your God is in your midst.", 9, 1.0f, s -> { n[0] += s.length; Log.i("VOICETEST", "chunk " + s.length); return 1; });
+                t.generateWithCallback("The prophet Zephaniah spoke to the nation of Judah. The Lord your God is in your midst.", 9, 1.0f, new Cb(n));
                 Log.i("VOICETEST", "generated " + n[0] + " samples in " + (System.currentTimeMillis() - t1) + " ms");
                 Log.i("VOICETEST", "DONE OK");
             } catch (Throwable e) {
                 Log.e("VOICETEST", "FAILED", e);
             }
         }).start();
+    }
+
+    static final class Cb implements kotlin.jvm.functions.Function1<float[], Integer> {
+        final int[] n; Cb(int[] n) { this.n = n; }
+        @Override public Integer invoke(float[] s) { n[0] += s.length; Log.i("VOICETEST", "chunk " + s.length); return 1; }
     }
 }

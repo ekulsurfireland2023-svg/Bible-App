@@ -23,6 +23,8 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+import kotlin.jvm.functions.Function1;
 
 /* The app's own natural voice engine. Kokoro voices (open source) run on the phone through
    sherpa-onnx, with no key, no account and no limit. Each sentence is made while the one
@@ -119,16 +121,7 @@ public class NaturalVoicePlugin extends Plugin {
                 OfflineTts t = engine();
                 if (my != job) return;
                 startPlayer(t.sampleRate(), q, my);
-                t.generateWithCallback(text, sid, speed, samples -> {
-                    if (my != job) return 0;
-                    float[] copy = samples.clone();
-                    try {
-                        while (my == job && !q.offer(copy, 200, java.util.concurrent.TimeUnit.MILLISECONDS)) { }
-                    } catch (InterruptedException e) {
-                        return 0;
-                    }
-                    return my == job ? 1 : 0;
-                });
+                t.generateWithCallback(text, sid, speed, new Chunk(q, my));
             } catch (Throwable e) {
                 if (my == job) finish(my, "Voice error: " + e.getMessage());
             } finally {
@@ -273,5 +266,23 @@ public class NaturalVoicePlugin extends Plugin {
             r.put("err", t.toString());
         }
         call.resolve(r);
+    }
+
+    /* receives each finished sentence from the engine; the engine calls invoke(float[]) by name */
+    private final class Chunk implements Function1<float[], Integer> {
+        private final LinkedBlockingQueue<float[]> q;
+        private final int my;
+        Chunk(LinkedBlockingQueue<float[]> q, int my) { this.q = q; this.my = my; }
+        @Override
+        public Integer invoke(float[] samples) {
+            if (my != job) return 0;
+            float[] copy = samples.clone();
+            try {
+                while (my == job && !q.offer(copy, 200, TimeUnit.MILLISECONDS)) { }
+            } catch (InterruptedException e) {
+                return 0;
+            }
+            return my == job ? 1 : 0;
+        }
     }
 }
