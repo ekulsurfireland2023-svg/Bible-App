@@ -632,8 +632,9 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
   <div class="row"><label>Ask AI button</label><span class="note" style="margin:0;text-align:right">Press and drag it anywhere</span></div><button class="lbtn" id="fabReset" style="margin:0 0 10px">Put it back in the corner</button>
   <div id="keyAa"></div>
   <div id="ntAa"></div>
-  <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><optgroup label="Your own voices · free, unlimited"><option value="k:bm_george">George · British man, deep and steady (plays instantly)</option><option value="k:bm_fable">Fable · British man, storyteller</option><option value="k:bm_lewis">Lewis · British man, warm</option><option value="k:bm_daniel">Daniel · British man, calm</option><option value="k:am_michael">Michael · American man, gentle</option><option value="k:am_fenrir">Fenrir · American man, deep</option><option value="k:am_onyx">Onyx · American man, low</option><option value="k:bf_emma">Emma · British woman, warm</option><option value="k:bf_isabella">Isabella · British woman, bright</option><option value="k:af_heart">Heart · American woman, very natural</option><option value="k:af_bella">Bella · American woman, lively</option><option value="k:af_nicole">Nicole · American woman, soft</option></optgroup><optgroup label="Google voices · need your Gemini key"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option></optgroup><option value="off">Off (use the phone's voice)</option></select></div>
+  <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><optgroup label="Best on Android · free, unlimited, instant"><option value="sys">VoxSherpa natural voices (pick the voice in VoxSherpa)</option></optgroup><optgroup label="Your own voices · free, unlimited"><option value="k:bm_george">George · British man, deep and steady (plays instantly)</option><option value="k:bm_fable">Fable · British man, storyteller</option><option value="k:bm_lewis">Lewis · British man, warm</option><option value="k:bm_daniel">Daniel · British man, calm</option><option value="k:am_michael">Michael · American man, gentle</option><option value="k:am_fenrir">Fenrir · American man, deep</option><option value="k:am_onyx">Onyx · American man, low</option><option value="k:bf_emma">Emma · British woman, warm</option><option value="k:bf_isabella">Isabella · British woman, bright</option><option value="k:af_heart">Heart · American woman, very natural</option><option value="k:af_bella">Bella · American woman, lively</option><option value="k:af_nicole">Nicole · American woman, soft</option></optgroup><optgroup label="Google voices · need your Gemini key"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option></optgroup><option value="off">Off (use the phone's voice)</option></select></div>
   <button class="lbtn" id="aivCheck" style="margin:0 0 6px">Check natural voice</button><div id="aivCheckOut" class="note" style="margin:0 0 8px"></div>
+  <div class="ntbox" id="vsxBox" style="padding:12px 14px;margin:0 0 12px"><b>Natural voices on Android, free and unlimited</b><p class="note" style="margin:6px 0 0">1. Install <a href="https://play.google.com/store/apps/details?id=com.CodeBySonu.VoxSherpa" style="color:var(--gold)">VoxSherpa TTS</a> from Google Play.<br>2. Open it, go to Models and download a Kokoro voice (George is deep and British; Piper voices are the fastest).<br>3. Phone Settings, search "Text-to-speech", set Preferred engine to VoxSherpa.<br>4. Here, set Natural voice to VoxSherpa. Every Listen in the app now uses it: Bible, stories, studies and AI answers.</p></div>
   <p class="note" style="margin:-4px 0 12px">Your own voices are made right here on your phone: no key, no account, no limit. The first time, the voice downloads once (about 90 MB, best on Wi-Fi). Anything you've heard is saved and replays instantly. The Google voices use your Gemini key and its small daily allowance.</p>
   <div class="row"><label>Phone voice</label><div class="seg" id="voiceSeg" style="margin:0;max-width:62%;flex:1"><button data-vm="man">Man (deep)</button><button data-vm="woman">Woman</button></div></div>
   <div class="row"><label for="voiceSel">Pick a voice</label><select id="voiceSel"><option value="">Automatic</option></select></div>
@@ -985,15 +986,18 @@ async function pickVoice(){const mode=ls.get("voiceMode","man");const vs=await t
   const net=v=>/network/i.test(v.name)?0:1,best=a=>a.slice().sort((x,y)=>net(x)-net(y))[0]||null;
   if(mode==="man"){const gb=vs.filter(v=>/GB|IE/i.test(v.lang));return best(gb.filter(v=>MALE.test(v.name)))||best(vs.filter(v=>/en/i.test(v.lang)&&MALE.test(v.name)))||null}
   return best(vs.filter(v=>/GB|IE/i.test(v.lang)&&!MALE.test(v.name)))}
-const voicePitch=()=>{const m=ls.get("voiceMode","man");if(m==="woman")return 1;if(m==="custom")return .9;return VOICES&&VOICES.some(v=>MALE.test(v.name))?.86:.7};
+const voicePitch=()=>{if(sysV())return 1;const m=ls.get("voiceMode","man");if(m==="woman")return 1;if(m==="custom")return .9;return VOICES&&VOICES.some(v=>MALE.test(v.name))?.86:.7};
 function chunks(t,max=350,first=0){const parts=(t.match(/[^.!?;:]+[.!?;:]*["”’]?\s*/g)||[t]).map(x=>x.trim()).filter(Boolean);const out=[];let cur="";for(const p of parts){if((cur+" "+p).length>((first&&!out.length)?first:max)&&cur){out.push(cur);cur=p}else cur=cur?cur+" "+p:p}if(cur)out.push(cur);return out}
 function setSpeakIcon(on){setTimeout(paintPlayer,0);const b=$("#speakBtn");if(b)b.style.color=on?"var(--gold)":"";if(b)b.style.filter=on?"drop-shadow(0 0 8px var(--glow))":""}
 /* natural AI voice (Gemini TTS) */
 const AIV_MODELS=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts","gemini-3.1-flash-tts","gemini-3.1-flash-tts-preview","gemini-2.5-flash-preview-tts","gemini-2.5-pro-preview-tts"];
 const AIV={model:null,src:null,cache:new Map()};
-function aiVoice(){if(window.__phoneOnly)return "off";const v=ls.get("aiVoice","k:bm_george");if(isOwnV(v))return v;return ls.get("aikey","")?v:"off"}
+function aiVoice(){if(window.__phoneOnly)return "off";const v=ls.get("aiVoice","k:bm_george");if(v==="sys")return "off";if(isOwnV(v))return v;return ls.get("aikey","")?v:"off"}
 /* own natural voices (Kokoro): free, unlimited, no key, made on this phone */
 const isOwnV=v=>/^k:/.test(v||"");
+/* "sys": the phone's own natural voice engine (VoxSherpa TTS: Kokoro and Piper voices running natively, free, unlimited) */
+const sysV=()=>!!ttsNative()&&ls.get("aiVoice","")==="sys";
+try{if(ttsNative()&&!ls.get("sysMig",false)){ls.set("sysMig",true);ls.set("aiVoice","sys")}}catch{}
 if(!ls.get("ownVoiceMig",false)){ls.set("ownVoiceMig",true);ls.set("aiVoice","k:bm_george")}
 const KOK={w:null,p:null,n:0,g:0,cb:new Map(),ready:false};
 /* recordings made ahead of time on GitHub's servers (.github/workflows/voices.yml): every sentence of the
@@ -1079,6 +1083,7 @@ function aivFetch(text,voice){const own=isOwnV(voice);const style=own?"own":pace
   p.catch(()=>AIV.cache.delete(ck));AIV.cache.set(ck,p);if(AIV.cache.size>40)AIV.cache.delete(AIV.cache.keys().next().value);return p}
 let AIV_WARNED=false;
 async function aivCheck(){const out=$("#aivCheckOut");const key=ls.get("aikey","");
+  if(ls.get("aiVoice","")==="sys"){out.innerHTML="Playing a sample through your phone's voice engine. If it sounds robotic, VoxSherpa isn't set as the Preferred engine yet (steps above).";if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures. He leads me beside still waters.");return}
   if(isOwnV(ls.get("aiVoice","k:bm_george"))){out.textContent="Loading your own natural voice…";try{await kokLoad();out.innerHTML="<b>Your natural voice is working.</b> Free and unlimited, no key needed. Playing a sample now.";if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures.")}catch(e){out.textContent="Couldn't load the natural voice. Check your internet connection and try again."}return}
   if(!key){out.innerHTML="No Gemini key in this app yet. Open <b>Ask</b> and paste your key, then try again.";return}
   if(ls.get("aiVoice","k:bm_george")==="off"){ls.set("aiVoice","Algieba");$("#aiVoiceSel").value="Algieba"}
@@ -1157,8 +1162,15 @@ async function speakText(text){
   if(nv!=="off"&&musInit()){MUS.ctx.resume&&MUS.ctx.resume();text=await aivSpeak(text,run,nv);if(run!==speakRun)return;
     if(!text){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic();return}}
   try{
-    const V=await pickVoice();
-    if(T){const cs=chunks(text);for(let i=0;i<cs.length;i++){const c=cs[i];if(run!==speakRun)return;await holdPause();if(run!==speakRun)return;try{await T.speak({text:c,lang:V?V.lang:"en-GB",voice:V?V.i:undefined,rate:Math.max(.1,(window.__rateOverride||ls.get("rate",.75))*spd()),pitch:voicePitch(),volume:1,category:"playback"})}catch(e){if(!PAUSE.on)throw e}if(run!==speakRun)return;if(PAUSE.on){await holdPause();i--}}}
+    const V=sysV()&&ls.get("voiceMode","man")!=="custom"?null:await pickVoice();
+    if(T&&sysV()){const cs=chunks(text,240,100),rt=Math.max(.3,((window.__rateOverride||ls.get("rate",.75))/.75)*spd());
+      const opt=c=>({text:c,lang:V?V.lang:"en-GB",voice:V?V.i:undefined,rate:rt,pitch:1,volume:1,category:"playback",queueStrategy:1});
+      let pend=[];const q=k=>{if(k<cs.length&&!pend[k])pend[k]=T.speak(opt(cs[k])).then(()=>0,e=>e)};
+      q(0);q(1);
+      for(let i=0;i<cs.length;i++){if(run!==speakRun)return;const r=await pend[i];if(run!==speakRun)return;
+        if(PAUSE.on){await holdPause();if(run!==speakRun)return;pend=[];q(i);q(i+1);i--;continue}
+        if(r&&!PAUSE.on)throw r;q(i+2)}}
+    else if(T){const cs=chunks(text);for(let i=0;i<cs.length;i++){const c=cs[i];if(run!==speakRun)return;await holdPause();if(run!==speakRun)return;try{await T.speak({text:c,lang:V?V.lang:"en-GB",voice:V?V.i:undefined,rate:Math.max(.1,(window.__rateOverride||ls.get("rate",.75))*spd()),pitch:voicePitch(),volume:1,category:"playback"})}catch(e){if(!PAUSE.on)throw e}if(run!==speakRun)return;if(PAUSE.on){await holdPause();i--}}}
     else if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){
       await new Promise(res=>{const cs=chunks(text);cs.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang="en-GB";u.rate=Math.max(.1,(window.__rateOverride||ls.get("rate",.75))*spd());u.pitch=voicePitch();if(V){const sv=speechSynthesis.getVoices().find(x=>x.name===V.name);if(sv)u.voice=sv}if(i===cs.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})});
     }else{toast("Read aloud needs the latest version of the app");}
@@ -2397,7 +2409,7 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/i.test(navigator.userAgent);
   g.innerHTML=N||SA?"":`<div class="ntbox" style="padding:12px 14px"><b>Get the app</b><p class="note" style="margin:6px 0 0">${ios?"On iPhone: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. The Bible opens full screen like an app and updates itself.":and?`On Android: <a href="${APK_URL}" style="color:var(--gold)">download Bible.apk</a> for the full app with notifications.`:"Bookmark this page, or install it from your browser's menu (Install app). Open it on your iPhone in Safari and tap Share, then Add to Home Screen."}</p></div>`});
  $("#aivCheck").onclick=aivCheck;
- {const av=$("#aiVoiceSel");av.value=ls.get("aiVoice","k:bm_george");av.onchange=()=>{ls.set("aiVoice",av.value);if(av.value!=="off"&&!isOwnV(av.value)&&!ls.get("aikey","")){toast("Add your Gemini key in Ask first, then the natural voice works");return}if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures. He leads me beside still waters. He restores my soul.")}}
+ {const av=$("#aiVoiceSel");av.value=ls.get("aiVoice","k:bm_george");av.onchange=()=>{ls.set("aiVoice",av.value);if(av.value!=="off"&&av.value!=="sys"&&!isOwnV(av.value)&&!ls.get("aikey","")){toast("Add your Gemini key in Ask first, then the natural voice works");return}if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures. He leads me beside still waters. He restores my soul.")}}
  $("#voiceSel").onchange=e=>{const v=e.target.value;if(v){ls.set("voiceMode","custom");ls.set("voiceName",v)}else{ls.set("voiceMode","man")}paint();say()};}
 applyLook();load(S.b,S.c);showHome();
 }
