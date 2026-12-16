@@ -1048,17 +1048,18 @@ setTimeout(()=>{preRecordG();setInterval(preRecordG,8*60e3)},20000);
 const STATS_URL="https://celebrated-melba-f082d5.netlify.app/.netlify/functions/bible-stats";
 const STATS={id:ls.get("statsId",""),min:0,last:Date.now()};
 if(!STATS.id){STATS.id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));ls.set("statsId",STATS.id)}
-function statsSend(min){try{fetch(STATS_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:STATS.id,min}),keepalive:true}).catch(()=>{})}catch{}}
+function statsSend(min){try{fetch(STATS_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:STATS.id,min,src:(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())?"app":"web"}),keepalive:true}).catch(()=>{})}catch{}}
 statsSend(0);
 setInterval(()=>{if(document.visibilityState==="visible"||speaking)STATS.min++;if(STATS.min>=5){statsSend(STATS.min);STATS.min=0}},60e3);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&STATS.min>0){statsSend(STATS.min);STATS.min=0}});
 async function paintStats(){const el=$("#statsBody");if(!el)return;
   try{const r=await fetch(STATS_URL,{cache:"no-store"});const j=await r.json();if(!j.ok)throw 0;
-    const t=j.today||{people:0,hours:0},w=j.week||[],wp=new Set(),wh=w.reduce((a,x)=>a+x.hours,0);
-    const max=Math.max(1,...w.map(x=>x.people));
-    el.innerHTML=`<div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 10px"><div><b style="font-size:26px;color:var(--gold)">${t.people}</b><br>people today</div><div><b style="font-size:26px;color:var(--gold)">${t.hours}</b><br>hours today</div><div><b style="font-size:26px;color:var(--gold)">${j.everyone}</b><br>people ever</div></div>`+
-      `<div style="display:grid;gap:5px">`+w.map(x=>{const d=new Date(x.day+"T12:00:00Z");return `<div style="display:grid;grid-template-columns:42px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:13px"><span>${d.toLocaleDateString("en-IE",{weekday:"short"})}</span><span style="height:8px;border-radius:6px;background:var(--line)"><i style="display:block;height:100%;width:${Math.round(x.people/max*100)}%;border-radius:6px;background:var(--gold)"></i></span><span style="text-align:right">${x.people} · ${x.hours} h</span></div>`}).join("")+`</div>`+
-      `<p class="note" style="margin:8px 0 0">${Math.round(wh*10)/10} hours of use in the last 7 days. Counted anonymously.</p>`}
+    const t=Object.assign({people:0,hours:0,app:0,web:0,appHours:0,webHours:0},j.today||{}),w=j.week||[],wh=w.reduce((a,x)=>a+x.hours,0);
+    const max=Math.max(1,...w.map(x=>x.people)),big=(n,l)=>`<div><b style="font-size:26px;color:var(--gold)">${n}</b><br>${l}</div>`;
+    el.innerHTML=`<div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 8px">${big(t.people,"people today")}${big(t.hours,"hours today")}${big(j.everyone||0,"people ever")}</div>`+
+      `<div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 12px;font-size:14px;margin:0 0 12px"><span></span><b>Android app</b><b>Web</b><span>Today</span><span>${t.app} people · ${t.appHours} h</span><span>${t.web} people · ${t.webHours} h</span><span>Ever</span><span>${j.everyoneApp||0} people</span><span>${j.everyoneWeb||0} people</span></div>`+
+      `<div style="display:grid;gap:5px">`+w.map(x=>{const d=new Date(x.day+"T12:00:00Z"),pa=Math.round((x.app||0)/max*100),pw=Math.round((x.web||0)/max*100);return `<div style="display:grid;grid-template-columns:42px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:13px"><span>${d.toLocaleDateString("en-IE",{weekday:"short"})}</span><span style="height:8px;border-radius:6px;background:var(--line);display:flex;overflow:hidden"><i style="display:block;height:100%;width:${pa}%;background:var(--gold)"></i><i style="display:block;height:100%;width:${pw}%;background:color-mix(in srgb,var(--gold) 45%,transparent)"></i></span><span style="text-align:right">${x.people} · ${x.hours} h</span></div>`}).join("")+`</div>`+
+      `<p class="note" style="margin:8px 0 0">Bars: solid is the Android app, light is the web. ${Math.round(wh*10)/10} hours of use in the last 7 days. Counted anonymously.</p>`}
   catch{el.textContent="Usage numbers aren't available right now."}}
 async function nvSay(text,run,sid){const NV=NVP();if(!NV||sid===null||!(NVOK||ls.get("nvBroken",0)!==APP_BUILD))return false;
   try{if(!NVREADY){toast("Getting your voice ready…");ls.set("nvLoading",APP_BUILD);await NV.init({lexicon:nvLex(sid)});ls.set("nvLoading",0);NVREADY=true}if(run!==speakRun)return true;
