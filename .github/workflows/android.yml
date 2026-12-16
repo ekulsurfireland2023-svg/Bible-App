@@ -32,7 +32,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: voice-model
-          key: kokoro-en-v0_19
+          key: kokoro-multi-lang-v1_0
 
       - name: Install
         run: npm install
@@ -88,15 +88,16 @@ jobs:
           set -e
           mkdir -p android/app/libs
           curl -fsSL --retry 3 -o android/app/libs/sherpa-onnx.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.2/sherpa-onnx-1.13.2.aar
-          if [ ! -f voice-model/kokoro-en-v0_19/model.onnx ]; then
+          if [ ! -f voice-model/kokoro-multi-lang-v1_0/model.onnx ]; then
             mkdir -p voice-model
-            curl -fsSL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-en-v0_19.tar.bz2 | tar xj -C voice-model
+            curl -fsSL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2 | tar xj -C voice-model
           fi
-          ls -la voice-model/kokoro-en-v0_19
-          A=android/app/src/main/assets/kokoro-en-v0_19
+          ls -la voice-model/kokoro-multi-lang-v1_0
+          V=voice-model/kokoro-multi-lang-v1_0
+          A=android/app/src/main/assets/kokoro-multi-lang-v1_0
           mkdir -p $A
-          cp voice-model/kokoro-en-v0_19/model.onnx voice-model/kokoro-en-v0_19/voices.bin voice-model/kokoro-en-v0_19/tokens.txt $A/
-          cp -r voice-model/kokoro-en-v0_19/espeak-ng-data $A/
+          cp $V/model.onnx $V/voices.bin $V/tokens.txt $V/lexicon-us-en.txt $V/lexicon-gb-en.txt $A/
+          cp -r $V/espeak-ng-data $A/
           python3 - <<'EOF'
           p='android/app/build.gradle';s=open(p).read()
           s=s.replace('dependencies {','dependencies {\n    implementation files("libs/sherpa-onnx.aar")\n    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.0.21"',1)

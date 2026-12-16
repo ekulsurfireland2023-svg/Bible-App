@@ -31,24 +31,27 @@ import kotlin.jvm.functions.Function1;
    before it is playing, so reading is continuous. */
 @CapacitorPlugin(name = "NaturalVoice")
 public class NaturalVoicePlugin extends Plugin {
-    private static final String MODEL_DIR = "kokoro-en-v0_19";
+    private static final String MODEL_DIR = "kokoro-multi-lang-v1_0";
     private static final float[] END = new float[0];
 
     private volatile OfflineTts tts;
+    private volatile String curLex = "";
     private final Object initLock = new Object();
     private volatile int job = 0;
     private volatile AudioTrack track;
     private volatile boolean paused = false;
     private PluginCall current;
 
-    private OfflineTts engine() throws Exception {
-        if (tts != null) return tts;
+    /* British voices use the British pronunciation dictionary, American voices the American one */
+    private OfflineTts engine(String lex) throws Exception {
+        if (tts != null && lex.equals(curLex)) return tts;
         synchronized (initLock) {
-            if (tts != null) return tts;
+            if (tts != null && lex.equals(curLex)) return tts;
+            if (tts != null) { try { tts.release(); } catch (Throwable ignored) { } tts = null; }
             Context ctx = getContext();
             AssetManager am = ctx.getAssets();
             File data = new File(ctx.getFilesDir(), "espeak-ng-data");
-            File done = new File(ctx.getFilesDir(), "espeak-ng-data.ok");
+            File done = new File(ctx.getFilesDir(), "espeak-ng-data-v1.ok");
             if (!done.exists()) {
                 copyAssetDir(am, MODEL_DIR + "/espeak-ng-data", data);
                 done.createNewFile();
@@ -58,6 +61,7 @@ public class NaturalVoicePlugin extends Plugin {
             k.setVoices(MODEL_DIR + "/voices.bin");
             k.setTokens(MODEL_DIR + "/tokens.txt");
             k.setDataDir(data.getAbsolutePath());
+            k.setLexicon(MODEL_DIR + "/" + lex);
             OfflineTtsModelConfig m = new OfflineTtsModelConfig();
             m.setKokoro(k);
             m.setNumThreads(Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() - 1)));
@@ -67,6 +71,7 @@ public class NaturalVoicePlugin extends Plugin {
             c.setModel(m);
             c.setMaxNumSentences(1);
             tts = new OfflineTts(am, c);
+            curLex = lex;
             return tts;
         }
     }
@@ -90,7 +95,7 @@ public class NaturalVoicePlugin extends Plugin {
     public void init(PluginCall call) {
         new Thread(() -> {
             try {
-                OfflineTts t = engine();
+                OfflineTts t = engine(call.getString("lexicon", "lexicon-gb-en.txt"));
                 JSObject r = new JSObject();
                 r.put("ready", true);
                 r.put("speakers", t.numSpeakers());
@@ -107,6 +112,7 @@ public class NaturalVoicePlugin extends Plugin {
         final String text = call.getString("text", "");
         final int sid = call.getInt("sid", 9);
         final float speed = call.getFloat("speed", 1.0f);
+        final String lex = call.getString("lexicon", "lexicon-gb-en.txt");
         stopNow();
         final int my = ++job;
         synchronized (this) {
@@ -118,7 +124,7 @@ public class NaturalVoicePlugin extends Plugin {
         /* maker: turns each sentence into sound, staying ahead of the player */
         new Thread(() -> {
             try {
-                OfflineTts t = engine();
+                OfflineTts t = engine(lex);
                 if (my != job) return;
                 startPlayer(t.sampleRate(), q, my);
                 t.generateWithCallback(text, sid, speed, new Chunk(q, my));
@@ -249,7 +255,7 @@ public class NaturalVoicePlugin extends Plugin {
     @PluginMethod
     public void version(PluginCall call) {
         JSObject r = new JSObject();
-        r.put("v", 2);
+        r.put("v", 3);
         call.resolve(r);
     }
 
