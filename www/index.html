@@ -654,6 +654,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
   <div class="row"><label for="musRead">Music with read aloud</label><input type="checkbox" id="musRead" style="width:26px;height:26px;accent-color:var(--gold)"></div>
   <h3 class="setH">App</h3>
   <button class="lbtn" id="aaGuide" style="margin:6px 0 10px">How to use this app</button>
+  <div id="statsBox" class="ntbox" style="padding:12px 14px;margin:6px 0 12px"><b>People using the app</b><div id="statsBody" class="note" style="margin:6px 0 0">Loading…</div></div>
   <div class="row"><label>App version</label><span id="verTxt"></span></div>
   <button class="big" id="updBtn">Check for updates</button>
   <p class="note" id="updStatus"></p>
@@ -1042,6 +1043,23 @@ async function preRecordG(){const voice=gVoice();
       await wait(15000)}}
   finally{PRE_G.busy=false}}
 setTimeout(()=>{preRecordG();setInterval(preRecordG,8*60e3)},20000);
+/* ===== anonymous usage counter: people using the app each day and hours of use =====
+   Each phone keeps a random ID it made itself; nothing personal is sent. Minutes count while the app is on screen or reading aloud. */
+const STATS_URL="https://celebrated-melba-f082d5.netlify.app/.netlify/functions/bible-stats";
+const STATS={id:ls.get("statsId",""),min:0,last:Date.now()};
+if(!STATS.id){STATS.id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));ls.set("statsId",STATS.id)}
+function statsSend(min){try{fetch(STATS_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:STATS.id,min}),keepalive:true}).catch(()=>{})}catch{}}
+statsSend(0);
+setInterval(()=>{if(document.visibilityState==="visible"||speaking)STATS.min++;if(STATS.min>=5){statsSend(STATS.min);STATS.min=0}},60e3);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&STATS.min>0){statsSend(STATS.min);STATS.min=0}});
+async function paintStats(){const el=$("#statsBody");if(!el)return;
+  try{const r=await fetch(STATS_URL,{cache:"no-store"});const j=await r.json();if(!j.ok)throw 0;
+    const t=j.today||{people:0,hours:0},w=j.week||[],wp=new Set(),wh=w.reduce((a,x)=>a+x.hours,0);
+    const max=Math.max(1,...w.map(x=>x.people));
+    el.innerHTML=`<div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 10px"><div><b style="font-size:26px;color:var(--gold)">${t.people}</b><br>people today</div><div><b style="font-size:26px;color:var(--gold)">${t.hours}</b><br>hours today</div><div><b style="font-size:26px;color:var(--gold)">${j.everyone}</b><br>people ever</div></div>`+
+      `<div style="display:grid;gap:5px">`+w.map(x=>{const d=new Date(x.day+"T12:00:00Z");return `<div style="display:grid;grid-template-columns:42px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:13px"><span>${d.toLocaleDateString("en-IE",{weekday:"short"})}</span><span style="height:8px;border-radius:6px;background:var(--line)"><i style="display:block;height:100%;width:${Math.round(x.people/max*100)}%;border-radius:6px;background:var(--gold)"></i></span><span style="text-align:right">${x.people} · ${x.hours} h</span></div>`}).join("")+`</div>`+
+      `<p class="note" style="margin:8px 0 0">${Math.round(wh*10)/10} hours of use in the last 7 days. Counted anonymously.</p>`}
+  catch{el.textContent="Usage numbers aren't available right now."}}
 async function nvSay(text,run,sid){const NV=NVP();if(!NV||sid===null||!(NVOK||ls.get("nvBroken",0)!==APP_BUILD))return false;
   try{if(!NVREADY){toast("Getting your voice ready…");ls.set("nvLoading",APP_BUILD);await NV.init({lexicon:nvLex(sid)});ls.set("nvLoading",0);NVREADY=true}if(run!==speakRun)return true;
     if(!NVLSN&&NV.addListener){NVLSN=true;try{NV.addListener("nvPart",e=>{try{nvFollow(e.k)}catch{}})}catch{}}
@@ -2486,7 +2504,7 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
  const fill=async()=>{const vs=await ttsVoices();const sel=$("#voiceSel");sel.innerHTML='<option value="">Automatic</option>'+vs.map(v=>`<option value="${esc(v.name)}">${MALE.test(v.name)?"Man · ":""}${esc(v.name.replace(/^en[-_]/i,"").slice(0,40))} (${esc(v.lang)})</option>`).join("")+(vs.length?"":'<option disabled>No English voices found</option>');sel.value=ls.get("voiceMode","man")==="custom"?ls.get("voiceName",""):""};
  $("#aaBtn").addEventListener("click",()=>setTimeout(fill,50));
  $("#fabReset").onclick=()=>{ls.set("fabPos",null);placeFab();toast("Ask AI is back in the corner")};
- $("#aaBtn").addEventListener("click",()=>{paintKeyAa();{const pn=$("#preNote");if(pn){pn.dataset.base=pn.dataset.base||pn.textContent;const n=+ls.get("preMade",0)||0;pn.textContent=pn.dataset.base+(n?" Recorded ahead so far: "+n+" parts.":"")}}$("#ntAa").innerHTML=notifHTML("ntA");wireNotif("ntA");
+ $("#aaBtn").addEventListener("click",()=>{paintKeyAa();paintStats();{const pn=$("#preNote");if(pn){pn.dataset.base=pn.dataset.base||pn.textContent;const n=+ls.get("preMade",0)||0;pn.textContent=pn.dataset.base+(n?" Recorded ahead so far: "+n+" parts.":"")}}$("#ntAa").innerHTML=notifHTML("ntA");wireNotif("ntA");
   const g=$("#getApp");const N=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform();const SA=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/i.test(navigator.userAgent);
   g.innerHTML=N||SA?"":`<div class="ntbox" style="padding:12px 14px"><b>Get the app</b><p class="note" style="margin:6px 0 0">${ios?"On iPhone: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. The Bible opens full screen like an app and updates itself.":and?`On Android: <a href="${APK_URL}" style="color:var(--gold)">download Bible.apk</a> for the full app with notifications.`:"Bookmark this page, or install it from your browser's menu (Install app). Open it on your iPhone in Safari and tap Share, then Add to Home Screen."}</p></div>`});
