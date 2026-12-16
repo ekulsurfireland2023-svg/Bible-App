@@ -31,8 +31,7 @@ jobs:
             echo "== kokoro 1.0"; curl -fsSL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2 | tar xj; ls kokoro-multi-lang-v1_0
             python tools/voice-test/samples.py 2>&1 | tail -20
           } >> out/results.txt 2>&1
-          for f in v1-*.wav; do ffmpeg -loglevel error -y -i "$f" -b:a 96k "out/${f%.wav}.mp3"; done
-          ffmpeg -loglevel error -y -i out-model.onnx.wav -b:a 96k out/v019-bm_george-current.mp3
+          cp v1-*.wav out/ ; cp out-model.onnx.wav out/v019-bm_george-current.wav
           cat out/results.txt
           exit 0
       - name: Keep the int8 model for the app build
