@@ -583,6 +583,8 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 .nv-reading{background:color-mix(in srgb,var(--gold,#e8c27a) 16%,transparent);border-radius:6px;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold,#e8c27a) 16%,transparent);transition:background .4s}
 .rplayer{background:color-mix(in srgb,var(--bg) 80%,var(--card))!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 body.bar-open #fab{display:none!important}
+#bar{grid-template-columns:repeat(4,1fr)!important;row-gap:4px!important}#bar button{min-height:56px}
+.cband .cbs{display:inline-flex;align-items:center;gap:5px}.cband .cbs .ic{margin:0;color:currentColor}
 </style>
 </head>
 <body>
@@ -598,6 +600,7 @@ body.bar-open #fab{display:none!important}
 
 <div class="bar" id="bar">
   <button id="exBtn" class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span>Explain</span></button>
+  <button id="stBtn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/><path d="M15 9.5h3M15 12.5h3M6 9.5h3M6 12.5h3"/></svg><span>Study</span></button>
   <button id="mkBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>Mark</span></button>
   <button id="bmBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save</span></button>
   <button id="cpBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copy</span></button>
@@ -831,7 +834,7 @@ async function load(b,c,scrollTo){
   try{
     S.verses=await getChapter(b,c,S.tr);
     const i=bi(b),prev=c>1||i>0,next=c<n||i<B.length-1;
-    $("#main").innerHTML=`<h1><span>${esc(name)}</span>Chapter ${c}</h1>${ornament}<div class="cband"><button class="cb" data-cb="scroll" aria-label="Auto-scroll"><svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M8 5v14l11-7z"/></svg>Scroll</button><a class="niv" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(name+" "+c)}&version=NIV" target="_blank" rel="noopener">Read in NIV ›</a><span class="cb tsr"><button data-cb="dn" aria-label="Smaller text">A<small>−</small></button><i></i><button data-cb="up" aria-label="Bigger text">A<small>+</small></button></span></div><div class="text">${S.verses.map(([v,t])=>`<span class="v${mkCls(S.b,c,v)}${v==1?" v1":""}" data-v="${v}"><sup>${v}</sup>${v==1?dropCap(t):esc(t)}${mkNote(S.b,c,v)}</span> `).join("")}</div>
+    $("#main").innerHTML=`<h1><span>${esc(name)}</span>Chapter ${c}</h1>${ornament}<div class="cband"><button class="cb" data-cb="scroll" aria-label="Auto-scroll"><svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M8 5v14l11-7z"/></svg>Scroll</button><button class="cb cbs" data-cb="study" aria-label="Study this chapter">${ic("book",14)}Study</button><a class="niv" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(name+" "+c)}&version=NIV" target="_blank" rel="noopener">NIV ›</a><span class="cb tsr"><button data-cb="dn" aria-label="Smaller text">A<small>−</small></button><i></i><button data-cb="up" aria-label="Bigger text">A<small>+</small></button></span></div><div class="text">${S.verses.map(([v,t])=>`<span class="v${mkCls(S.b,c,v)}${v==1?" v1":""}" data-v="${v}"><sup>${v}</sup>${v==1?dropCap(t):esc(t)}${mkNote(S.b,c,v)}</span> `).join("")}</div>
     <div class="pager"><button id="pv" ${prev?"":"disabled"}>‹ Previous</button><button id="nx" ${next?"":"disabled"}>Next ›</button></div>`;
     $("#pv").onclick=()=>step(-1);$("#nx").onclick=()=>step(1);
     if(scrollTo){const el=document.querySelector(`.v[data-v="${scrollTo}"]`);if(el){el.classList.add("sel");S.sel.add(+scrollTo);bar();el.scrollIntoView({block:"center"});return}}
@@ -1583,6 +1586,22 @@ const STORY_SYS=`You are a gifted Christian storyteller writing a spoken story f
 (function(){const fit=()=>{const bar=document.getElementById("bar"),pl=document.querySelector(".rplayer");if(!pl)return;
   document.body.classList.toggle("bar-open",!!(bar&&bar.classList.contains("open")));if(bar&&bar.classList.contains("open")){const r=bar.getBoundingClientRect();if(r.height){pl.style.bottom=(window.innerHeight-r.top+10)+"px";return}}pl.style.bottom=""};
   const go=()=>{const bar=document.getElementById("bar");if(!bar){setTimeout(go,500);return}new MutationObserver(()=>requestAnimationFrame(fit)).observe(bar,{attributes:true,attributeFilter:["class","style"]});addEventListener("resize",fit);fit()};go();window.fitPlayer=fit})();
+const SEL_SYS=`You are a warm, wise Bible teacher writing an in-depth study of a Bible passage for a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Explain the setting (who wrote it, to whom, what is happening around it), what the passage means verse by verse where helpful, what God is saying to us through it and how it fits the whole Bible and points to Jesus, then how to apply it to our lives today: living it out, finding joy and peace in it, and taking it to heart as a word from God for our souls. End with a short prayer. Speak warmly and personally to the reader. Use a few short "## " headings to break it up, short paragraphs, no tables, no emojis. For a single verse write about 350-450 words; for a few verses about 500-700 words; for a whole chapter about 800-1100 words. Never invent quotes from anyone.`;
+function studySelected(){if(!S.sel.size)return;const st=selText(),vs=[...S.sel].sort((a,b)=>a-b);showStudy({b:S.b,c:S.c,key:S.b+S.c+"_"+vs.join("-"),ref:st.ref,text:st.txt,first:vs[0],chip:vs.length>1?vs.length+" verses":"Verse study"})}
+function studyChapter(){const name=bk(S.b)[1];showStudy({b:S.b,c:S.c,key:S.b+S.c+"_all",ref:`${name} ${S.c}`,text:"",chapter:true,first:1,chip:"Whole chapter"})}
+function showStudy(o){PN={b:null,i:0,read:null};$("#pnTitle").textContent=o.chapter?"Chapter study":"Bible study";
+  $("#pnBody").innerHTML=`<span class="chip">${esc(o.chip)}</span><h2 class="t" style="font:650 26px Literata,Georgia,serif;margin:2px 0 10px">${esc(o.ref)}</h2>
+  ${o.text?`<blockquote style="font:500 19px/1.65 Literata,Georgia,serif;margin:0 0 16px;padding:14px 16px;border-left:3px solid var(--gold);background:var(--card);border-radius:12px;max-height:340px;overflow:auto">${esc(o.text)}</blockquote>`:""}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"><button class="big" id="sdHear" style="margin:0">${ic("spk",17)}Read it to me</button><button class="big" id="sdOpen" style="margin:0;background:var(--card);color:var(--gold);border:1px solid var(--line)">Back to the Bible</button></div>
+  <h3>Study</h3><div id="sdOut"></div><button class="lbtn" id="sdAsk" style="margin-top:12px">Ask AI more about this</button>`;
+  openSheet("planSheet");$("#planSheet").scrollTop=0;let study="";
+  const words=o.chapter?S.verses.map(([v,t])=>v+" "+t).join(" "):o.text;
+  planAI("SEL",o.key,`Write an in-depth study of ${o.ref}${o.chapter?" (the whole chapter)":""}. The text: "${words.slice(0,9000)}"`,$("#sdOut"),x=>{study=x},SEL_SYS);
+  $("#sdOpen").onclick=()=>{closeSheets();if(S.b!==o.b||S.c!==o.c)load(o.b,o.c,o.first)};
+  $("#sdAsk").onclick=()=>openAI(`Tell me more about ${o.ref}${o.text?': "'+o.text.slice(0,600)+'"':""}`);
+  const hear=()=>{if(speaking||PAUSE.on){stopSpeak();return}study=ls.get(`planAI.SEL.${o.key}`,"")||study;if(!study){toast("The study is still being written. Try again in a moment.");return}
+    speakText((o.chapter?`A study of ${o.ref}. ... `:`${spokenRef(o.ref)}. ... ${o.text} ... The study. ... `)+sayClean(study))};
+  PN.read=hear;$("#sdHear").onclick=hear}
 const VOTD_SYS=`You are a warm, wise Bible teacher explaining one Bible verse in a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write a couple of rich paragraphs (about 300-420 words in 3 or 4 short paragraphs, no headings, no bullets, no tables): first what the verse means in its setting, then what God is saying to us through it and what the Bible as a whole means by it, then how to apply it to our lives today: how to live it out, find joy and peace in it, and take it to heart as a word from God for our souls. Speak warmly and personally to the reader. Never invent quotes from anyone.`;
 async function showVotdStudy(b,c,v,t,ref){PN={b:null,i:0,read:null};
   $("#pnTitle").textContent="Verse study";
@@ -2296,7 +2315,7 @@ async function aiAsk(q){
 }
 function askSelected(){const s=selText();const q=`Explain ${s.ref} in detail. What is God saying here, and what is Jesus saying?`;clearSel();openAI(q)}
 $("#fab").onclick=()=>{if(S.sel.size&&!document.body.classList.contains("sheet-open"))askSelected();else openAI()};
-$("#exBtn").onclick=askSelected;
+$("#stBtn").onclick=()=>{studySelected()};$("#exBtn").onclick=askSelected;
 /* drag the Ask AI button anywhere */
 (()=>{const f=$("#fab");let st=null,moved=false;
   const clamp=(x,y,w,h)=>[Math.min(Math.max(8,x),innerWidth-w-8),Math.min(Math.max(8,y),innerHeight-h-8)];
@@ -2319,7 +2338,7 @@ function scrStep(t){if(!SCR.on)return;if(SCR.last){const dt=Math.min(.1,(t-SCR.l
 function scrStart(){if(SCR.on)return;SCR.on=true;SCR.last=0;SCR.acc=0;scrPaint();SCR.raf=requestAnimationFrame(scrStep)}
 function scrStop(){SCR.on=false;cancelAnimationFrame(SCR.raf);scrPaint()}
 $("#scrPlay").onclick=()=>{SCR.on?scrStop():scrStart()};
-$("#main").addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cb]");if(!b)return;e.stopPropagation();const k=b.dataset.cb;
+$("#main").addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cb]");if(!b)return;e.stopPropagation();const k=b.dataset.cb;if(k==="study"){studyChapter();return}
   if(k==="scroll"){SCR.on?scrStop():scrStart()}
   else{S.fs=k==="up"?Math.min(34,S.fs+2):Math.max(14,S.fs-2);ls.set("fs",S.fs);applyLook();toast("Text size "+S.fs)}},true);
 $("#scrUp").onclick=()=>{ls.set("scrSpeed",Math.min(10,scrSpeed()+1));scrPaint()};
