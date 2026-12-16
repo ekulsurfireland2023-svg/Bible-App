@@ -1230,12 +1230,14 @@ function aivPlay(buf){const r=spd();if(r>=.99)return aivPlayBuf(buf);
 async function aivSpeak(text,run,voice){const own=isOwnV(voice);
   let its,i=0;
   if(own){try{its=await ownParts(text,voice)}catch{return text}if(run!==speakRun)return "";if(!its.length||its.some(x=>!x.k))return text}
-  else its=chunks(text,2400,380).map(t=>({t}));
+  else if(window.__fastStart&&text.length>700){/* small first part so she starts speaking within seconds */
+    const first=chunks(text,320,120)[0]||"";const rest=text.slice(text.indexOf(first)+first.length).trim();its=[first,...(rest?chunks(rest,2400,380):[])].filter(Boolean).map(t=>({t}))}
+  else its=chunks(text,2400,380).map(t=>({t}));window.__fastStart=false;
   const cs=its.map(x=>x.t),ps=[];
   const get=j=>{if(!ps[j]){ps[j]=own?ownGet(its[j],voice):aivFetch(its[j].t,voice);ps[j].catch(()=>{})}return ps[j]};
   try{
     for(i=0;i<its.length;i++){for(let j=i;j<Math.min(its.length,i+(own?8:2));j++)get(j);
-      const wt=0;
+      const wt=i===0?setTimeout(()=>{if(run===speakRun)toast("Getting the voice ready…")},2500):0;
       const buf=await get(i);clearTimeout(wt);ps[i]=true;if(run!==speakRun)return "";
       AIV.ck={i,cs};AIV.pos=null;try{window.__aivChunk&&window.__aivChunk(i,buf.duration,cs.length)}catch{}
       await aivPlay(buf);if(run!==speakRun)return ""}
@@ -1601,7 +1603,7 @@ function showStudy(o){PN={b:null,i:0,read:null};$("#pnTitle").textContent=o.chap
   $("#sdOpen").onclick=()=>{closeSheets();if(S.b!==o.b||S.c!==o.c)load(o.b,o.c,o.first)};
   $("#sdAsk").onclick=()=>openAI(`Tell me more about ${o.ref}${o.text?': "'+o.text.slice(0,600)+'"':""}`);
   const hear=()=>{if(speaking||PAUSE.on){stopSpeak();return}study=ls.get(`planAI.SEL.${o.key}`,"")||study;if(!study){toast("The study is still being written. Try again in a moment.");return}
-    speakText((o.chapter?`A study of ${o.ref}. ... `:`${spokenRef(o.ref)}. ... ${o.text} ... The study. ... `)+sayClean(study))};
+    window.__fastStart=true;speakText((o.chapter?`A study of ${o.ref}. ... `:`${spokenRef(o.ref)}. ... ${o.text} ... The study. ... `)+sayClean(study))};
   PN.read=hear;$("#sdHear").onclick=hear}
 const VOTD_SYS=`You are a warm, wise Bible teacher explaining one Bible verse in a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write a couple of rich paragraphs (about 300-420 words in 3 or 4 short paragraphs, no headings, no bullets, no tables): first what the verse means in its setting, then what God is saying to us through it and what the Bible as a whole means by it, then how to apply it to our lives today: how to live it out, find joy and peace in it, and take it to heart as a word from God for our souls. Speak warmly and personally to the reader. Never invent quotes from anyone.`;
 async function showVotdStudy(b,c,v,t,ref){PN={b:null,i:0,read:null};
@@ -1616,7 +1618,7 @@ async function showVotdStudy(b,c,v,t,ref){PN={b:null,i:0,read:null};
   planAI("VOTD",b+c+"_"+v,`Write an in-depth study of ${ref}: "${t}". Explain its context in the chapter and book, what it means, and how to live it today.`,$("#vsOut"),x=>{study=x},VOTD_SYS);
   $("#vsOpen").onclick=()=>{closeSheets();load(b,c,v)};
   $("#vsAsk").onclick=()=>openAI(`Tell me more about ${ref}: "${t}"`);
-  const hear=()=>{if(speaking||PAUSE.on){stopSpeak();return}study=ls.get(`planAI.VOTD.${b+c}_${v}`,"")||study;speakText(`Verse of the day. ${spokenRef(ref)}. ... ${t} ... `+(study?"The study. ... "+sayClean(study):""))};
+  const hear=()=>{if(speaking||PAUSE.on){stopSpeak();return}study=ls.get(`planAI.VOTD.${b+c}_${v}`,"")||study;window.__fastStart=true;speakText(`Verse of the day. ${spokenRef(ref)}. ... ${t} ... `+(study?"The study. ... "+sayClean(study):""))};
   PN.read=hear;$("#vsHear").onclick=hear}
 async function showYearDay(i,autoRead){const d=yearDays()[i],ref=yearRef(i),sec=yearSec(i);PN={b:null,i,read:null};
   $("#pnTitle").textContent=`Day ${i+1} of 365`;const done=yearDone().includes(i);
@@ -1933,7 +1935,7 @@ async function showTopic(tp){
    const got=t=>{story=t;if(t&&t.length>1200){box.classList.add("clip");more.style.display=""}};
    more.onclick=()=>{const c=box.classList.toggle("clip");more.textContent=c?"Read the whole story":"Show less"};
    planAI("STORY",tp.id,`Write the story for the help topic "${tp.t}" (${tp.s||""}). Key verses to draw on: ${tp.v.slice(0,8).join(", ")}.`,box,got,STORY_SYS);
-   $("#tsPlay").onclick=()=>{if(speaking||PAUSE.on){stopSpeak();return}const t=ls.get(`planAI.STORY.${tp.id}`,"")||story;if(!t){toast("The story is still being written. Try again in a moment.");return}speakText(tp.t+". A story for you. ... "+sayClean(t))}}
+   $("#tsPlay").onclick=()=>{if(speaking||PAUSE.on){stopSpeak();return}const t=ls.get(`planAI.STORY.${tp.id}`,"")||story;if(!t){toast("The story is still being written. Try again in a moment.");return}(window.__fastStart=true,speakText(tp.t+". A story for you. ... "+sayClean(t)))}}
   $("#helpSheet").scrollTop=0;
   $$("#hpBody .pv").forEach(b=>b.onclick=()=>showVerse(tp,+b.dataset.i));
   for(let i=0;i<tp.v.length;i++){
