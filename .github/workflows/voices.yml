@@ -1,0 +1,140 @@
+name: Record natural voice audio
+
+# Records every sentence the app reads aloud (stories, studies, sermons, the whole Bible)
+# in the app's own natural voice, on GitHub's free servers. Recordings are kept on the
+# "voice-audio" branch and the app plays them directly. Runs again every 6 hours and only
+# records what is new or not finished yet.
+
+on:
+  push:
+    branches: [main]
+    paths: ['www/**.js', 'tools/voice/**', '.github/workflows/voices.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voices
+  cancel-in-progress: false
+
+env:
+  VOICE: bm_george
+  SHARDS: 12
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      count: ${{ steps.p.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Open the recordings branch (file list only)
+        run: |
+          git init -q audio && cd audio
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          if git ls-remote --exit-code origin voice-audio >/dev/null; then
+            git fetch -q --depth 1 --filter=blob:none origin voice-audio
+            git sparse-checkout set --no-cone '/bible/'
+            git checkout -q -b voice-audio FETCH_HEAD
+            git ls-tree -r --name-only HEAD "$VOICE/" | grep '\.mp3$' > have.txt || true
+          fi
+          touch have.txt; wc -l have.txt
+      - name: List sentences still to record
+        id: p
+        working-directory: tools/voice
+        run: |
+          node prepare.mjs ../../audio "$VOICE" ../../todo.json
+          echo "count=$(node -e 'console.log(require("../../todo.json").length)')" >> $GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prep
+          path: |
+            todo.json
+            audio/bible/web.json
+            audio/all-keys.json
+          retention-days: 2
+
+  record:
+    needs: prepare
+    if: needs.prepare.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@v4
+        with:
+          name: prep
+          path: prep
+      - name: Install voice engine
+        working-directory: tools/voice
+        run: npm install --no-audit --no-fund
+      - name: Record
+        working-directory: tools/voice
+        run: node render.mjs ../../prep/todo.json ${{ matrix.shard }} "$SHARDS" "$VOICE" 290 ../../out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audio-${{ matrix.shard }}
+          path: out/*.mp3
+          if-no-files-found: ignore
+          retention-days: 2
+
+  save:
+    needs: [prepare, record]
+    if: always() && needs.prepare.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@v4
+        with:
+          name: prep
+          path: prep
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: audio-*
+          path: new
+          merge-multiple: true
+      - name: Add the recordings to the voice-audio branch
+        run: |
+          git init -q audio && cd audio
+          git config user.name "Bible voice robot"; git config user.email "noreply@github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          if git ls-remote --exit-code origin voice-audio >/dev/null; then
+            git fetch -q --depth 1 --filter=blob:none origin voice-audio
+            git sparse-checkout set --no-cone '/bible/' "/$VOICE/index/" "/$VOICE/status.json"
+            git checkout -q -b voice-audio FETCH_HEAD
+            git ls-tree -r --name-only HEAD "$VOICE/" | grep '\.mp3$' > have.txt || true
+          else
+            git checkout -q --orphan voice-audio
+            printf 'Natural voice recordings for the Bible app (made by .github/workflows/voices.yml on main).\n' > README.md
+          fi
+          touch have.txt
+          mkdir -p "$VOICE" bible
+          cp -n ../new/*.mp3 "$VOICE/" 2>/dev/null || true
+          cp ../prep/audio/bible/web.json bible/web.json
+          cp ../prep/audio/all-keys.json all-keys.json
+          node ../tools/voice/index.mjs . "$VOICE"
+          rm -f have.txt all-keys.json
+          git add --sparse -A
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "Recorded $(ls ../new/*.mp3 2>/dev/null | wc -l) sentences"
+          git push -q origin voice-audio
+          cat "$VOICE/status.json"

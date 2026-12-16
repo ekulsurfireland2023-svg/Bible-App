@@ -632,7 +632,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
   <div class="row"><label>Ask AI button</label><span class="note" style="margin:0;text-align:right">Press and drag it anywhere</span></div><button class="lbtn" id="fabReset" style="margin:0 0 10px">Put it back in the corner</button>
   <div id="keyAa"></div>
   <div id="ntAa"></div>
-  <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><optgroup label="Your own voices · free, unlimited"><option value="k:bm_george">George · British man, deep and steady</option><option value="k:bm_fable">Fable · British man, storyteller</option><option value="k:bm_lewis">Lewis · British man, warm</option><option value="k:bm_daniel">Daniel · British man, calm</option><option value="k:am_michael">Michael · American man, gentle</option><option value="k:am_fenrir">Fenrir · American man, deep</option><option value="k:am_onyx">Onyx · American man, low</option><option value="k:bf_emma">Emma · British woman, warm</option><option value="k:bf_isabella">Isabella · British woman, bright</option><option value="k:af_heart">Heart · American woman, very natural</option><option value="k:af_bella">Bella · American woman, lively</option><option value="k:af_nicole">Nicole · American woman, soft</option></optgroup><optgroup label="Google voices · need your Gemini key"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option></optgroup><option value="off">Off (use the phone's voice)</option></select></div>
+  <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><optgroup label="Your own voices · free, unlimited"><option value="k:bm_george">George · British man, deep and steady (plays instantly)</option><option value="k:bm_fable">Fable · British man, storyteller</option><option value="k:bm_lewis">Lewis · British man, warm</option><option value="k:bm_daniel">Daniel · British man, calm</option><option value="k:am_michael">Michael · American man, gentle</option><option value="k:am_fenrir">Fenrir · American man, deep</option><option value="k:am_onyx">Onyx · American man, low</option><option value="k:bf_emma">Emma · British woman, warm</option><option value="k:bf_isabella">Isabella · British woman, bright</option><option value="k:af_heart">Heart · American woman, very natural</option><option value="k:af_bella">Bella · American woman, lively</option><option value="k:af_nicole">Nicole · American woman, soft</option></optgroup><optgroup label="Google voices · need your Gemini key"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option></optgroup><option value="off">Off (use the phone's voice)</option></select></div>
   <button class="lbtn" id="aivCheck" style="margin:0 0 6px">Check natural voice</button><div id="aivCheckOut" class="note" style="margin:0 0 8px"></div>
   <p class="note" style="margin:-4px 0 12px">Your own voices are made right here on your phone: no key, no account, no limit. The first time, the voice downloads once (about 90 MB, best on Wi-Fi). Anything you've heard is saved and replays instantly. The Google voices use your Gemini key and its small daily allowance.</p>
   <div class="row"><label>Phone voice</label><div class="seg" id="voiceSeg" style="margin:0;max-width:62%;flex:1"><button data-vm="man">Man (deep)</button><button data-vm="woman">Woman</button></div></div>
@@ -996,6 +996,22 @@ function aiVoice(){if(window.__phoneOnly)return "off";const v=ls.get("aiVoice","
 const isOwnV=v=>/^k:/.test(v||"");
 if(!ls.get("ownVoiceMig",false)){ls.set("ownVoiceMig",true);ls.set("aiVoice","k:bm_george")}
 const KOK={w:null,p:null,n:0,g:0,cb:new Map(),ready:false};
+/* recordings made ahead of time on GitHub's servers (.github/workflows/voices.yml): every sentence of the
+   Bible, stories, studies and sermons, in the natural voice. They play straight away; anything not recorded
+   yet (like AI answers) is made live on the phone. preKey and sents match tools/voice/common.mjs. */
+const AUD="https://raw.githubusercontent.com/ekulsurfireland2023-svg/Bible-App/voice-audio/";
+const PRE={},PREB=new Map();
+function preKey(t){let x=0x811c9dc5;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,0x01000193)>>>0}return x.toString(36)+"-"+t.length.toString(36)}
+function sents(text){const out=[];for(let u of String(text).split(/\s*\.\.\.\s*/)){u=u.replace(/\s+/g," ").trim();if(!u)continue;for(let s of (u.match(/[^.!?]+(?:[.!?]+["”’')\]]*)?/g)||[])){s=s.trim();if(s)out.push(s)}}return out}
+function preShard(id,c){const k=id+"/"+c;return PRE[k]||(PRE[k]=fetch(AUD+id+"/index/"+c+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>new Set(a)).catch(()=>{setTimeout(()=>{delete PRE[k]},60000);return new Set()}))}
+async function ownParts(text,voice){const id=voice.slice(2),ss=sents(text),ks=ss.map(preKey);const sets={};
+  await Promise.all([...new Set(ks.map(k=>k[0]))].map(async c=>{sets[c]=await preShard(id,c)}));
+  const out=[];let live="";const flush=()=>{if(live){chunks(live,200,90).forEach(t=>out.push({t}));live=""}};
+  ss.forEach((x,i)=>{if(sets[ks[i][0]].has(ks[i])){flush();out.push({t:x,k:ks[i]})}else live=live?live+" "+x:x});flush();return out}
+function preBuf(k,voice){const ck=voice+"|"+k;if(PREB.has(ck))return PREB.get(ck);
+  const p=fetch(AUD+voice.slice(2)+"/"+k+".mp3").then(r=>{if(!r.ok)throw new Error("rec "+r.status);return r.arrayBuffer()}).then(ab=>MUS.ctx.decodeAudioData(ab));
+  p.catch(()=>PREB.delete(ck));PREB.set(ck,p);if(PREB.size>40)PREB.delete(PREB.keys().next().value);return p}
+const ownGet=(x,voice)=>x.k?preBuf(x.k,voice).catch(()=>aivFetch(x.t,voice)):aivFetch(x.t,voice);
 function kokCut(){if(KOK.w){KOK.g++;try{KOK.w.postMessage({t:"cut",g:KOK.g})}catch{}}}
 const KOK_SRC=`const ID="onnx-community/Kokoro-82M-v1.0-ONNX";let L=null,Q=Promise.resolve(),G=0;
 function load(mob){if(L)return L;L=(async()=>{let m;try{m=await import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js")}catch(e){m=await import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm")}
@@ -1104,12 +1120,15 @@ function aivPlay(buf){const r=spd();if(r>=.99)return aivPlayBuf(buf);
       if(still>=6){clearInterval(wd);if(t<0.2){done=true;try{el.pause()}catch{}AIV.el=null;AIV.src=null;aivPlayBuf(buf).then(res)}else{try{el.pause()}catch{}fin()}}
       else if(el.duration&&isFinite(el.duration)&&t>=el.duration-0.05){clearInterval(wd);fin()}},1000)})}
 async function aivSpeak(text,run,voice){const own=isOwnV(voice);if(!own&&aivAllDead()){aivQuotaToast();return text}
-  const cs=own?chunks(text,200,90):chunks(text,2400,380);let i=0;
-  try{const ps=own?cs.map(c=>{const p=aivFetch(c,voice);p.catch(()=>{});return p}):null;
-    let next=own?ps[0]:aivFetch(cs[0],voice);
-    for(i=0;i<cs.length;i++){const wt=own&&i>0?setTimeout(()=>{if(run===speakRun)toast("Preparing the next part…")},6000):0;
-      const buf=await next;clearTimeout(wt);if(run!==speakRun)return "";
-      next=i+1<cs.length?(own?ps[i+1]:aivFetch(cs[i+1],voice)):null;if(next)next.catch(()=>{});
+  let its,i=0;
+  if(own){try{its=await ownParts(text,voice)}catch{its=chunks(text,200,90).map(t=>({t}))}if(run!==speakRun)return ""}
+  else its=chunks(text,2400,380).map(t=>({t}));
+  const cs=its.map(x=>x.t),ps=[];
+  const get=j=>{if(!ps[j]){ps[j]=own?ownGet(its[j],voice):aivFetch(its[j].t,voice);ps[j].catch(()=>{})}return ps[j]};
+  try{
+    for(i=0;i<its.length;i++){for(let j=i;j<Math.min(its.length,i+(own?8:2));j++)get(j);
+      const wt=own&&i>0?setTimeout(()=>{if(run===speakRun)toast("Preparing the next part…")},6000):0;
+      const buf=await get(i);clearTimeout(wt);ps[i]=true;if(run!==speakRun)return "";
       AIV.ck={i,cs};AIV.pos=null;try{window.__aivChunk&&window.__aivChunk(i,buf.duration,cs.length)}catch{}
       await aivPlay(buf);if(run!==speakRun)return ""}
     return ""}
@@ -2261,7 +2280,7 @@ async function startSleep(){
       v.classList.remove("show");await wait(1500);v.textContent=parts[0];r.textContent=st.t;v.classList.add("show");await wait(800);
       if(!SLP.on||run!==SLP.run)return;if(SLP.jump){gi=nextGi();continue}
       if(grp.length>1)unsync=syncText(parts,5,k=>{const e=$("#slV");if(e&&SLP.on&&run===SLP.run)e.textContent=parts[k]});
-      {const nv=aiVoice(),nx=groups[gi+1];if(isOwnV(nv)&&nx)setTimeout(()=>{if(SLP.on&&run===SLP.run)chunks(nx.map(x=>x.replace(/^~/,"")).join(" ... "),200,90).forEach(c=>aivFetch(c,nv).catch(()=>{}))},800)}
+      {const nv=aiVoice(),nx=groups[gi+1];if(isOwnV(nv)&&nx)setTimeout(()=>{if(SLP.on&&run===SLP.run)ownParts(nx.map(x=>x.replace(/^~/,"")).join(" ... "),nv).then(its=>its.slice(0,4).forEach(x=>ownGet(x,nv).catch(()=>{}))).catch(()=>{})},800)}
       window.__rateOverride=ls.get("slRate",.62);try{await speakText(txt)}catch(e){console.warn("story speak",e)}unsync();window.__rateOverride=0;window.__aivChunk=null;
       if(SLP.jump){gi=nextGi();continue}
       await waitGap(run,breathe?4000:0);if(SLP.jump){gi=nextGi();continue}gi++}
