@@ -638,6 +638,8 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
   <div id="ntAa"></div>
   <h3 class="setH">Voice and speed</h3>
   <div class="row"><label for="aiVoiceSel">Natural voice</label><select id="aiVoiceSel"><optgroup label="Built into this app · free, unlimited"><option value="nv1:26">George · British man, deep and steady</option><option value="nv1:25">Fable · British man, storyteller</option><option value="nv1:27">Lewis · British man, warm</option><option value="nv1:24">Daniel · British man, calm</option><option value="nv1:21">Emma · British woman, warm</option><option value="nv1:22">Isabella · British woman, bright</option><option value="nv1:20">Alice · British woman, crisp</option><option value="nv1:23">Lily · British woman, gentle</option><option value="nv1:3">Heart · American woman, most natural</option><option value="nv1:2">Bella · American woman, lively</option><option value="nv1:6">Nicole · American woman, soft</option><option value="nv1:16">Michael · American man, gentle</option><option value="nv1:14">Fenrir · American man, deep</option><option value="nv1:18">Puck · American man, upbeat</option></optgroup><option value="sys">Phone's own voice</option><optgroup label="Your own voices · free, unlimited"><option value="k:bm_george">George · British man, deep and steady (plays instantly)</option><option value="k:bm_fable">Fable · British man, storyteller</option><option value="k:bm_lewis">Lewis · British man, warm</option><option value="k:bm_daniel">Daniel · British man, calm</option><option value="k:am_michael">Michael · American man, gentle</option><option value="k:am_fenrir">Fenrir · American man, deep</option><option value="k:am_onyx">Onyx · American man, low</option><option value="k:bf_emma">Emma · British woman, warm</option><option value="k:bf_isabella">Isabella · British woman, bright</option><option value="k:af_heart">Heart · American woman, very natural</option><option value="k:af_bella">Bella · American woman, lively</option><option value="k:af_nicole">Nicole · American woman, soft</option></optgroup><optgroup label="Google voices · need your Gemini key"><option value="Algieba">Man · smooth and deep</option><option value="Charon">Man · calm narrator</option><option value="Algenib">Man · gravelly, older</option><option value="Iapetus">Man · clear and gentle</option><option value="Sulafat">Woman · warm</option><option value="Vindemiatrix">Woman · gentle</option></optgroup><option value="off">Off (use the phone's voice)</option></select></div>
+  <div class="row"><label for="nvBackSel">Backup voice</label><select id="nvBackSel"><option value="26">George · British man, deep and steady</option><option value="25">Fable · British man, storyteller</option><option value="27">Lewis · British man, warm</option><option value="24">Daniel · British man, calm</option><option value="21">Emma · British woman, warm</option><option value="22">Isabella · British woman, bright</option><option value="20">Alice · British woman, crisp</option><option value="23">Lily · British woman, gentle</option><option value="3">Heart · American woman, most natural</option><option value="2">Bella · American woman, lively</option><option value="6">Nicole · American woman, soft</option><option value="16">Michael · American man, gentle</option><option value="14">Fenrir · American man, deep</option><option value="18">Puck · American man, upbeat</option></select></div>
+  <p class="note" id="preNote" style="margin:-4px 0 12px">With a Google voice chosen, the app records ahead using your free Google allowance (verse of the day, sleep stories, your saved chapters). Recorded parts play instantly with no limit. When the day's allowance runs out, the backup voice reads the rest.</p>
   <button class="lbtn" id="aivCheck" style="margin:0 0 6px">Check natural voice</button><div id="aivCheckOut" class="note" style="margin:0 0 8px"></div>
   <p class="note" id="nvNote" style="margin:-4px 0 12px">The built-in voices run on your phone in the Android app: no key, no account, no limit, and they work offline. If they don't appear to work, install the newest Bible.apk once.</p>
   <p class="note" style="margin:-4px 0 12px">Your own voices are made right here on your phone: no key, no account, no limit. The first time, the voice downloads once (about 90 MB, best on Wi-Fi). Anything you've heard is saved and replays instantly. The Google voices use your Gemini key and its small daily allowance.</p>
@@ -1009,6 +1011,46 @@ const sysV=()=>!!ttsNative()&&ls.get("aiVoice","")==="sys";
 function NVP(){const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.NaturalVoice||null}
 const nvSid=()=>{const v=ls.get("aiVoice","");return /^nv1:\d+$/.test(v)?+v.slice(4):null};
 const nvLex=sid=>sid>=20&&sid<=27?"lexicon-gb-en.txt":"lexicon-us-en.txt";
+/* ===== record ahead with Google's voice, using the free daily allowance =====
+   While the app is open and quiet, the parts you are most likely to hear next are recorded and saved on the phone,
+   so they play instantly with no limit: verse of the day, tonight's sleep story, the chapter you're on and the next,
+   your bookmarked chapters, then the other sleep stories. */
+const PRE_G={busy:false};
+async function preJobsG(){const jobs=[],add=(text,rate)=>{if(text&&text.trim())jobs.push({text,rate})};
+  for(let k=0;k<3;k++){const d=new Date();d.setDate(d.getDate()+k);const [b,cv]=VOTD[dayNum(d)%VOTD.length].split(" "),[c,v]=cv.split(":").map(Number);
+    let t="";try{const vs=await getChapter(b,c,S.tr);t=(vs.find(x=>+x[0]===v)||[])[1]||""}catch{}if(!t)continue;
+    const ref=`${bk(b)[1]} ${c}:${v}`,study=ls.get(`planAI.VOTD.${b+c}_${v}`,"");
+    add(`Verse of the day. ${spokenRef(ref)}. ... ${t} ... `+(study?"The study. ... "+sayClean(study):""),null)}
+  const L=window.STORIES||[],tn=typeof nightNum==="function"?nightNum():0,pick=L.find(x=>x.id===ls.get("slStory",""))||L[tn%(L.length||1)],slr=ls.get("slRate",.62);
+  const story=st=>{let g=[];const gs=[];for(const para of st.p){const len=g.reduce((a,x)=>a+x.length,0);if(g.length&&len+para.length>2200){gs.push(g);g=[]}g.push(para)}if(g.length)gs.push(g);gs.forEach(x=>add(x.map(y=>y.replace(/^~/,"")).join(" ... "),slr))};
+  if(pick)story(pick);
+  const chs=[[S.b,S.c]];{const i=bi(S.b);if(i>=0&&S.c<B[i][2])chs.push([S.b,S.c+1]);else if(B[i+1])chs.push([B[i+1][0],1])}
+  for(const x of S.bm||[])if(x.b&&x.c&&!chs.some(y=>y[0]===x.b&&y[1]===x.c))chs.push([x.b,x.c]);
+  for(const [b,c] of chs.slice(0,8)){try{const vs=await getChapter(b,c,S.tr);add(vs.map(([,t])=>t).join(" "),null)}catch{}}
+  for(const st of L)if(st!==pick)story(st);
+  return jobs}
+async function preRecordG(){const voice=gVoice();
+  if(PRE_G.busy||!voice||speaking||PAUSE.on||(typeof SLP!=="undefined"&&SLP.on)||aivAllDead()||!musInit())return;PRE_G.busy=true;
+  try{const jobs=await preJobsG();
+    for(const j of jobs)for(const c of chunks(j.text,2400,380)){
+      if(speaking||PAUSE.on||(typeof SLP!=="undefined"&&SLP.on)||aivAllDead()||gVoice()!==voice)return;
+      const o=window.__rateOverride;window.__rateOverride=j.rate||0;const ck=voice+"|"+paceStyle()+"|"+c;window.__rateOverride=o;
+      if(await adbGet(ck)||await adbGet(voice+"|*|"+c))continue;
+      window.__rateOverride=j.rate||0;const pr=aivFetch(c,voice);window.__rateOverride=o;
+      try{await pr;AIV.cache.delete(ck);let sv=await adbGet(ck);if(!sv){await wait(800);sv=await adbGet(ck)}if(sv)await adbPut(voice+"|*|"+c,sv);ls.set("preMade",(+ls.get("preMade",0)||0)+1)}
+      catch(e){AIV.cache.delete(ck);if(e&&e.quota)return}
+      await wait(15000)}}
+  finally{PRE_G.busy=false}}
+setTimeout(()=>{preRecordG();setInterval(preRecordG,8*60e3)},20000);
+async function nvSay(text,run,sid){const NV=NVP();if(!NV||sid===null||!(NVOK||ls.get("nvBroken",0)!==APP_BUILD))return false;
+  try{if(!NVREADY){toast("Getting your voice ready…");ls.set("nvLoading",APP_BUILD);await NV.init({lexicon:nvLex(sid)});ls.set("nvLoading",0);NVREADY=true}if(run!==speakRun)return true;
+    if(!NVLSN&&NV.addListener){NVLSN=true;try{NV.addListener("nvPart",e=>{try{nvFollow(e.k)}catch{}})}catch{}}
+    NVPARTS=sents(text);NVPOS=0;
+    await NV.speak({text,parts:NVPARTS,sid,lexicon:nvLex(sid),speed:nvSpeed()});nvFollowEnd()}
+  catch(e){if(run===speakRun)toast("Voice problem: "+((e&&e.message)||e))}
+  if(run===speakRun){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic()}return true}
+const nvBackSid=()=>+ls.get("nvBack",26);
+const gVoice=()=>{const v=ls.get("aiVoice","");return v&&v!=="off"&&v!=="sys"&&!/^nv1?:/.test(v)&&!isOwnV(v)&&ls.get("aikey","")?v:null};
 let NVREADY=false,NVOK=false,NVPARTS=[],NVPOS=0,NVLSN=false;
 /* follow along: scroll to the sentence being read and highlight it */
 function nvFollow(k){const t=NVPARTS[k];if(!t||ls.get("follow",true)===false)return;
@@ -1023,7 +1065,8 @@ function nvFollow(k){const t=NVPARTS[k];if(!t||ls.get("follow",true)===false)ret
 function nvFollowEnd(){document.querySelectorAll(".nv-reading").forEach(e=>e.classList.remove("nv-reading"))}
 /* reading speed for the built-in voices: the sleep screen slider (very slow to fast) and the normal speed settings */
 function nvSpeed(){const r=window.__rateOverride;if(r)return Math.max(.5,Math.min(1.3,.5+(r-.4)/.7*.8));return Math.max(.5,Math.min(1.5,spd()*(ls.get("rate",.75)<.6?.9:1)))}
-setTimeout(()=>{try{const N=NVP();if(N&&N.version)N.version().then(r=>{if(r&&r.v>=3){NVOK=true;if(!ls.get("nvMig3",false)){ls.set("nvMig3",true);ls.set("aiVoice","nv1:26");const a=document.getElementById("aiVoiceSel");if(a)a.value="nv1:26"}}}).catch(()=>{})}catch{}},300);
+setTimeout(()=>{try{const N=NVP();if(N&&N.version)N.version().then(r=>{if(r&&r.v>=3){NVOK=true;if(!ls.get("nvMig3",false)){ls.set("nvMig3",true);ls.set("aiVoice","nv1:26");const a=document.getElementById("aiVoiceSel");if(a)a.value="nv1:26"}
+      if(!ls.get("gMig1",false)&&ls.get("aikey","")){ls.set("gMig1",true);ls.set("aiVoice","Algieba");const a=document.getElementById("aiVoiceSel");if(a)a.value="Algieba"}}}).catch(()=>{})}catch{}},300);
 setTimeout(()=>{try{const N=NVP();if(!N||!N.lastExit)return;
   N.lastExit().then(r=>{if(!r||!r.time||Date.now()-r.time>20*60e3||ls.get("nvSeenExit",0)===r.time)return;
     const m={2:"stopped by a system signal",3:"phone ran low on memory",4:"Java error",5:"native crash in the voice engine",6:"app froze (not responding)",9:"system killed it"};
@@ -1098,7 +1141,7 @@ async function adbPut(k,v){const db=await adb();if(!db)return;try{db.transaction
   ls.set("aivIdx",ix)}catch{}}
 function aivFetch(text,voice){const own=isOwnV(voice);const style=own?"own":paceStyle();const ck=voice+"|"+style+"|"+text;if(AIV.cache.has(ck))return AIV.cache.get(ck);
   const p=(async()=>{
-    const saved=await adbGet(ck);if(saved){try{return await aivDecode(new Uint8Array(saved.b),saved.m)}catch{}}
+    const saved=await adbGet(ck)||(own?null:await adbGet(voice+"|*|"+text));if(saved){try{return await aivDecode(new Uint8Array(saved.b),saved.m)}catch{}}
     if(own){const buf=await kokGen(text,voice);try{const b=await bufWav(buf).arrayBuffer();adbPut(ck,{b,m:"audio/wav"})}catch{}return buf}
     const key=ls.get("aikey","");const order=AIV.model?[AIV.model,...AIV_MODELS.filter(m=>m!==AIV.model)]:AIV_MODELS;let quota=false;
     for(const m of order){if(aivDead(m)){quota=true;continue}const is38=/3\.8/.test(m);
@@ -1138,7 +1181,7 @@ async function aivCheck(){const out=$("#aivCheckOut");const key=ls.get("aikey","
     rows.push(`<div>${esc(m.replace("gemini-","").replace(/-/g," "))}: ${st}</div>`);out.innerHTML=rows.join("")}
   if(ok){AIV.model=ok;out.innerHTML+=`<p style="margin:8px 0 0"><b>The natural voice is working.</b> Playing a sample now.</p>`;if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures.")}
   else out.innerHTML+=`<p style="margin:8px 0 0"><b>No natural voice is available on your key right now.</b> If it says the allowance is used up, it comes back around 8am. To never run out, turn on billing for this key at aistudio.google.com.</p>`}
-function aivQuotaToast(){if(AIV_WARNED)return;AIV_WARNED=true;toast("Today's free natural-voice time from Google is used up. It comes back around 8am. Using your phone's voice for now.")}
+function aivQuotaToast(){if(AIV_WARNED)return;AIV_WARNED=true;toast(NVOK?"Today's free Google voice time is used up. Recorded parts still play; the rest uses your built-in voice until 8am.":"Today's free natural-voice time from Google is used up. It comes back around 8am. Using your phone's voice for now.")}
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
 const SPDS=[[.6,"Very slow"],[.7,"Slow"],[.8,"Gentle"],[.9,"Relaxed"],[1,"Normal"]];
 function spd(){const v=+ls.get("spd",.8);return SPDS.some(x=>x[0]===v)?v:.8}
@@ -1159,7 +1202,7 @@ function aivPlay(buf){const r=spd();if(r>=.99)return aivPlayBuf(buf);
     let lastT=-1,still=0;const wd=setInterval(()=>{if(done){clearInterval(wd);return}if(PAUSE.on){still=0;return}const t=el.currentTime;if(t===lastT)still+=1;else{still=0;lastT=t}
       if(still>=6){clearInterval(wd);if(t<0.2){done=true;try{el.pause()}catch{}AIV.el=null;AIV.src=null;aivPlayBuf(buf).then(res)}else{try{el.pause()}catch{}fin()}}
       else if(el.duration&&isFinite(el.duration)&&t>=el.duration-0.05){clearInterval(wd);fin()}},1000)})}
-async function aivSpeak(text,run,voice){const own=isOwnV(voice);if(!own&&aivAllDead()){aivQuotaToast();return text}
+async function aivSpeak(text,run,voice){const own=isOwnV(voice);
   let its,i=0;
   if(own){try{its=await ownParts(text,voice)}catch{return text}if(run!==speakRun)return "";if(!its.length||its.some(x=>!x.k))return text}
   else its=chunks(text,2400,380).map(t=>({t}));
@@ -1172,7 +1215,7 @@ async function aivSpeak(text,run,voice){const own=isOwnV(voice);if(!own&&aivAllD
       AIV.ck={i,cs};AIV.pos=null;try{window.__aivChunk&&window.__aivChunk(i,buf.duration,cs.length)}catch{}
       await aivPlay(buf);if(run!==speakRun)return ""}
     return ""}
-  catch(e){if(run!==speakRun)return "";if(e.quota)aivQuotaToast();else toast("Natural voice unavailable right now, using the phone voice");return cs.slice(i).join(" ")}}
+  catch(e){if(run!==speakRun)return "";if(e.quota)aivQuotaToast();else toast(NVOK?"Google voice unavailable right now, using your built-in voice":"Natural voice unavailable right now, using the phone voice");return cs.slice(i).join(" ")}}
 function aivProgress(){const ck=AIV.ck,p=AIV.pos;if(!ck||!p)return -1;let f=0;
   if(p.el){const d=p.el.duration&&isFinite(p.el.duration)?p.el.duration:p.dur/(p.el.playbackRate||1);f=d?p.el.currentTime/(p.el.duration&&isFinite(p.el.duration)?p.el.duration:p.dur):0}
   else f=(p.ctx.currentTime-p.t0)/p.dur;f=Math.max(0,Math.min(1,f));
@@ -1194,16 +1237,11 @@ async function speakText(text){
   const run=++speakRun;speaking=true;if(PAUSE.on){PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}}setSpeakIcon(true);
   if(ls.get("musRead",true)&&!MUS.on&&!(typeof SLP!=="undefined"&&SLP.on))startMusic(true);
   const T=ttsNative();let nv=aiVoice();
-  if(nv==="nv"){const NV=NVP(),sid=nvSid();
-    if(NV&&sid!==null&&(NVOK||ls.get("nvBroken",0)!==APP_BUILD)){try{if(!NVREADY){toast("Getting your voice ready…");ls.set("nvLoading",APP_BUILD);await NV.init({lexicon:nvLex(sid)});ls.set("nvLoading",0);NVREADY=true}if(run!==speakRun)return;
-        if(!NVLSN&&NV.addListener){NVLSN=true;try{NV.addListener("nvPart",e=>{try{nvFollow(e.k)}catch{}})}catch{}}
-        NVPARTS=sents(text);NVPOS=0;
-        await NV.speak({text,parts:NVPARTS,sid,lexicon:nvLex(sid),speed:nvSpeed()});nvFollowEnd()}
-      catch(e){if(run===speakRun)toast("Voice problem: "+((e&&e.message)||e))}
-      if(run===speakRun){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic()}return}
-    nv="off";if(run===speakRun&&!NV)toast("Install the newest Bible.apk to use the built-in voices")}
+  if(nv==="nv"){if(await nvSay(text,run,nvSid()))return;nv="off";if(run===speakRun&&!NVP())toast("Install the newest Bible.apk to use the built-in voices")}
   if(nv!=="off"&&musInit()){MUS.ctx.resume&&MUS.ctx.resume();text=await aivSpeak(text,run,nv);if(run!==speakRun)return;
-    if(!text){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic();return}}
+    if(!text){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic();return}
+    /* Google's allowance ran out: carry on with the built-in voice, never the phone voice */
+    if(NVOK&&!isOwnV(nv)&&await nvSay(text,run,nvBackSid()))return}
   try{
     const V=sysV()&&ls.get("voiceMode","man")!=="custom"?null:await pickVoice();
     if(T&&sysV()){const cs=chunks(text,240,100),rt=Math.max(.3,((window.__rateOverride||ls.get("rate",.75))/.75)*spd());
@@ -2327,7 +2365,7 @@ async function startSleep(){
   if(SLP.story){const st=SLP.story;const v=$("#slV"),r=$("#slR");
     if(v){v.textContent=st.t;r.textContent=st.v;v.classList.add("show");r.classList.add("show")}
     await wait(4000);
-    const groups=[];{let g=[];for(const para of st.p){const len=g.reduce((a,x)=>a+x.length,0);if(g.length&&(len+para.length>2200||!natOK()||aiVoice()==="nv")){groups.push(g);g=[]}g.push(para)}if(g.length)groups.push(g)}
+    const groups=[];{let g=[];for(const para of st.p){const len=g.reduce((a,x)=>a+x.length,0);if(g.length&&(len+para.length>2200||(!gVoice()&&(!natOK()||aiVoice()==="nv")))){groups.push(g);g=[]}g.push(para)}if(g.length)groups.push(g)}
     let gi=0;const nextGi=()=>{const k=SLP.jump;SLP.jump=null;return k==="again"?gi:k==="start"?0:k==="back"?Math.max(0,gi-1):gi+1};
     while(gi<groups.length){const grp=groups[gi];if(!SLP.on||run!==SLP.run)return;await holdPause();if(SLP.jump){gi=nextGi();continue}
       const para=grp[grp.length-1],breathe=para.startsWith("~"),parts=grp.map(x=>x.replace(/^~/,"")),txt=parts.join(" ... ");
@@ -2448,12 +2486,12 @@ $("#updBtn").onclick=()=>{if(window.checkUpdate)window.checkUpdate(true);else to
  const fill=async()=>{const vs=await ttsVoices();const sel=$("#voiceSel");sel.innerHTML='<option value="">Automatic</option>'+vs.map(v=>`<option value="${esc(v.name)}">${MALE.test(v.name)?"Man · ":""}${esc(v.name.replace(/^en[-_]/i,"").slice(0,40))} (${esc(v.lang)})</option>`).join("")+(vs.length?"":'<option disabled>No English voices found</option>');sel.value=ls.get("voiceMode","man")==="custom"?ls.get("voiceName",""):""};
  $("#aaBtn").addEventListener("click",()=>setTimeout(fill,50));
  $("#fabReset").onclick=()=>{ls.set("fabPos",null);placeFab();toast("Ask AI is back in the corner")};
- $("#aaBtn").addEventListener("click",()=>{paintKeyAa();$("#ntAa").innerHTML=notifHTML("ntA");wireNotif("ntA");
+ $("#aaBtn").addEventListener("click",()=>{paintKeyAa();{const pn=$("#preNote");if(pn){pn.dataset.base=pn.dataset.base||pn.textContent;const n=+ls.get("preMade",0)||0;pn.textContent=pn.dataset.base+(n?" Recorded ahead so far: "+n+" parts.":"")}}$("#ntAa").innerHTML=notifHTML("ntA");wireNotif("ntA");
   const g=$("#getApp");const N=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform();const SA=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/i.test(navigator.userAgent);
   g.innerHTML=N||SA?"":`<div class="ntbox" style="padding:12px 14px"><b>Get the app</b><p class="note" style="margin:6px 0 0">${ios?"On iPhone: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. The Bible opens full screen like an app and updates itself.":and?`On Android: <a href="${APK_URL}" style="color:var(--gold)">download Bible.apk</a> for the full app with notifications.`:"Bookmark this page, or install it from your browser's menu (Install app). Open it on your iPhone in Safari and tap Share, then Add to Home Screen."}</p></div>`});
  $("#aivCheck").onclick=aivCheck;
- {const av=$("#aiVoiceSel");av.value=ls.get("aiVoice","k:bm_george");av.onchange=()=>{ls.set("aiVoice",av.value);if(av.value!=="off"&&av.value!=="sys"&&!/^nv1?:/.test(av.value)&&!isOwnV(av.value)&&!ls.get("aikey","")){toast("Add your Gemini key in Ask first, then the natural voice works");return}if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures. He leads me beside still waters. He restores my soul.")}}
+ {const nb=$("#nvBackSel");if(nb){nb.value=String(ls.get("nvBack",26));nb.onchange=()=>{ls.set("nvBack",+nb.value);toast("Backup voice set")}}const av=$("#aiVoiceSel");av.value=ls.get("aiVoice","k:bm_george");av.onchange=()=>{ls.set("aiVoice",av.value);if(av.value!=="off"&&av.value!=="sys"&&!/^nv1?:/.test(av.value)&&!isOwnV(av.value)&&!ls.get("aikey","")){toast("Add your Gemini key in Ask first, then the natural voice works");return}if(speaking)stopSpeak();speakText("The Lord is my shepherd; I shall not want. He makes me lie down in green pastures. He leads me beside still waters. He restores my soul.")}}
  $("#voiceSel").onchange=e=>{const v=e.target.value;if(v){ls.set("voiceMode","custom");ls.set("voiceName",v)}else{ls.set("voiceMode","man")}paint();say()};}
 applyLook();load(S.b,S.c);showHome();
 }
