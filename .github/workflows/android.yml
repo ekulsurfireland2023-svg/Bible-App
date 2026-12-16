@@ -28,6 +28,12 @@ jobs:
           mkdir -p ~/.android
           cp signing/debug.keystore ~/.android/debug.keystore
 
+      - name: Remember the voice model between builds
+        uses: actions/cache@v4
+        with:
+          path: voice-model
+          key: kokoro-en-v0_19
+
       - name: Install
         run: npm install
 
@@ -73,9 +79,32 @@ jobs:
           grep -q "android.speech.RecognitionService" $M || sed -i 's#</manifest>#    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n</manifest>#' $M
           grep -n "permission" $M
           J=android/app/src/main/java/com/ekulsurfireland/bible
-          mkdir -p $J && cp native/MainActivity.java native/AudioOutputPlugin.java $J/
+          mkdir -p $J && cp native/MainActivity.java native/AudioOutputPlugin.java native/NaturalVoicePlugin.java $J/
           grep -q "androidx.mediarouter" android/app/build.gradle || sed -i 's#^dependencies {#dependencies {\n    implementation "androidx.mediarouter:mediarouter:1.7.0"#' android/app/build.gradle
           grep -n "mediarouter" android/app/build.gradle
+
+      - name: Natural voice engine (sherpa-onnx + Kokoro voices, built into the app)
+        run: |
+          set -e
+          mkdir -p android/app/libs
+          curl -fsSL --retry 3 -o android/app/libs/sherpa-onnx.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.2/sherpa-onnx-1.13.2.aar
+          if [ ! -f voice-model/kokoro-en-v0_19/model.onnx ]; then
+            mkdir -p voice-model
+            curl -fsSL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-en-v0_19.tar.bz2 | tar xj -C voice-model
+          fi
+          ls -la voice-model/kokoro-en-v0_19
+          A=android/app/src/main/assets/kokoro-en-v0_19
+          mkdir -p $A
+          cp voice-model/kokoro-en-v0_19/model.onnx voice-model/kokoro-en-v0_19/voices.bin voice-model/kokoro-en-v0_19/tokens.txt $A/
+          cp -r voice-model/kokoro-en-v0_19/espeak-ng-data $A/
+          python3 - <<'EOF'
+          p='android/app/build.gradle';s=open(p).read()
+          s=s.replace('dependencies {','dependencies {\n    implementation files("libs/sherpa-onnx.aar")\n    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.0.21"',1)
+          s=s.replace('defaultConfig {','defaultConfig {\n        ndk { abiFilters "arm64-v8a" }',1)
+          s=s.replace('android {','android {\n    aaptOptions { noCompress "onnx", "bin" }',1)
+          open(p,'w').write(s)
+          EOF
+          grep -n "sherpa\|abiFilters\|noCompress\|kotlin-stdlib" android/app/build.gradle
 
       - name: App icon
         continue-on-error: true

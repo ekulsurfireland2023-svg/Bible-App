@@ -1,0 +1,251 @@
+package com.ekulsurfireland.bible;
+
+import android.content.Context;
+import android.content.res.AssetManager;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
+import android.media.AudioTrack;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.k2fsa.sherpa.onnx.OfflineTts;
+import com.k2fsa.sherpa.onnx.OfflineTtsConfig;
+import com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig;
+import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.concurrent.LinkedBlockingQueue;
+
+/* The app's own natural voice engine. Kokoro voices (open source) run on the phone through
+   sherpa-onnx, with no key, no account and no limit. Each sentence is made while the one
+   before it is playing, so reading is continuous. */
+@CapacitorPlugin(name = "NaturalVoice")
+public class NaturalVoicePlugin extends Plugin {
+    private static final String MODEL_DIR = "kokoro-en-v0_19";
+    private static final float[] END = new float[0];
+
+    private volatile OfflineTts tts;
+    private final Object initLock = new Object();
+    private volatile int job = 0;
+    private volatile AudioTrack track;
+    private volatile boolean paused = false;
+    private PluginCall current;
+
+    private OfflineTts engine() throws Exception {
+        if (tts != null) return tts;
+        synchronized (initLock) {
+            if (tts != null) return tts;
+            Context ctx = getContext();
+            AssetManager am = ctx.getAssets();
+            File data = new File(ctx.getFilesDir(), "espeak-ng-data");
+            File done = new File(ctx.getFilesDir(), "espeak-ng-data.ok");
+            if (!done.exists()) {
+                copyAssetDir(am, MODEL_DIR + "/espeak-ng-data", data);
+                done.createNewFile();
+            }
+            OfflineTtsKokoroModelConfig k = new OfflineTtsKokoroModelConfig();
+            k.setModel(MODEL_DIR + "/model.onnx");
+            k.setVoices(MODEL_DIR + "/voices.bin");
+            k.setTokens(MODEL_DIR + "/tokens.txt");
+            k.setDataDir(data.getAbsolutePath());
+            OfflineTtsModelConfig m = new OfflineTtsModelConfig();
+            m.setKokoro(k);
+            m.setNumThreads(Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() - 1)));
+            m.setDebug(false);
+            m.setProvider("cpu");
+            OfflineTtsConfig c = new OfflineTtsConfig();
+            c.setModel(m);
+            c.setMaxNumSentences(1);
+            tts = new OfflineTts(am, c);
+            return tts;
+        }
+    }
+
+    private static void copyAssetDir(AssetManager am, String from, File to) throws Exception {
+        String[] list = am.list(from);
+        if (list == null || list.length == 0) {
+            to.getParentFile().mkdirs();
+            try (InputStream in = am.open(from); OutputStream out = new FileOutputStream(to)) {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+            return;
+        }
+        to.mkdirs();
+        for (String name : list) copyAssetDir(am, from + "/" + name, new File(to, name));
+    }
+
+    @PluginMethod
+    public void init(PluginCall call) {
+        new Thread(() -> {
+            try {
+                OfflineTts t = engine();
+                JSObject r = new JSObject();
+                r.put("ready", true);
+                r.put("speakers", t.numSpeakers());
+                r.put("sampleRate", t.sampleRate());
+                call.resolve(r);
+            } catch (Throwable e) {
+                call.reject("Couldn't start the voice: " + e.getMessage());
+            }
+        }).start();
+    }
+
+    @PluginMethod
+    public void speak(PluginCall call) {
+        final String text = call.getString("text", "");
+        final int sid = call.getInt("sid", 9);
+        final float speed = call.getFloat("speed", 1.0f);
+        stopNow();
+        final int my = ++job;
+        synchronized (this) {
+            current = call;
+        }
+        call.setKeepAlive(true);
+        final LinkedBlockingQueue<float[]> q = new LinkedBlockingQueue<>(64);
+
+        /* maker: turns each sentence into sound, staying ahead of the player */
+        new Thread(() -> {
+            try {
+                OfflineTts t = engine();
+                if (my != job) return;
+                startPlayer(t.sampleRate(), q, my);
+                t.generateWithCallback(text, sid, speed, samples -> {
+                    if (my != job) return 0;
+                    float[] copy = samples.clone();
+                    try {
+                        while (my == job && !q.offer(copy, 200, java.util.concurrent.TimeUnit.MILLISECONDS)) { }
+                    } catch (InterruptedException e) {
+                        return 0;
+                    }
+                    return my == job ? 1 : 0;
+                });
+            } catch (Throwable e) {
+                if (my == job) finish(my, "Voice error: " + e.getMessage());
+            } finally {
+                try {
+                    while (my == job && !q.offer(END, 200, java.util.concurrent.TimeUnit.MILLISECONDS)) { }
+                } catch (InterruptedException ignored) {
+                }
+            }
+        }).start();
+    }
+
+    private void startPlayer(int rate, LinkedBlockingQueue<float[]> q, int my) {
+        new Thread(() -> {
+            AudioTrack at = null;
+            try {
+                int min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT);
+                at = new AudioTrack.Builder()
+                        .setAudioAttributes(new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_MEDIA)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                                .build())
+                        .setAudioFormat(new AudioFormat.Builder()
+                                .setEncoding(AudioFormat.ENCODING_PCM_FLOAT)
+                                .setSampleRate(rate)
+                                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                                .build())
+                        .setBufferSizeInBytes(Math.max(min, rate * 4 / 2))
+                        .setTransferMode(AudioTrack.MODE_STREAM)
+                        .build();
+                track = at;
+                paused = false;
+                at.play();
+                while (my == job) {
+                    float[] s = q.poll(200, java.util.concurrent.TimeUnit.MILLISECONDS);
+                    if (s == null) continue;
+                    if (s == END || my != job) break;
+                    int off = 0;
+                    while (off < s.length && my == job) {
+                        while (paused && my == job) Thread.sleep(100);
+                        int w = at.write(s, off, Math.min(4096, s.length - off), AudioTrack.WRITE_BLOCKING);
+                        if (w <= 0) break;
+                        off += w;
+                    }
+                }
+                if (my == job) {
+                    /* let the last words finish playing */
+                    long wait = 0;
+                    while (my == job && wait < 1500) { Thread.sleep(100); wait += 100; }
+                }
+            } catch (Throwable ignored) {
+            } finally {
+                if (at != null) {
+                    try { at.stop(); } catch (Throwable ignored) { }
+                    try { at.release(); } catch (Throwable ignored) { }
+                }
+                if (track == at) track = null;
+                if (my == job) finish(my, null);
+            }
+        }).start();
+    }
+
+    private void finish(int my, String error) {
+        PluginCall c;
+        synchronized (this) {
+            if (my != job) return;
+            c = current;
+            current = null;
+        }
+        if (c == null) return;
+        if (error != null) c.reject(error);
+        else {
+            JSObject r = new JSObject();
+            r.put("done", true);
+            c.resolve(r);
+        }
+        c.setKeepAlive(false);
+    }
+
+    private void stopNow() {
+        PluginCall c;
+        synchronized (this) {
+            job++;
+            c = current;
+            current = null;
+        }
+        paused = false;
+        AudioTrack at = track;
+        if (at != null) {
+            try { at.pause(); at.flush(); } catch (Throwable ignored) { }
+        }
+        if (c != null) {
+            JSObject r = new JSObject();
+            r.put("stopped", true);
+            c.resolve(r);
+            c.setKeepAlive(false);
+        }
+    }
+
+    @PluginMethod
+    public void stop(PluginCall call) {
+        stopNow();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void pause(PluginCall call) {
+        paused = true;
+        AudioTrack at = track;
+        if (at != null) {
+            try { at.pause(); } catch (Throwable ignored) { }
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void resume(PluginCall call) {
+        AudioTrack at = track;
+        if (at != null) {
+            try { at.play(); } catch (Throwable ignored) { }
+        }
+        paused = false;
+        call.resolve();
+    }
+}

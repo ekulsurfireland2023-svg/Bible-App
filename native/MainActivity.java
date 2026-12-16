@@ -7,6 +7,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AudioOutputPlugin.class);
+        registerPlugin(NaturalVoicePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
