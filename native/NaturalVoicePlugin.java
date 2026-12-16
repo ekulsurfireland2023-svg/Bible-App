@@ -110,6 +110,13 @@ public class NaturalVoicePlugin extends Plugin {
     @PluginMethod
     public void speak(PluginCall call) {
         final String text = call.getString("text", "");
+        /* optional list of sentences: each is made separately and the app is told when each one starts playing */
+        final java.util.List<String> parts = new java.util.ArrayList<>();
+        try {
+            com.getcapacitor.JSArray a = call.getArray("parts");
+            if (a != null) for (int i = 0; i < a.length(); i++) parts.add(a.getString(i));
+        } catch (Throwable ignored) { }
+        if (parts.isEmpty()) parts.add(text);
         final int sid = call.getInt("sid", 9);
         final float speed = call.getFloat("speed", 1.0f);
         final String lex = call.getString("lexicon", "lexicon-gb-en.txt");
@@ -127,7 +134,13 @@ public class NaturalVoicePlugin extends Plugin {
                 OfflineTts t = engine(lex);
                 if (my != job) return;
                 startPlayer(t.sampleRate(), q, my);
-                t.generateWithCallback(text, sid, speed, new Chunk(q, my));
+                for (int k = 0; k < parts.size() && my == job; k++) {
+                    float[] mark = new float[]{Float.NaN, k};
+                    while (my == job && !q.offer(mark, 200, TimeUnit.MILLISECONDS)) { }
+                    String part = parts.get(k);
+                    if (part == null || part.trim().isEmpty()) continue;
+                    t.generateWithCallback(part, sid, speed, new Chunk(q, my));
+                }
             } catch (Throwable e) {
                 if (my == job) finish(my, "Voice error: " + e.getMessage());
             } finally {
@@ -164,6 +177,13 @@ public class NaturalVoicePlugin extends Plugin {
                     float[] s = q.poll(200, java.util.concurrent.TimeUnit.MILLISECONDS);
                     if (s == null) continue;
                     if (s == END || my != job) break;
+                    if (s.length == 2 && Float.isNaN(s[0])) {
+                        /* wait until the sentence before has finished sounding, then tell the app which sentence starts */
+                        JSObject ev = new JSObject();
+                        ev.put("k", (int) s[1]);
+                        notifyListeners("nvPart", ev);
+                        continue;
+                    }
                     int off = 0;
                     while (off < s.length && my == job) {
                         while (paused && my == job) Thread.sleep(100);
@@ -255,7 +275,7 @@ public class NaturalVoicePlugin extends Plugin {
     @PluginMethod
     public void version(PluginCall call) {
         JSObject r = new JSObject();
-        r.put("v", 3);
+        r.put("v", 4);
         call.resolve(r);
     }
 

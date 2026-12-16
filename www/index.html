@@ -578,6 +578,7 @@ h1 span{letter-spacing:.22em!important;font:700 11.5px Inter,sans-serif!importan
 @media (prefers-reduced-motion:reduce){.sky .wv1,.sky .wv2,.sky .wv3,.sky .tw,.sky .cl,.sky .cl2{animation:none}}
 .musPick{margin:12px 0 4px}.musPick span{display:block;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}.musPick div{display:flex;flex-wrap:wrap;gap:8px}.musPick button{font:500 14px Inter,sans-serif;padding:8px 13px;border-radius:999px;border:1px solid rgba(212,175,55,.35);background:rgba(255,255,255,.04);color:inherit}.musPick button.on{background:var(--gold);color:#1a1408;border-color:var(--gold);box-shadow:0 0 12px var(--glow)}
 .tsbox{position:relative}.tsbox .msga{font-family:Literata,Georgia,serif;font-size:1.04em;line-height:1.75}.tsbox.clip{max-height:340px;overflow:hidden}.tsbox.clip:after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--bg))}
+.nv-reading{background:color-mix(in srgb,var(--gold,#e8c27a) 16%,transparent);border-radius:6px;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold,#e8c27a) 16%,transparent);transition:background .4s}
 </style>
 </head>
 <body>
@@ -1001,7 +1002,18 @@ const sysV=()=>!!ttsNative()&&ls.get("aiVoice","")==="sys";
 function NVP(){const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.NaturalVoice||null}
 const nvSid=()=>{const v=ls.get("aiVoice","");return /^nv1:\d+$/.test(v)?+v.slice(4):null};
 const nvLex=sid=>sid>=20&&sid<=27?"lexicon-gb-en.txt":"lexicon-us-en.txt";
-let NVREADY=false,NVOK=false;
+let NVREADY=false,NVOK=false,NVPARTS=[],NVPOS=0,NVLSN=false;
+/* follow along: scroll to the sentence being read and highlight it */
+function nvFollow(k){const t=NVPARTS[k];if(!t||ls.get("follow",true)===false)return;
+  const root=[...document.querySelectorAll(".sheet.open")].pop()||document.getElementById("main");if(!root)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,acc="";const nodes=[];
+  while(n=w.nextNode()){const v=n.nodeValue.replace(/\s+/g," ");if(!v.trim()||n.parentElement.closest("button,script,style"))continue;nodes.push([acc.length,n]);acc+=v+" "}
+  const low=acc.toLowerCase(),key=t.replace(/\s+/g," ").trim().toLowerCase();
+  let pos=-1;for(const L of [40,24,14]){const kk=key.slice(0,L);if(kk.length<6)continue;pos=low.indexOf(kk,NVPOS);if(pos<0)pos=low.indexOf(kk);if(pos>=0)break}
+  if(pos<0)return;NVPOS=pos;let el=null;for(const [o,nd] of nodes){if(o<=pos)el=nd.parentElement;else break}if(!el)return;
+  document.querySelectorAll(".nv-reading").forEach(e=>e.classList.remove("nv-reading"));el.classList.add("nv-reading");
+  try{el.scrollIntoView({behavior:"smooth",block:"center"})}catch{el.scrollIntoView()}}
+function nvFollowEnd(){document.querySelectorAll(".nv-reading").forEach(e=>e.classList.remove("nv-reading"))}
 /* reading speed for the built-in voices: the sleep screen slider (very slow to fast) and the normal speed settings */
 function nvSpeed(){const r=window.__rateOverride;if(r)return Math.max(.5,Math.min(1.3,.5+(r-.4)/.7*.8));return Math.max(.5,Math.min(1.5,spd()*(ls.get("rate",.75)<.6?.9:1)))}
 setTimeout(()=>{try{const N=NVP();if(N&&N.version)N.version().then(r=>{if(r&&r.v>=3){NVOK=true;if(!ls.get("nvMig3",false)){ls.set("nvMig3",true);ls.set("aiVoice","nv1:26");const a=document.getElementById("aiVoiceSel");if(a)a.value="nv1:26"}}}).catch(()=>{})}catch{}},300);
@@ -1170,14 +1182,16 @@ function togglePause(){PAUSE.on?resumeSpeak():pauseSpeak()}
 function paintPlayer(){const sl=typeof SLP!=="undefined"&&SLP.on;const p=$("#player");if(p){p.classList.toggle("show",speaking&&!sl);p.classList.toggle("paused",PAUSE.on)}
   const b=$("#plPause");if(b)b.textContent=PAUSE.on?"Play":"Pause";const sb=$("#plSpd");if(sb)sb.textContent=spdLabel();const t=$("#plTxt");if(t)t.textContent=PAUSE.on?"Paused":"Reading aloud";
   const sp=$("#slPause");if(sp)sp.textContent=PAUSE.on?"Play":"Pause"}
-function stopSpeak(){speakRun++;try{kokCut()}catch{}{const N=NVP();if(N){try{N.stop()}catch{}}}speaking=false;if(PAUSE.on){PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}try{speechSynthesis.resume()}catch{}}setSpeakIcon(false);if(AIV.src){try{AIV.src.stop()}catch{}AIV.src=null}if(MUS.auto)stopMusic();const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
+function stopSpeak(){speakRun++;try{kokCut()}catch{}try{nvFollowEnd()}catch{}{const N=NVP();if(N){try{N.stop()}catch{}}}speaking=false;if(PAUSE.on){PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}try{speechSynthesis.resume()}catch{}}setSpeakIcon(false);if(AIV.src){try{AIV.src.stop()}catch{}AIV.src=null}if(MUS.auto)stopMusic();const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
 async function speakText(text){
   const run=++speakRun;speaking=true;if(PAUSE.on){PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}}setSpeakIcon(true);
   if(ls.get("musRead",true)&&!MUS.on&&!(typeof SLP!=="undefined"&&SLP.on))startMusic(true);
   const T=ttsNative();let nv=aiVoice();
   if(nv==="nv"){const NV=NVP(),sid=nvSid();
     if(NV&&sid!==null&&(NVOK||ls.get("nvBroken",0)!==APP_BUILD)){try{if(!NVREADY){toast("Getting your voice ready…");ls.set("nvLoading",APP_BUILD);await NV.init({lexicon:nvLex(sid)});ls.set("nvLoading",0);NVREADY=true}if(run!==speakRun)return;
-        await NV.speak({text,sid,lexicon:nvLex(sid),speed:nvSpeed()})}
+        if(!NVLSN&&NV.addListener){NVLSN=true;try{NV.addListener("nvPart",e=>{try{nvFollow(e.k)}catch{}})}catch{}}
+        NVPARTS=sents(text);NVPOS=0;
+        await NV.speak({text,parts:NVPARTS,sid,lexicon:nvLex(sid),speed:nvSpeed()});nvFollowEnd()}
       catch(e){if(run===speakRun)toast("Voice problem: "+((e&&e.message)||e))}
       if(run===speakRun){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic()}return}
     nv="off";if(run===speakRun&&!NV)toast("Install the newest Bible.apk to use the built-in voices")}
