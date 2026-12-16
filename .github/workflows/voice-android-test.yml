@@ -1,0 +1,64 @@
+name: Test voice engine on an Android emulator
+
+on:
+  push:
+    branches: [main]
+    paths: ['tools/voice-android-test/**', 'native/NaturalVoicePlugin.java', '.github/workflows/voice-android-test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Build test app
+        working-directory: tools/voice-android-test
+        run: |
+          set -e
+          mkdir -p app/libs app/src/main/assets/kokoro-en-v0_19 logs
+          curl -fsSL --retry 3 -o app/libs/sherpa-onnx.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.2/sherpa-onnx-1.13.2.aar
+          curl -fsSL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-en-v0_19.tar.bz2 | tar xj -C /tmp
+          cp /tmp/kokoro-en-v0_19/model.onnx /tmp/kokoro-en-v0_19/voices.bin /tmp/kokoro-en-v0_19/tokens.txt app/src/main/assets/kokoro-en-v0_19/
+          cp -r /tmp/kokoro-en-v0_19/espeak-ng-data app/src/main/assets/kokoro-en-v0_19/
+          unzip -l app/libs/sherpa-onnx.aar | grep -E "\.so|classes" | tee ../../aar-contents.txt
+          gradle assembleDebug --stacktrace 2>&1 | tail -40 | tee ../../gradle.txt
+      - name: Run on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          ram-size: 4096M
+          disable-animations: true
+          script: |
+            adb install -r tools/voice-android-test/app/build/outputs/apk/debug/app-debug.apk || true
+            adb logcat -c || true
+            adb shell am start -n t.v/.Main || true
+            sleep 120
+            adb logcat -d > emulator-logcat.txt || true
+      - name: Save results
+        if: always()
+        run: |
+          mkdir -p out
+          cp aar-contents.txt gradle.txt out/ 2>/dev/null || true
+          if [ -f emulator-logcat.txt ]; then
+            grep -E "VOICETEST|FATAL|AndroidRuntime|DEBUG|libc|sherpa|onnx|t\.v" emulator-logcat.txt | tail -400 > out/logcat-filtered.txt
+            tail -c 300000 emulator-logcat.txt > out/logcat-tail.txt
+          fi
+          cd out && git init -q && git checkout -q -b voice-android-test
+          git config user.name "Bible voice robot"; git config user.email "noreply@github.com"
+          git add -A && git commit -q -m "Emulator voice test" && git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" voice-android-test
