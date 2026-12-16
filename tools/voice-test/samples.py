@@ -17,3 +17,12 @@ for lex, names in [("lexicon-gb-en.txt", ["bm_george", "bm_fable", "bm_lewis", "
         t = time.time(); a = tts.generate(text, sid=int(ids[n]), speed=1.0); g = time.time() - t
         sf.write(f"v1-{n}.wav", a.samples, a.sample_rate)
         print(json.dumps({"voice": n, "sid": int(ids[n]), "lexicon": lex, "rtf": round(g / (len(a.samples) / a.sample_rate), 3)}))
+
+# speed check: the same sentence at different speeds should get shorter as speed goes up
+cfg = sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
+    kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(model=f"{D}/model.onnx", voices=f"{D}/voices.bin", tokens=f"{D}/tokens.txt",
+        data_dir=f"{D}/espeak-ng-data", dict_dir=f"{D}/dict", lexicon=f"{D}/lexicon-gb-en.txt"), num_threads=4), max_num_sentences=1)
+tts = sherpa_onnx.OfflineTts(cfg)
+for sp in (0.5, 0.6, 0.8, 1.0, 1.3):
+    a = tts.generate("The word gospel means good news. Not good advice or good rules, but news.", sid=26, speed=sp)
+    print(json.dumps({"speed": sp, "seconds": round(len(a.samples) / a.sample_rate, 2)}))
