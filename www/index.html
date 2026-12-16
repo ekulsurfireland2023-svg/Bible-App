@@ -1102,6 +1102,8 @@ setTimeout(()=>{try{const N=NVP();if(!N||!N.lastExit)return;
     d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d)}).catch(()=>{})}catch{}},2500);
 try{if(ttsNative()&&!ls.get("sysMig",false)){ls.set("sysMig",true);ls.set("aiVoice","sys")}}catch{}
 if(!ls.get("ownVoiceMig",false)){ls.set("ownVoiceMig",true);ls.set("aiVoice","k:bm_george")}
+/* the user wants the Google voice first: move back from the on-phone voice when a key is set */
+if(!ls.get("gvMig",false)){ls.set("gvMig",true);if(/^k:/.test(ls.get("aiVoice",""))&&ls.get("aikey",""))ls.set("aiVoice","Algieba")}
 const KOK={w:null,p:null,n:0,g:0,cb:new Map(),ready:false};
 /* recordings made ahead of time on GitHub's servers (.github/workflows/voices.yml): every sentence of the
    Bible, stories, studies and sermons, in the natural voice. They play straight away; anything not recorded
@@ -1169,18 +1171,24 @@ function aivFetch(text,voice){const own=isOwnV(voice);const style=own?"own":pace
     const saved=await adbGet(ck)||(own?null:await adbGet(voice+"|*|"+text));if(saved){try{return await aivDecode(new Uint8Array(saved.b),saved.m)}catch{}}
     if(own){const buf=await kokGen(text,voice);try{const b=await bufWav(buf).arrayBuffer();adbPut(ck,{b,m:"audio/wav"})}catch{}return buf}
     const key=ls.get("aikey","");const order=AIV.model?[AIV.model,...AIV_MODELS.filter(m=>m!==AIV.model)]:AIV_MODELS;let quota=false;
-    for(const m of order){if(aivDead(m)){quota=true;continue}const is38=/3\.8/.test(m);
+    const busy=[];let pass2=false;
+    const tryModels=async list=>{for(const m of list){if(aivDead(m)){quota=true;continue}const is38=/3\.8/.test(m);
       const body=is38?{contents:[{role:"user",parts:[{text,speech_metadata:{style}}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{voice}}}}
         :{contents:[{role:"user",parts:[{text:style+": "+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}};
       for(let tries=0;tries<2;tries++){
-        let r;try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)})}catch(e){throw new Error("net")}
+        let r;const ctl=new AbortController(),tmo=setTimeout(()=>ctl.abort(),Math.min(120000,25000+text.length*30));
+        try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)})}catch(e){clearTimeout(tmo);if(e.name==="AbortError")break;throw new Error("net")}clearTimeout(tmo);
         if(r.status===429){const t=await r.text().catch(()=>"");
-          if(/PerMinute|per.minute/i.test(t)&&!/PerDay|per.day/i.test(t)&&tries===0){const d=+((t.match(/"retryDelay":\s*"(\d+)/)||[0,20])[1]);await new Promise(z=>setTimeout(z,Math.min(40,d+1)*1000));continue}
+          if(/PerMinute|per.minute/i.test(t)&&!/PerDay|per.day/i.test(t)){const d=+((t.match(/"retryDelay":\s*"(\d+)/)||[0,20])[1]);
+            if(!pass2){busy.push([m,d]);break}/* busy this minute: try the next voice model straight away */
+            if(tries===0){await new Promise(z=>setTimeout(z,Math.min(30,d+1)*1000));continue}}
           quota=true;aivKill(m);break}
         if(!r.ok){if(r.status===404)aivKill(m);break}
         const j=await r.json();const part=(((j.candidates||[])[0]||{}).content||{}).parts||[];const a=part.find(x=>x.inlineData||x.inline_data);if(!a)break;
         const inl=a.inlineData||a.inline_data,bytes=b64bytes(inl.data),mime=inl.mimeType||inl.mime_type;AIV.model=m;
-        adbPut(ck,{b:bytes.buffer.slice(0),m:mime});return await aivDecode(bytes,mime)}}
+        adbPut(ck,{b:bytes.buffer.slice(0),m:mime});return await aivDecode(bytes,mime)}}return null};
+    let got=await tryModels(order);if(got)return got;
+    if(busy.length){pass2=true;busy.sort((a,b)=>a[1]-b[1]);const d=busy[0][1];await new Promise(z=>setTimeout(z,Math.min(30,d+1)*1000));got=await tryModels(busy.map(x=>x[0]));if(got)return got}
     const e=new Error(quota?"quota":"fail");e.quota=quota;throw e})();
   p.catch(()=>AIV.cache.delete(ck));AIV.cache.set(ck,p);if(AIV.cache.size>40)AIV.cache.delete(AIV.cache.keys().next().value);return p}
 let AIV_WARNED=false;
