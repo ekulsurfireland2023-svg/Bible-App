@@ -1001,6 +1001,10 @@ const sysV=()=>!!ttsNative()&&ls.get("aiVoice","")==="sys";
 function NVP(){const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.NaturalVoice||null}
 const nvSid=()=>{const v=ls.get("aiVoice","");return /^nv:\d+$/.test(v)?+v.slice(3):null};
 let NVREADY=false;
+setTimeout(()=>{try{const N=NVP();if(N&&ls.get("nvLoading",0)){ls.set("nvLoading",0);ls.set("nvBroken",APP_BUILD);
+  N.lastExit().then(r=>{const m={2:"stopped by the system",3:"phone ran low on memory",4:"app error",5:"voice engine crashed",6:"app froze"};
+    const msg=(m[r.reason]||("code "+r.reason))+(r.desc&&r.desc!=="null"?" ("+r.desc+")":"")+(r.rssMB?", memory "+r.rssMB+" MB":"");ls.set("nvCrash",msg);
+    toast("The voice closed the app last time: "+msg+". Using the phone's voice until it's fixed.")}).catch(()=>{})}}catch{}},2500);
 try{if(ttsNative()&&!ls.get("sysMig",false)){ls.set("sysMig",true);ls.set("aiVoice","sys")}}catch{}
 if(!ls.get("ownVoiceMig",false)){ls.set("ownVoiceMig",true);ls.set("aiVoice","k:bm_george")}
 const KOK={w:null,p:null,n:0,g:0,cb:new Map(),ready:false};
@@ -1164,11 +1168,11 @@ async function speakText(text){
   if(ls.get("musRead",true)&&!MUS.on&&!(typeof SLP!=="undefined"&&SLP.on))startMusic(true);
   const T=ttsNative();let nv=aiVoice();
   if(nv==="nv"){const NV=NVP(),sid=nvSid();
-    if(NV&&sid!==null){try{if(!NVREADY){toast("Getting your voice ready…");await NV.init();NVREADY=true}if(run!==speakRun)return;
+    if(NV&&sid!==null&&ls.get("nvBroken",0)!==APP_BUILD){try{if(!NVREADY){toast("Getting your voice ready…");ls.set("nvLoading",APP_BUILD);await NV.init();ls.set("nvLoading",0);NVREADY=true}if(run!==speakRun)return;
         await NV.speak({text,sid,speed:Math.max(.5,Math.min(1.6,((window.__rateOverride||ls.get("rate",.75))/.75)*spd()))})}
       catch(e){if(run===speakRun)toast("Voice problem: "+((e&&e.message)||e))}
       if(run===speakRun){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic()}return}
-    nv="off";if(run===speakRun)toast("Install the newest Bible.apk to use the built-in voices")}
+    nv="off";if(run===speakRun&&!NV)toast("Install the newest Bible.apk to use the built-in voices")}
   if(nv!=="off"&&musInit()){MUS.ctx.resume&&MUS.ctx.resume();text=await aivSpeak(text,run,nv);if(run!==speakRun)return;
     if(!text){speaking=false;setSpeakIcon(false);if(MUS.auto)stopMusic();return}}
   try{

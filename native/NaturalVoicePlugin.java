@@ -1,6 +1,10 @@
 package com.ekulsurfireland.bible;
 
+import android.app.ActivityManager;
+import android.app.ApplicationExitInfo;
 import android.content.Context;
+import android.os.Build;
+import java.util.List;
 import android.content.res.AssetManager;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
@@ -247,5 +251,27 @@ public class NaturalVoicePlugin extends Plugin {
         }
         paused = false;
         call.resolve();
+    }
+
+    /* why the app last closed (Android 11+), so a crash can be reported and fixed */
+    @PluginMethod
+    public void lastExit(PluginCall call) {
+        JSObject r = new JSObject();
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                ActivityManager am = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+                List<ApplicationExitInfo> l = am.getHistoricalProcessExitReasons(getContext().getPackageName(), 0, 1);
+                if (!l.isEmpty()) {
+                    ApplicationExitInfo e = l.get(0);
+                    r.put("reason", e.getReason());
+                    r.put("desc", String.valueOf(e.getDescription()));
+                    r.put("time", e.getTimestamp());
+                    r.put("rssMB", e.getRss() / 1024);
+                }
+            }
+        } catch (Throwable t) {
+            r.put("err", t.toString());
+        }
+        call.resolve(r);
     }
 }
