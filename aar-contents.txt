@@ -1,0 +1,17 @@
+   232828  1980-02-01 00:00   classes.jar
+ 25831632  1980-02-01 00:00   jni/arm64-v8a/libonnxruntime.so
+  4327992  1980-02-01 00:00   jni/arm64-v8a/libsherpa-onnx-c-api.so
+   419800  1980-02-01 00:00   jni/arm64-v8a/libsherpa-onnx-cxx-api.so
+  4623192  1980-02-01 00:00   jni/arm64-v8a/libsherpa-onnx-jni.so
+ 18356280  1980-02-01 00:00   jni/armeabi-v7a/libonnxruntime.so
+  3091836  1980-02-01 00:00   jni/armeabi-v7a/libsherpa-onnx-c-api.so
+   266516  1980-02-01 00:00   jni/armeabi-v7a/libsherpa-onnx-cxx-api.so
+  3308348  1980-02-01 00:00   jni/armeabi-v7a/libsherpa-onnx-jni.so
+ 31046864  1980-02-01 00:00   jni/x86/libonnxruntime.so
+  4881912  1980-02-01 00:00   jni/x86/libsherpa-onnx-c-api.so
+   372588  1980-02-01 00:00   jni/x86/libsherpa-onnx-cxx-api.so
+  5179144  1980-02-01 00:00   jni/x86/libsherpa-onnx-jni.so
+ 31316520  1980-02-01 00:00   jni/x86_64/libonnxruntime.so
+  4770776  1980-02-01 00:00   jni/x86_64/libsherpa-onnx-c-api.so
+   416136  1980-02-01 00:00   jni/x86_64/libsherpa-onnx-cxx-api.so
+  5035224  1980-02-01 00:00   jni/x86_64/libsherpa-onnx-jni.so

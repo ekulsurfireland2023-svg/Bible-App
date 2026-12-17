@@ -1,0 +1,915 @@
+--------- beginning of main
+12-17 11:31:52.282  1979  1979 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.283  1979  1979 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.286  1234  1234 I AlarmClock: AlarmInitReceiver android.intent.action.BOOT_COMPLETED
+12-17 11:31:52.289  1234  1257 I AlarmClock: Fixing alarm instances
+12-17 11:31:52.290  1234  1257 V AlarmClock: AlarmInitReceiver finished
+12-17 11:31:52.291  1394  1394 I Dialer  : VvmOmtpService - onBoot
+--------- beginning of system
+12-17 11:31:52.292   504   533 I ActivityManager: Killing 1059:com.android.settings:CryptKeeper/1000 (adj 985): empty #17
+12-17 11:31:52.303   280   280 I Zygote  : Process 1059 exited due to signal 9 (Killed)
+12-17 11:31:52.305   504   533 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 1000; state: DISABLED
+12-17 11:31:52.309   280   280 D Zygote  : Forked child process 2001
+12-17 11:31:52.311   504   545 I ActivityManager: Start proc 2001:com.android.dynsystem/1000 for broadcast {com.android.dynsystem/com.android.dynsystem.BootCompletedReceiver}
+12-17 11:31:52.332  2001  2001 W droid.dynsyste: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:31:52.334   380   392 I adbd    : jdwp connection from 2001
+12-17 11:31:52.370   504   546 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 1059 in 73ms
+12-17 11:31:52.382   504   644 E ActivityManager: Sending non-protected broadcast com.android.systemui.demo from system 717:com.android.systemui/u0a121 pkg com.android.systemui
+12-17 11:31:52.382   504   644 E ActivityManager: java.lang.Throwable
+12-17 11:31:52.382   504   644 E ActivityManager: 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:15912)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:16493)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:15929)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:16743)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2267)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2883)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1154)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1123)
+12-17 11:31:52.382   504   644 E ActivityManager: Sending non-protected broadcast com.android.systemui.demo from system 717:com.android.systemui/u0a121 pkg com.android.systemui
+12-17 11:31:52.382   504   644 E ActivityManager: java.lang.Throwable
+12-17 11:31:52.382   504   644 E ActivityManager: 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:15912)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:16587)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:15929)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:16743)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2267)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2883)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1154)
+12-17 11:31:52.382   504   644 E ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1123)
+12-17 11:31:52.417  2001  2001 I droid.dynsyste: The ClassLoaderContext is a special shared library.
+12-17 11:31:52.433  2008  2008 I migrate_legacy_obb_data: No legacy obb data to migrate.
+12-17 11:31:52.439  2001  2001 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.449   504   644 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10112; state: DISABLED
+12-17 11:31:52.449   504   545 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10112; state: DISABLED
+12-17 11:31:52.450   504   644 I ActivityManager: Killing 1387:com.android.carrierconfig/u0a114 (adj 985): empty #17
+12-17 11:31:52.440  2001  2001 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.457   280   280 D Zygote  : Forked child process 2025
+12-17 11:31:52.457   504   545 I ActivityManager: Start proc 2025:com.android.gallery3d/u0a112 for broadcast {com.android.gallery3d/com.android.camera.DisableCameraReceiver}
+12-17 11:31:52.457   504   605 I StorageSessionController: Notifying volume state changed for session with id: emulated;0
+12-17 11:31:52.471  1450  1450 V MediaStore: Examining volume emulated;0 with name external_primary and state mounted
+12-17 11:31:52.471  1450  1450 V MediaProvider: Updated external volumes to: {external_primary}
+12-17 11:31:52.472  1450  1568 V MediaStore: Examining volume emulated;0 with name external_primary and state mounted
+12-17 11:31:52.472  1450  1568 V MediaProvider: Updated external volumes to: {external_primary}
+12-17 11:31:52.473   280   280 I Zygote  : Process 1387 exited due to signal 9 (Killed)
+12-17 11:31:52.475   417  1439 D installd: Found quota mount /dev/block/dm-5 at /data
+12-17 11:31:52.475   417  1439 D installd: Found quota mount /dev/block/dm-5 at /data/user/0
+12-17 11:31:52.475   417  1439 D installd: Found quota mount /dev/block/dm-5 at /mnt/pass_through/0/emulated
+12-17 11:31:52.475   417  1439 D installd: Found quota mount /dev/block/dm-5 at /mnt/androidwritable/0/emulated/0/Android/data
+12-17 11:31:52.475   417  1439 D installd: Found quota mount /dev/block/dm-5 at /mnt/installer/0/emulated/0/Android/data
+12-17 11:31:52.475   417  1439 D installd: Found quota mount /dev/block/dm-5 at /storage/emulated/0/Android/data
+12-17 11:31:52.475   417  1439 D installd: Found quota mount /dev/block/dm-5 at /mnt/user/0/emulated/0/Android/data
+12-17 11:31:52.475   417  1439 D installd: Found quota mount /dev/block/dm-5 at /mnt/androidwritable/0/emulated/0/Android/obb
+12-17 11:31:52.475   417  1439 D installd: Found quota mount /dev/block/dm-5 at /mnt/installer/0/emulated/0/Android/obb
+12-17 11:31:52.475   417  1439 D installd: Found quota mount /dev/block/dm-5 at /storage/emulated/0/Android/obb
+12-17 11:31:52.476   417  1439 D installd: Found quota mount /dev/block/dm-5 at /mnt/user/0/emulated/0/Android/obb
+12-17 11:31:52.476   417  1439 D installd: Found storage mount /dev/block/dm-5 at /mnt/pass_through/0/emulated
+12-17 11:31:52.476  1450  1450 V MediaStore: Examining volume emulated;0 with name external_primary and state mounted
+12-17 11:31:52.476  1450  1450 V MediaProvider: Updated external volumes to: {external_primary}
+12-17 11:31:52.477  1450  1450 V MediaStore: Examining volume emulated;0 with name external_primary and state mounted
+12-17 11:31:52.477  1450  1450 V MediaProvider: Updated external volumes to: {external_primary}
+12-17 11:31:52.477  2025  2025 W droid.gallery3: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:31:52.478   504   605 D StorageManagerService: Volume emulated;0 broadcasting mounted to UserHandle{0}
+12-17 11:31:52.481   380   392 I adbd    : jdwp connection from 2025
+12-17 11:31:52.481  1692  1692 D ExternalStorage: After updating volumes, found 1 active roots
+12-17 11:31:52.486  2025  2025 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-17 11:31:52.487  2025  2025 I droid.gallery3: The ClassLoaderContext is a special shared library.
+12-17 11:31:52.487  2025  2025 I droid.gallery3: The ClassLoaderContext is a special shared library.
+12-17 11:31:52.487  2025  2025 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/Gallery2/lib/x86_64:/product/app/Gallery2/Gallery2.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-17 11:31:52.494   504   546 I libprocessgroup: Successfully killed process cgroup uid 10114 pid 1387 in 43ms
+12-17 11:31:52.498   504   514 I system_server: Background young concurrent copying GC freed 114479(5981KB) AllocSpace objects, 54(1668KB) LOS objects, 42% free, 9984KB/17MB, paused 31us total 115.009ms
+12-17 11:31:52.498  2023  2023 I abb     : StartCommandInProcess(73657474696e67730067657400676c6f settings.get.glo [truncated])
+12-17 11:31:52.501  2025  2025 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.501  2025  2025 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.511  2023  2049 I abb     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-17 11:31:52.516   410   591 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10112 pid=2025
+12-17 11:31:52.517   926   926 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+12-17 11:31:52.517  2023  2023 I abb     : StartCommandInProcess(7061636b61676500696e7374616c6c00 package.install. [truncated])
+12-17 11:31:52.520   410   591 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10112 pid=2025
+12-17 11:31:52.524   410   591 I chatty  : uid=1047(cameraserver) Binder:410_1 identical 1 line
+12-17 11:31:52.524   410   591 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10112 pid=2025
+12-17 11:31:52.504   504   504 W Binder:504_E: type=1400 audit(0.0:20): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-17 11:31:52.536  2025  2025 I G:DisableCameraReceiver: back camera found: 0
+12-17 11:31:52.478   504   605 D StorageManagerService: Volume emulated;0 broadcasting mounted to UserHandle{0}
+12-17 11:31:52.536   504   644 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-17 11:31:52.536   504   644 D PackageManager: Clear ephemeral installer activity
+12-17 11:31:52.541   504   644 I ActivityManager: Killing 1541:com.android.documentsui/u0a77 (adj 985): empty #17
+12-17 11:31:52.542  1347  1347 I SystemBroadcastReceiver: Boot has been completed
+12-17 11:31:52.542  1347  1347 I SystemBroadcastReceiver: toggleAppIcon() : FLAG_SYSTEM = true
+12-17 11:31:52.542   504   644 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-17 11:31:52.542   504   644 D PackageManager: Clear ephemeral installer activity
+12-17 11:31:52.504   504   504 W Binder:504_E: type=1400 audit(0.0:21): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-17 11:31:52.504   504   504 W Binder:504_E: type=1400 audit(0.0:22): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-17 11:31:52.554   280   280 I Zygote  : Process 1541 exited due to signal 9 (Killed)
+12-17 11:31:52.560  1629  1629 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.561   504   981 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 1027; state: DISABLED
+12-17 11:31:52.575   280   280 D Zygote  : Forked child process 2055
+12-17 11:31:52.576   504   545 I ActivityManager: Start proc 2055:com.android.nfc/1027 for broadcast {com.android.nfc/com.android.nfc.NfcBootCompletedReceiver}
+12-17 11:31:52.580  2055  2055 W com.android.nf: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:31:52.585   440   894 D BufferPoolAccessor2.0: bufferpool2 0x753680a05c58 : 0(0 size) total buffers - 0(0 size) used buffers - 5/7 (recycle/alloc) - 2/6 (fetch/transfer)
+12-17 11:31:52.585   440   894 D BufferPoolAccessor2.0: bufferpool2 0x753680a07f08 : 0(0 size) total buffers - 0(0 size) used buffers - 14/16 (recycle/alloc) - 2/15 (fetch/transfer)
+12-17 11:31:52.585   440   894 D BufferPoolAccessor2.0: evictor expired: 2, evicted: 2
+12-17 11:31:52.585   717   942 D BufferPoolAccessor2.0: bufferpool2 0x7f857818adf8 : 0(0 size) total buffers - 0(0 size) used buffers - 1/9 (recycle/alloc) - 8/36 (fetch/transfer)
+12-17 11:31:52.585   717   942 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+12-17 11:31:52.585   504   546 I libprocessgroup: Successfully killed process cgroup uid 10077 pid 1541 in 44ms
+12-17 11:31:52.587   380   392 I adbd    : jdwp connection from 2055
+12-17 11:31:52.592   504   934 D BufferPoolAccessor2.0: bufferpool2 0x7f85781a77d8 : 0(0 size) total buffers - 0(0 size) used buffers - 1/9 (recycle/alloc) - 8/18 (fetch/transfer)
+12-17 11:31:52.592   504   934 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+12-17 11:31:52.600  2055  2055 I com.android.nf: The ClassLoaderContext is a special shared library.
+12-17 11:31:52.603  2055  2055 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.605   504   981 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-17 11:31:52.605   504   981 D PackageManager: Clear ephemeral installer activity
+12-17 11:31:52.605   504   561 I ActivityManager: Killing 2055:com.android.nfc/1027 (adj 0): change com.android.nfc
+12-17 11:31:52.608   504   535 I RoleManagerService: Granting default roles...
+12-17 11:31:52.608   504   544 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10096; state: DISABLED
+12-17 11:31:52.608   504   545 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10096; state: ENABLED
+12-17 11:31:52.603  2055  2055 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.609   504   598 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-17 11:31:52.609   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-17 11:31:52.609   697   697 D AvrcpMediaPlayerList: Name of package changed: com.android.nfc
+12-17 11:31:52.611   725   762 I PermissionControllerServiceImpl: Updating user sensitive for uid 1027
+12-17 11:31:52.616   280   280 D Zygote  : Forked child process 2074
+12-17 11:31:52.617   504   504 D WifiService: Remove settings for package:com.android.nfc
+12-17 11:31:52.617   504   651 D WifiConfigManager: Remove all networks for app ApplicationInfo{940219a com.android.nfc}
+12-17 11:31:52.617   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AGM
+12-17 11:31:52.617   504   545 I ActivityManager: Start proc 2074:com.android.onetimeinitializer/u0a96 for broadcast {com.android.onetimeinitializer/com.android.onetimeinitializer.OneTimeInitializerReceiver}
+12-17 11:31:52.622   504   651 D WifiConfigStore: Writing to stores completed in 4 ms.
+12-17 11:31:52.622   504   651 I PasspointManager: No app ops listener found for com.android.nfc
+12-17 11:31:52.628  1032  1032 D CarrierSvcBindHelper: No carrier app for: 0
+12-17 11:31:52.638  2074  2074 W timeinitialize: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:31:52.653   380   392 I adbd    : jdwp connection from 2074
+12-17 11:31:52.656   280   280 I Zygote  : Process 2055 exited due to signal 9 (Killed)
+12-17 11:31:52.661   725   999 W Role    : com.android.provision not qualified for android.app.role.HOME due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.intent.action.MAIN', mCategories='[android.intent.category.HOME]', mDataScheme='null', mDataType='null'}, mPermission='null'}
+12-17 11:31:52.661   725   999 I RoleControllerServiceImpl: Removing package that no longer qualifies for the role, package: com.android.provision, role: android.app.role.HOME
+12-17 11:31:52.662   725   999 I RoleControllerServiceImpl: Adding package as default/fallback role holder, package: com.android.launcher3, role: android.app.role.HOME
+12-17 11:31:52.665   504   504 I Telecom : PhoneAccountRegistrar: getSimCallManager: SimCallManager for subId 1 queried, returning: null: TSI.gSCMFU@AGQ
+12-17 11:31:52.669   504   504 I Telecom : PhoneAccountRegistrar: getSimCallManager: SimCallManager for subId 1 queried, returning: null: TSI.gSCMFU@AGU
+12-17 11:31:52.671  2074  2074 I timeinitialize: The ClassLoaderContext is a special shared library.
+12-17 11:31:52.672  2074  2074 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/priv-app/OneTimeInitializer/lib/x86_64:/product/lib64:/system/product/lib64
+12-17 11:31:52.674  2074  2074 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.674  2074  2074 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.675  2074  2074 V OneTimeInitializerReceiver: OneTimeInitializerReceiver.onReceive
+12-17 11:31:52.680  2074  2094 I OneTimeInitializer: Updating to version 1.
+12-17 11:31:52.681  2074  2094 E ActivityThread: Failed to find provider info for com.android.launcher2.settings
+12-17 11:31:52.683   504   981 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10069; state: DISABLED
+12-17 11:31:52.683   504   545 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10069; state: ENABLED
+12-17 11:31:52.683   504   981 I ActivityManager: Killing 1692:com.android.externalstorage/u0a68 (adj 985): empty #17
+12-17 11:31:52.690   280   280 D Zygote  : Forked child process 2096
+12-17 11:31:52.691   504   545 I ActivityManager: Start proc 2096:com.android.packageinstaller/u0a69 for broadcast {com.android.packageinstaller/com.android.packageinstaller.TemporaryFileManager}
+12-17 11:31:52.695   504   546 I libprocessgroup: Successfully killed process cgroup uid 1027 pid 2055 in 89ms
+12-17 11:31:52.698  2096  2096 W ackageinstalle: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:31:52.702   280   280 I Zygote  : Process 1692 exited due to signal 9 (Killed)
+12-17 11:31:52.706  2096  2096 I ackageinstalle: The ClassLoaderContext is a special shared library.
+12-17 11:31:52.707   380   392 I adbd    : jdwp connection from 2096
+12-17 11:31:52.717   504   543 W VoiceInteractionManager: no available voice interaction services found for user 0
+12-17 11:31:52.717  2096  2096 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.721   504   979 I ActivityManager: Killing 1753:com.android.music/u0a110 (adj 985): empty #17
+12-17 11:31:52.718  2096  2096 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.728   926  1000 D ModelWriter: removing items from db 
+12-17 11:31:52.728   926  1000 D ModelWriter: java.lang.Exception
+12-17 11:31:52.728   926  1000 D ModelWriter: 	at com.android.launcher3.model.ModelWriter.deleteItemsFromDatabase(ModelWriter.java:272)
+12-17 11:31:52.728   926  1000 D ModelWriter: 	at com.android.launcher3.model.ModelWriter.deleteItemsFromDatabase(ModelWriter.java:262)
+12-17 11:31:52.728   926  1000 D ModelWriter: 	at com.android.launcher3.model.BaseModelUpdateTask.deleteAndBindComponentsRemoved(BaseModelUpdateTask.java:111)
+12-17 11:31:52.728   926  1000 D ModelWriter: 	at com.android.launcher3.model.PackageUpdatedTask.execute(PackageUpdatedTask.java:323)
+12-17 11:31:52.728   926  1000 D ModelWriter: 	at com.android.launcher3.model.BaseModelUpdateTask.run(BaseModelUpdateTask.java:67)
+12-17 11:31:52.728   926  1000 D ModelWriter: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-17 11:31:52.728   926  1000 D ModelWriter: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-17 11:31:52.728   926  1000 D ModelWriter: 	at android.os.Looper.loop(Looper.java:223)
+12-17 11:31:52.728   926  1000 D ModelWriter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-17 11:31:52.735   280   280 I Zygote  : Process 1753 exited due to signal 9 (Killed)
+12-17 11:31:52.736   697   697 V AvrcpMediaPlayerList: onActiveSessionsChanged: number of controllers: 0
+12-17 11:31:52.739   504   546 I libprocessgroup: Successfully killed process cgroup uid 10068 pid 1692 in 43ms
+12-17 11:31:52.739   504   546 I libprocessgroup: Successfully killed process cgroup uid 10110 pid 1753 in 0ms
+12-17 11:31:52.739   725   725 I AutoRevokePermissions: Parsed teamfood setting value: null
+12-17 11:31:52.740   725   725 I AutoRevokePermissions: Parsed teamfood setting value: null
+12-17 11:31:52.740   725   725 I AutoRevokePermissions: scheduleAutoRevokePermissions with frequency 1296000000ms and threshold 7776000000ms
+12-17 11:31:52.742   725   725 I AutoRevokePermissions: user 0 is a profile owner. Running Auto Revoke.
+12-17 11:31:52.742   725   725 I AutoRevokePermissions: Parsed teamfood setting value: null
+12-17 11:31:52.745   725   725 I AutoRevokePermissions: onStartJob
+12-17 11:31:52.745   725   725 I AutoRevokePermissions: Skipping auto revoke first run when scheduled by system
+12-17 11:31:52.748  1032  1032 I VvmSimStateTracker: android.intent.action.BOOT_COMPLETED
+12-17 11:31:52.759  1629  1629 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.779   504  1133 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 2000; state: DISABLED
+12-17 11:31:52.786   280   280 D Zygote  : Forked child process 2122
+12-17 11:31:52.796   504   545 I ActivityManager: Start proc 2122:com.android.shell/2000 for broadcast {com.android.shell/com.android.shell.HeapDumpReceiver}
+12-17 11:31:52.798  2122  2122 W m.android.shel: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:31:52.801   380   392 I adbd    : jdwp connection from 2122
+12-17 11:31:52.810  2122  2122 I m.android.shel: The ClassLoaderContext is a special shared library.
+12-17 11:31:52.813  2122  2122 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.813  2122  2122 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.816  2122  2122 D HeapDumpReceiver: onReceive(): Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 cmp=com.android.shell/.HeapDumpReceiver (has extras) }
+12-17 11:31:52.819  2122  2141 D HeapDumpReceiver: Deleting from /data/user_de/0/com.android.shell/files/heapdumps
+12-17 11:31:52.820   504  1133 I ActivityManager: Killing 1592:com.android.keychain/1000 (adj 985): empty #17
+12-17 11:31:52.824  1032  1032 I m.android.phon: The ClassLoaderContext is a special shared library.
+12-17 11:31:52.827   280   280 I Zygote  : Process 1592 exited due to signal 9 (Killed)
+12-17 11:31:52.835  1032  1032 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.835  1032  1032 W nsconfig: com.android.phone: New config does not match the previously set config.
+12-17 11:31:52.839   504  1133 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10095; state: DISABLED
+12-17 11:31:52.839   504   545 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10095; state: DISABLED
+12-17 11:31:52.846   280   280 D Zygote  : Forked child process 2143
+12-17 11:31:52.846   504   545 I ActivityManager: Start proc 2143:com.android.traceur/u0a95 for broadcast {com.android.traceur/com.android.traceur.Receiver}
+12-17 11:31:52.852  2143  2143 W android.traceu: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:31:52.856   380   392 I adbd    : jdwp connection from 2143
+12-17 11:31:52.864  2143  2143 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-17 11:31:52.865  2143  2143 I android.traceu: The ClassLoaderContext is a special shared library.
+12-17 11:31:52.867   504   546 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 1592 in 44ms
+12-17 11:31:52.879  2143  2143 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.887   504  2119 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-17 11:31:52.887   504  2119 D PackageManager: Clear ephemeral installer activity
+12-17 11:31:52.932   504  2119 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-17 11:31:52.932   504  2119 D PackageManager: Clear ephemeral installer activity
+12-17 11:31:52.879  2143  2143 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.935   717   717 D QSTileHost: Recreating tiles
+12-17 11:31:52.936   504  1133 I ActivityManager: Finished processing BOOT_COMPLETED for u0
+12-17 11:31:52.936   504  1133 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10101; state: DISABLED
+12-17 11:31:52.936   504  1133 I ActivityManager: Killing 1722:com.android.printspooler/u0a88 (adj 985): empty #17
+12-17 11:31:52.937   504   545 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10101; state: DISABLED
+12-17 11:31:52.942   504  1133 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-17 11:31:52.942   504  1133 D PackageManager: Clear ephemeral installer activity
+12-17 11:31:52.945   280   280 D Zygote  : Forked child process 2164
+12-17 11:31:52.945   280   280 I Zygote  : Process 1722 exited due to signal 9 (Killed)
+12-17 11:31:52.946   504   545 I ActivityManager: Start proc 2164:com.android.quicksearchbox/u0a101 for broadcast {com.android.quicksearchbox/com.android.quicksearchbox.SearchWidgetProvider}
+12-17 11:31:52.949  2164  2164 W .quicksearchbo: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:31:52.951   380   392 I adbd    : jdwp connection from 2164
+12-17 11:31:52.960  2164  2164 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-17 11:31:52.960  2164  2164 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.hidl.base-V1.0-java.jar
+12-17 11:31:52.960  2164  2164 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.hidl.manager-V1.0-java.jar
+12-17 11:31:52.960  2164  2164 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.hidl.base-V1.0-java.jar
+12-17 11:31:52.962  2164  2164 I .quicksearchbo: The ClassLoaderContext is a special shared library.
+12-17 11:31:52.963  2164  2164 I .quicksearchbo: The ClassLoaderContext is a special shared library.
+12-17 11:31:52.964  2164  2164 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/app/QuickSearchBox/lib/x86_64:/product/lib64:/system/product/lib64
+12-17 11:31:52.975  2164  2164 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.975  2164  2164 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:52.983   504   546 I libprocessgroup: Successfully killed process cgroup uid 10088 pid 1722 in 43ms
+12-17 11:31:52.987   504   981 I ActivityManager: Killing 1262:com.android.cellbroadcastreceiver.module/u0a125 (adj 985): empty #17
+12-17 11:31:52.990  1394  1394 I Dialer  : VvmTaskReceiver - task received
+12-17 11:31:52.990  1394  1394 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+12-17 11:31:52.990  1394  1394 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-17 11:31:52.990  1394  1394 I Dialer  : TaskQueue.add - duplicated task added
+12-17 11:31:52.990  1394  1394 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@d3ffb52 added
+12-17 11:31:52.991   504   981 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10068; state: DISABLED
+12-17 11:31:52.991   504   545 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10068; state: ENABLED
+12-17 11:31:52.996   280   280 D Zygote  : Forked child process 2185
+12-17 11:31:52.996   280   280 I Zygote  : Process 1262 exited due to signal 9 (Killed)
+12-17 11:31:52.997   504   545 I ActivityManager: Start proc 2185:com.android.externalstorage/u0a68 for broadcast {com.android.externalstorage/com.android.externalstorage.MountReceiver}
+12-17 11:31:53.004  2185  2185 W externalstorag: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:31:53.011   380   392 I adbd    : jdwp connection from 2185
+12-17 11:31:53.020  2185  2185 I externalstorag: The ClassLoaderContext is a special shared library.
+12-17 11:31:53.029  2185  2185 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:53.029  2185  2185 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:53.033   504   546 I libprocessgroup: Successfully killed process cgroup uid 10125 pid 1262 in 45ms
+12-17 11:31:53.040  2185  2185 D ExternalStorage: After updating volumes, found 1 active roots
+12-17 11:31:53.044   504   986 I ActivityManager: Killing 1813:com.android.provision/u0a117 (adj 985): empty #17
+12-17 11:31:53.041  2185  2185 I chatty  : uid=10068(com.android.externalstorage) identical 1 line
+12-17 11:31:53.043  2185  2185 D ExternalStorage: After updating volumes, found 1 active roots
+12-17 11:31:53.049   280   280 I Zygote  : Process 1813 exited due to signal 9 (Killed)
+12-17 11:31:53.055  2185  2185 D ExternalStorage: After updating volumes, found 1 active roots
+12-17 11:31:53.059  1450  2205 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///storage/emulated/0 flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-17 11:31:53.088   504   546 I libprocessgroup: Successfully killed process cgroup uid 10117 pid 1813 in 44ms
+12-17 11:31:53.107   504   632 D WifiNl80211Manager: Scan result ready event
+12-17 11:31:53.107   504   632 D WifiNative: Scan result ready event
+12-17 11:31:53.117   504   602 E ReportEncoder: No watchlist hash
+12-17 11:31:53.117   504   602 I WatchlistLoggingHandler: Milliseconds spent on tryAggregateRecords(): 7085
+12-17 11:31:53.125   504   651 W system_server: Core platform API violation: Lsun/misc/Unsafe;->allocateInstance(Ljava/lang/Class;)Ljava/lang/Object; from /apex/com.android.wifi/javalib/service-wifi.jar using linking
+12-17 11:31:53.125   504   651 W UnsafeUtil: platform method missing - proto runtime falling back to safer methods: java.lang.NoSuchMethodException: sun.misc.Unsafe.copyMemory [class java.lang.Object, long, class java.lang.Object, long, long]
+12-17 11:31:53.126   504   651 D WifiClientModeImpl: CMD_START_CONNECT  my state DisconnectedState nid=0 roam=false
+12-17 11:31:53.126   504   651 W LastMileLogger: Failed to open free_buffer pseudo-file: /sys/kernel/debug/tracing/instances/wifi/free_buffer: open failed: ENOENT (No such file or directory)
+12-17 11:31:53.126   504   651 W LastMileLogger: Failed to arm fail-safe.
+12-17 11:31:53.127   504   537 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-17 11:31:53.129   504   651 I WifiClientModeImpl: Connecting with 02:15:b2:00:00:00 as the mac address
+12-17 11:31:53.130   434   434 W wificond: Scan is not started. Ignore abort request
+12-17 11:31:53.131  1450  2205 V MediaProvider: onConfigure() for internal.db
+12-17 11:31:53.132  1450  2205 V MediaProvider: onCreate() for internal.db
+12-17 11:31:53.135   504   651 D SupplicantStaIfaceHal: connectToNetwork "AndroidWifi"NONE
+12-17 11:31:53.135   504   651 I SupplicantStaIfaceHal: addSupplicantStaNetwork via HIDL
+12-17 11:31:53.135   504   537 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-17 11:31:53.148   696   696 I wpa_supplicant: wlan0: SME: Trying to authenticate with 02:15:b2:00:01:00 (SSID='AndroidWifi' freq=2447 MHz)
+12-17 11:31:53.153   499   499 I hostapd : wlan1: STA 02:15:b2:00:00:00 IEEE 802.11: authenticated
+--------- beginning of kernel
+12-17 11:31:53.348     0     0 I wlan0   : authenticate with 02:15:b2:00:01:00
+12-17 11:31:53.349     0     0 I wlan0   : send auth to 02:15:b2:00:01:00 (try 1/3)
+12-17 11:31:53.351     0     0 I wlan0   : authenticated
+12-17 11:31:53.153   499   499 I hostapd : wlan1: STA 02:15:b2:00:00:00 IEEE 802.11: authenticated
+12-17 11:31:53.154   696   696 I wpa_supplicant: wlan0: Trying to associate with 02:15:b2:00:01:00 (SSID='AndroidWifi' freq=2447 MHz)
+12-17 11:31:53.161   499   499 I hostapd : wlan1: STA 02:15:b2:00:00:00 IEEE 802.11: associated (aid 1)
+12-17 11:31:53.161   499   499 I hostapd : wlan1: STA 02:15:b2:00:00:00 IEEE 802.11: associated (aid 1)
+12-17 11:31:53.161   499   499 I hostapd : wlan1: AP-STA-CONNECTED 02:15:b2:00:00:00
+12-17 11:31:53.357     0     0 I wlan0   : associate with 02:15:b2:00:01:00 (try 1/3)
+12-17 11:31:53.359     0     0 I wlan0   : RX AssocResp from 02:15:b2:00:01:00 (capab=0x401 status=0 aid=1)
+12-17 11:31:53.167  1450  2205 I MediaProvider: Changed schema version on internal from 0 to 1114, 0 items taking 35ms
+12-17 11:31:53.168   696   696 I wpa_supplicant: wlan0: Associated with 02:15:b2:00:01:00
+12-17 11:31:53.168   696   696 I wpa_supplicant: wlan0: CTRL-EVENT-CONNECTED - Connection to 02:15:b2:00:01:00 completed [id=0 id_str=%7B%22configKey%22%3A%22%5C%22AndroidWifi%5C%22NONE%22%2C%22creatorUid%22%3A%221000%22%7D]
+12-17 11:31:53.169   696   696 I wpa_supplicant: wlan0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+12-17 11:31:53.364     0     0 I wlan0   : associated
+12-17 11:31:53.171   504   632 I WifiService: updateInterfaceIpState uid=1073
+12-17 11:31:53.151   504   537 I chatty  : uid=1000(system) android.io identical 7 lines
+12-17 11:31:53.151   504   537 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-17 11:31:53.174   504   651 D ConnectivityService: registerNetworkAgent NetworkAgentInfo{ ni{[type: WIFI[], state: UNKNOWN/IDLE, reason: (unspecified), extra: , failover: false, available: true, roaming: false]}  network{101}  nethandle{437197393933}  lp{{LinkAddresses: [ ] DnsAddresses: [ ] Domains: null MTU: 0 Routes: [ ]}}  nc{[ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED LinkUpBandwidth>=300000Kbps LinkDnBandwidth>=300000Kbps OwnerUid: 1000 SSID: "AndroidWifi" RequestorUid: -1 RequestorPackageName: null]}  Score{20}  everValidated{false}  lastValidated{false}  created{false} lingering{false} explicitlySelected{false} acceptUnvalidated{false} everCaptivePortalDetected{false} lastCaptivePortalDetected{false} partialConnectivity{false} acceptPartialConnectivity{false} clat{mBaseIface: null, mIface: null, mState: IDLE} }
+12-17 11:31:53.176  1450  2205 V MediaProvider: onOpen() for internal.db
+12-17 11:31:53.176   504   651 V WifiClientModeImpl: stopIpClient IpClientWithPreConnection: false
+12-17 11:31:53.176   504   651 V WifiClientModeImpl: java.lang.Throwable
+12-17 11:31:53.176   504   651 V WifiClientModeImpl: 	at com.android.server.wifi.ClientModeImpl.stopIpClient(ClientModeImpl.java:1069)
+12-17 11:31:53.176   504   651 V WifiClientModeImpl: 	at com.android.server.wifi.ClientModeImpl.stopDhcpSetup(ClientModeImpl.java:1084)
+12-17 11:31:53.176   504   651 V WifiClientModeImpl: 	at com.android.server.wifi.ClientModeImpl.startIpClient(ClientModeImpl.java:6535)
+12-17 11:31:53.176   504   651 V WifiClientModeImpl: 	at com.android.server.wifi.ClientModeImpl.access$6800(ClientModeImpl.java:163)
+12-17 11:31:53.176   504   651 V WifiClientModeImpl: 	at com.android.server.wifi.ClientModeImpl$ObtainingIpState.enter(ClientModeImpl.java:5133)
+12-17 11:31:53.176   504   651 V WifiClientModeImpl: 	at com.android.wifi.x.com.android.internal.util.StateMachine$SmHandler.invokeEnterMethods(StateMachine.java:1037)
+12-17 11:31:53.176   504   651 V WifiClientModeImpl: 	at com.android.wifi.x.com.android.internal.util.StateMachine$SmHandler.performTransitions(StateMachine.java:879)
+12-17 11:31:53.176   504   651 V WifiClientModeImpl: 	at com.android.wifi.x.com.android.internal.util.StateMachine$SmHandler.handleMessage(StateMachine.java:819)
+12-17 11:31:53.176   504   651 V WifiClientModeImpl: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-17 11:31:53.176   504   651 V WifiClientModeImpl: 	at android.os.Looper.loop(Looper.java:223)
+12-17 11:31:53.176   504   651 V WifiClientModeImpl: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-17 11:31:53.187   504   651 D WifiService: updateInterfaceIpState: ifaceName=wlan0 mode=-1 previous LOHS mode= -1
+12-17 11:31:53.196   504   655 D ConnectivityService: [101 WIFI] EVENT_NETWORK_INFO_CHANGED, going from UNKNOWN to UNKNOWN
+12-17 11:31:53.196   396   396 I perfetto: probes_producer.cc:329  Producer stop (id=1)
+12-17 11:31:53.198   402   402 I perfetto: ng_service_impl.cc:1948 Tracing session 1 ended, total sessions:2
+12-17 11:31:53.198   504   655 D ConnectivityService: NetReassign [no changes]
+12-17 11:31:53.206   504   655 D ConnectivityService: Adding iface wlan0 to network 101
+12-17 11:31:53.206   279   279 E Netd    : no such netId 101
+12-17 11:31:53.206   504   655 E ConnectivityService: Exception adding interface: java.lang.IllegalStateException: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-17 11:31:53.206   279   279 E Netd    : no such netId 101
+12-17 11:31:53.218  1450  2205 D MediaProvider: Starting migration from legacy provider
+12-17 11:31:53.224   499   499 I hostapd : wlan1: STA-OPMODE-SMPS-MODE-CHANGED 02:15:b2:00:00:00 off
+12-17 11:31:53.230   504   537 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-17 11:31:53.232   960  1191 D DhcpClient: Broadcasting DHCPDISCOVER
+12-17 11:31:53.233   960  1191 D DhcpClient: Received packet: 02:15:b2:00:00:00 OFFER, ip /10.0.2.16, mask /255.255.255.0, DNS servers: /10.0.2.3 , gateways [/10.0.2.2] lease time 86400, domain null
+12-17 11:31:53.233   960  1191 D DhcpClient: Got pending lease: android.net.networkstack.DhcpResults@c50e1fa DHCP server /10.0.2.2 Vendor info null lease 86400 seconds Servername 
+12-17 11:31:53.236   960  1191 D DhcpClient: Broadcasting DHCPREQUEST ciaddr=0.0.0.0 request=10.0.2.16 serverid=10.0.2.2
+12-17 11:31:53.237   960  1191 D DhcpClient: Received packet: 02:15:b2:00:00:00 ACK: your new IP /10.0.2.16, netmask /255.255.255.0, gateways [/10.0.2.2] DNS servers: /10.0.2.3 , lease time 86400
+12-17 11:31:53.239   960  1191 D DhcpClient: Confirmed lease: android.net.networkstack.DhcpResults@d2d2a08 DHCP server /10.0.2.2 Vendor info null lease 86400 seconds Servername 
+12-17 11:31:53.243  1629  2211 V MediaProvider: onConfigure() for internal.db
+12-17 11:31:53.243  1629  2211 V MediaProvider: onCreate() for internal.db
+12-17 11:31:53.244   499   499 I hostapd : wlan1: STA-OPMODE-SMPS-MODE-CHANGED 02:15:b2:00:00:00 dynamic
+12-17 11:31:53.245   279   871 E Netd    : no such netId 101
+12-17 11:31:53.245   504   655 E ConnectivityService: Exception in networkAddRouteParcel for non-gateway: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-17 11:31:53.246   504   655 E ConnectivityService: Exception in networkAddRouteParcel for gateway: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-17 11:31:53.245   279   871 E Netd    : no such netId 101
+12-17 11:31:53.249  1629  2211 W MediaProvider: No column annotation provided; not creating views
+12-17 11:31:53.250  1629  2211 W MediaProvider: No column annotation provided; not creating views
+12-17 11:31:53.250  1629  2211 V MediaProvider: onOpen() for internal.db
+12-17 11:31:53.250  1629  2211 V MediaProvider: onOpen() finished for internal.db
+12-17 11:31:53.251  1450  2205 D MediaProvider: Finished migration from legacy provider
+12-17 11:31:53.252   960  1191 D DhcpClient: Scheduling renewal in 43199s
+12-17 11:31:53.252   960  1191 D DhcpClient: Scheduling rebind in 75599s
+12-17 11:31:53.252   960  1191 D DhcpClient: Scheduling expiry in 86399s
+12-17 11:31:53.258   504  2119 D WifiMemoryStoreImpl: Set cluster Ge5d21164bb107da for W61eb13d27e5c8bad: SUCCESS
+12-17 11:31:53.260   504   655 D ConnectivityService: Setting DNS servers for network 101 to [/10.0.2.3]
+12-17 11:31:53.271   504   986 D WifiMemoryStoreImpl: Set cluster Ge5d21164bb107da for We5d21164bb107da: SUCCESS
+12-17 11:31:53.274   504   651 W WifiScoreReport: Cannot start external scoring netId=101 currentNetId=101 sessionId=1017
+12-17 11:31:53.277   202   205 E android.system.suspend@1.0-service: Error opening kernel wakelock stats for: wakeup32: Permission denied
+12-17 11:31:53.279   202   205 E android.system.suspend@1.0-service: Error opening kernel wakelock stats for: wakeup33: Permission denied
+12-17 11:31:53.288  1032  1053 I m.android.phon: JIT allocated 75KB for compiled code of boolean com.android.internal.telephony.ITelephony$Stub.onTransact(int, android.os.Parcel, android.os.Parcel, int)
+12-17 11:31:53.288  1032  1053 I m.android.phon: Compiler allocated 4900KB to compile boolean com.android.internal.telephony.ITelephony$Stub.onTransact(int, android.os.Parcel, android.os.Parcel, int)
+12-17 11:31:53.272   202   202 W Binder:202_2: type=1400 audit(0.0:23): avc: denied { read } for name="wakeup32" dev="sysfs" ino=18834 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=dir permissive=0
+12-17 11:31:53.292   504   655 D ConnectivityService: [101 WIFI] EVENT_NETWORK_INFO_CHANGED, going from UNKNOWN to CONNECTED
+12-17 11:31:53.272   202   202 W Binder:202_2: type=1400 audit(0.0:24): avc: denied { read } for name="wakeup33" dev="sysfs" ino=18897 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=dir permissive=0
+12-17 11:31:53.297   504   655 D DnsManager: sendDnsConfigurationForNetwork(101, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, , [])
+12-17 11:31:53.297   504   655 W DnsManager: updatePrivateDns(101, PrivateDnsConfig{true:/[]})
+12-17 11:31:53.297   504   655 D ConnectivityService: Setting DNS servers for network 101 to [/10.0.2.3]
+12-17 11:31:53.297   504   655 D DnsManager: sendDnsConfigurationForNetwork(101, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, , [10.0.2.3])
+12-17 11:31:53.297   279  2214 W resolv  : Validating DnsTlsServer on netId 101
+12-17 11:31:53.298   279  2214 W resolv  : Validation failed
+12-17 11:31:53.298   504   655 D ConnectivityService: Adding iface wlan0 to network 101
+12-17 11:31:53.319  1450  2205 V MediaProvider: onOpen() finished for internal.db
+12-17 11:31:53.344  1450  2205 W ModernMediaScanner: Failed to visit /system/media: java.nio.file.NoSuchFileException: /system/media
+12-17 11:31:53.354   504  2119 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 10124; state: ENABLED
+12-17 11:31:53.355   504  2119 D CompatibilityChangeReporter: Compat change id reported: 132649864; UID 10124; state: DISABLED
+12-17 11:31:53.359  1450  2205 I MediaProvider: Scanned internal due to REASON_MOUNTED, found 0 items in 38ms, 0 inserts 0 updates 0 deletes
+12-17 11:31:53.360   504   655 D ConnectivityService: Setting DNS servers for network 101 to [/10.0.2.3]
+12-17 11:31:53.361   504   655 D DnsManager: sendDnsConfigurationForNetwork(101, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, , [10.0.2.3])
+12-17 11:31:53.363  1450  2205 W ModernMediaScanner: Failed to visit /oem/media: java.nio.file.NoSuchFileException: /oem/media
+12-17 11:31:53.363   279  2215 W resolv  : Validating DnsTlsServer on netId 101
+12-17 11:31:53.363  1450  2205 I MediaProvider: Scanned internal due to REASON_MOUNTED, found 0 items in 3ms, 0 inserts 0 updates 0 deletes
+12-17 11:31:53.379   279  2215 W resolv  : SSL_connect ssl error =5, mark 0xf0065: Connection refused
+12-17 11:31:53.379   279  2215 W resolv  : Validation failed
+12-17 11:31:53.388   504   655 D ConnectivityService: NetReassign [no changes]
+12-17 11:31:53.388   504   651 D WifiClientModeImpl: Received signal strength thresholds: []
+12-17 11:31:53.389   504   651 E WifiVendorHal: stopRssiMonitoring(l.2100) failed {.code = ERROR_NOT_AVAILABLE, .description = }
+12-17 11:31:53.398   960  2218 D NetworkMonitor/101: PROBE_DNS connectivitycheck.gstatic.com 7ms OK 142.251.150.120
+12-17 11:31:53.407   960  2217 D NetworkMonitor/101: PROBE_DNS www.google.com 15ms OK 142.251.152.119,142.251.154.119,142.251.150.119,142.251.153.119,142.251.155.119,142.251.156.119,142.251.157.119,142.251.151.119
+12-17 11:31:53.416   960  2218 D NetworkMonitor/101: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=16ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Thu, 17 Dec 2026 11:31:53 GMT], X-Android-Received-Millis=[1797507113415], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1797507113409]}
+12-17 11:31:53.432   960  2217 D NetworkMonitor/101: PROBE_HTTPS https://www.google.com/generate_204 time=24ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Thu, 17 Dec 2026 11:31:53 GMT], X-Android-Received-Millis=[1797507113431], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1797507113425]}
+12-17 11:31:53.432   960  2216 D NetworkMonitor/101: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=42ms
+12-17 11:31:53.433   504   655 D ConnectivityService: [101 WIFI] validation passed
+12-17 11:31:53.433   504   655 D ConnectivityService: NetReassign [12 : 100 → 101, 8 : 100 → 101, 13 : 100 → 101, 1 : 100 → 101, 11 : 100 → 101, 15 : 100 → 101]
+12-17 11:31:53.442   504  1471 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 1000; state: DISABLED
+12-17 11:31:53.447   280   280 D Zygote  : Forked child process 2224
+12-17 11:31:53.447   504   545 I ActivityManager: Start proc 2224:com.android.localtransport/1000 for service {com.android.localtransport/com.android.localtransport.LocalTransportService}
+12-17 11:31:53.455  2224  2224 W .localtranspor: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:31:53.458   380   392 I adbd    : jdwp connection from 2224
+12-17 11:31:53.533   159   159 I servicemanager: Notifying apexservice they have clients: 1
+12-17 11:31:53.533   159   159 I servicemanager: Notifying apexservice they have clients: 0
+12-17 11:31:53.732     0     0 I AidlLazyServiceRegistrar: Process has 1 (of 1 available) client(s) in use after notification android.apex.IApexService has clients: 1
+12-17 11:31:53.736     0     0 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification android.apex.IApexService has clients: 0
+12-17 11:31:53.742     0     0 I AidlLazyServiceRegistrar: Shutdown prevented by forcePersist override flag.
+12-17 11:31:53.558  2224  2224 I .localtranspor: The ClassLoaderContext is a special shared library.
+12-17 11:31:53.561  2224  2224 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:53.563   504   504 I TransportClient: LocalTransportService#0: Notifying [TransportManager.registerTransport()] transport = IBackupTransport
+12-17 11:31:53.567   504  1471 D BackupTransportManager: Transport com.android.localtransport/.LocalTransportService registered
+12-17 11:31:53.567   504  1471 D BackupManagerService: [UserID:0] Transport com.android.localtransport/.LocalTransport registered 3182ms after first request (delay = 3000ms)
+12-17 11:31:53.585   504   986 I ActivityManager: Killing 1909:com.android.calendar/u0a109 (adj 975): empty #17
+12-17 11:31:53.561  2224  2224 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:53.586   440   894 D BufferPoolAccessor2.0: bufferpool2 0x753680a07cb8 : 0(0 size) total buffers - 0(0 size) used buffers - 12/17 (recycle/alloc) - 5/16 (fetch/transfer)
+12-17 11:31:53.586   440   894 D BufferPoolAccessor2.0: bufferpool2 0x753680a03bf8 : 0(0 size) total buffers - 0(0 size) used buffers - 8/10 (recycle/alloc) - 2/9 (fetch/transfer)
+12-17 11:31:53.586   440   894 D BufferPoolAccessor2.0: bufferpool2 0x753680a06c88 : 0(0 size) total buffers - 0(0 size) used buffers - 7/11 (recycle/alloc) - 4/10 (fetch/transfer)
+12-17 11:31:53.586   440   894 D BufferPoolAccessor2.0: bufferpool2 0x753680a07818 : 0(0 size) total buffers - 0(0 size) used buffers - 6/7 (recycle/alloc) - 1/6 (fetch/transfer)
+12-17 11:31:53.586   440   894 D BufferPoolAccessor2.0: bufferpool2 0x753680a02288 : 0(0 size) total buffers - 0(0 size) used buffers - 9/15 (recycle/alloc) - 6/14 (fetch/transfer)
+12-17 11:31:53.586   440   894 D BufferPoolAccessor2.0: bufferpool2 0x753680a08ce8 : 0(0 size) total buffers - 0(0 size) used buffers - 6/10 (recycle/alloc) - 4/9 (fetch/transfer)
+12-17 11:31:53.586   440   894 D BufferPoolAccessor2.0: bufferpool2 0x753680a08158 : 0(0 size) total buffers - 0(0 size) used buffers - 12/15 (recycle/alloc) - 3/14 (fetch/transfer)
+12-17 11:31:53.586   440   894 D BufferPoolAccessor2.0: evictor expired: 7, evicted: 7
+12-17 11:31:53.586   717   942 D BufferPoolAccessor2.0: bufferpool2 0x7f857819fd48 : 0(0 size) total buffers - 0(0 size) used buffers - 1/9 (recycle/alloc) - 8/38 (fetch/transfer)
+12-17 11:31:53.586   717   942 D BufferPoolAccessor2.0: bufferpool2 0x7f857819f408 : 0(0 size) total buffers - 0(0 size) used buffers - 1/9 (recycle/alloc) - 8/18 (fetch/transfer)
+12-17 11:31:53.586   717   942 D BufferPoolAccessor2.0: evictor expired: 2, evicted: 2
+12-17 11:31:53.587   166   166 I qemu-props: tell the host boot completed
+12-17 11:31:53.592   504   934 D BufferPoolAccessor2.0: bufferpool2 0x7f85781af708 : 0(0 size) total buffers - 0(0 size) used buffers - 3/9 (recycle/alloc) - 8/26 (fetch/transfer)
+12-17 11:31:53.592   504   934 D BufferPoolAccessor2.0: bufferpool2 0x7f85781bf568 : 0(0 size) total buffers - 0(0 size) used buffers - 1/9 (recycle/alloc) - 8/34 (fetch/transfer)
+12-17 11:31:53.592   504   934 D BufferPoolAccessor2.0: bufferpool2 0x7f85781afba8 : 0(0 size) total buffers - 0(0 size) used buffers - 1/9 (recycle/alloc) - 8/24 (fetch/transfer)
+12-17 11:31:53.592   504   934 D BufferPoolAccessor2.0: bufferpool2 0x7f85781bf0c8 : 0(0 size) total buffers - 0(0 size) used buffers - 1/9 (recycle/alloc) - 8/34 (fetch/transfer)
+12-17 11:31:53.592   504   934 D BufferPoolAccessor2.0: bufferpool2 0x7f85781a0fc8 : 0(0 size) total buffers - 0(0 size) used buffers - 1/9 (recycle/alloc) - 8/24 (fetch/transfer)
+12-17 11:31:53.592   504   934 D BufferPoolAccessor2.0: evictor expired: 5, evicted: 5
+12-17 11:31:53.603   280   280 I Zygote  : Process 1909 exited due to signal 9 (Killed)
+12-17 11:31:53.611   504   655 D ConnectivityService: Switching to new default network: NetworkAgentInfo{ ni{[type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: , failover: false, available: true, roaming: false]}  network{101}  nethandle{437197393933}  lp{{InterfaceName: wlan0 LinkAddresses: [ fe80::2e34:cc73:4da6:3847/64,10.0.2.16/24 ] DnsAddresses: [ /10.0.2.3 ] Domains: null MTU: 0 ServerAddress: /10.0.2.2 TcpBufferSizes: 524288,1048576,2097152,262144,524288,1048576 Routes: [ fe80::/64 -> :: wlan0 mtu 0,10.0.2.0/24 -> 0.0.0.0 wlan0 mtu 0,0.0.0.0/0 -> 10.0.2.2 wlan0 mtu 0 ]}}  nc{[ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED LinkUpBandwidth>=141000Kbps LinkDnBandwidth>=141000Kbps SignalStrength: -30 OwnerUid: 1000 SSID: "AndroidWifi" RequestorUid: -1 RequestorPackageName: null]}  Score{60}  everValidated{true}  lastValidated{true}  created{true} lingering{false} explicitlySelected{false} acceptUnvalidated{false} everCaptivePortalDetected{false} lastCaptivePortalDetected{false} partialConnectivity{false} acceptPartialConnectivity{false} clat{mBaseIface: null, mIface: null, mState: IDLE} }
+12-17 11:31:53.616   202   205 E android.system.suspend@1.0-service: Error opening kernel wakelock stats for: wakeup32: Permission denied
+12-17 11:31:53.619   202   205 E android.system.suspend@1.0-service: Error opening kernel wakelock stats for: wakeup33: Permission denied
+12-17 11:31:53.633   504   546 I libprocessgroup: Successfully killed process cgroup uid 10109 pid 1909 in 47ms
+12-17 11:31:53.612   202   202 W Binder:202_2: type=1400 audit(0.0:25): avc: denied { read } for name="wakeup32" dev="sysfs" ino=18834 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=dir permissive=0
+12-17 11:31:53.612   202   202 W Binder:202_2: type=1400 audit(0.0:26): avc: denied { read } for name="wakeup33" dev="sysfs" ino=18897 scontext=u:r:system_suspend:s0 tcontext=u:object_r:sysfs:s0 tclass=dir permissive=0
+12-17 11:31:53.667   504   959 D NetworkTimeUpdateService: New default network 101; checking time.
+12-17 11:31:53.669   504   655 D ConnectivityService: Lingering [100 CELLULAR] for 30000ms
+12-17 11:31:53.670   504   655 D ConnectivityService: Sending DISCONNECTED broadcast for type 0 [100 CELLULAR] isDefaultNetwork=true
+12-17 11:31:53.670   504   655 D ConnectivityService: Sending CONNECTED broadcast for type 1 [101 WIFI] isDefaultNetwork=true
+12-17 11:31:53.671   504   535 I GnssNetworkConnectivityHandler: updateNetworkState, state=CLOSED, connected=true, network=101, capabilities=[ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED LinkUpBandwidth>=141000Kbps LinkDnBandwidth>=141000Kbps SignalStrength: -30 OwnerUid: 1000 AdministratorUids: [] SSID: "AndroidWifi" RequestorUid: -1 RequestorPackageName: null], apn: , availableNetworkCount: 2
+12-17 11:31:53.673   504   655 D ConnectivityService: Setting DNS servers for network 101 to [/10.0.2.3]
+12-17 11:31:53.673   504   655 D DnsManager: sendDnsConfigurationForNetwork(101, [10.0.2.3], [], 1800, 25, 8, 64, 0, 0, , [10.0.2.3])
+12-17 11:31:53.673   717   717 W View    : requestLayout() improperly called by com.android.keyguard.AlphaOptimizedLinearLayout{b7b13cc V.E...... ......ID 3,0-18,22 #7f0a04db app:id/wifi_group} during layout: running second layout pass
+12-17 11:31:53.679   717   717 W View    : requestLayout() improperly called by com.android.keyguard.AlphaOptimizedLinearLayout{f37c615 V.E...... ......ID 3,0-18,22 #7f0a04db app:id/wifi_group} during layout: running second layout pass
+12-17 11:31:53.679   717   717 W View    : requestLayout() improperly called by com.android.keyguard.AlphaOptimizedLinearLayout{257ed2a V.E...... ......ID 3,0-18,22 #7f0a04db app:id/wifi_group} during layout: running second layout pass
+12-17 11:31:53.679   279  2253 W resolv  : Validating DnsTlsServer on netId 101
+12-17 11:31:53.681   279  2253 W resolv  : SSL_connect ssl error =5, mark 0xf0065: Connection refused
+12-17 11:31:53.681   279  2253 W resolv  : Validation failed
+12-17 11:31:53.699   504   651 W LastMileLogger: Failed to stop event tracing: /sys/kernel/debug/tracing/instances/wifi/tracing_on: open failed: ENOENT (No such file or directory)
+12-17 11:31:53.705   504   632 D WifiMemoryStoreImpl: Set cluster Ge5d21164bb107da for W61eb13d27e5c8bad: SUCCESS
+12-17 11:31:54.064   504   504 W Binder:504_2: type=1400 audit(0.0:27): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=12800, is_ringtone=1, album_artist=null, resolution=null, orientation=null, artist=<unknown>, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1683213431, writer=null, composer=null, datetaken=null, mime_type=audio/ogg, is_notification=0, bitrate=112000, cd_track_number=null, xmp=[], year=null, _data=/product/media/audio/ringtones/UrsaMinor.ogg, _size=185005, album=ringtones, genre=null, is_alarm=0, title=UrsaMinor, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForLastInsertedRowId(Native Method)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at android.database.sqlite.SQLiteConnection.executeForLastInsertedRowId(SQLiteConnection.java:938)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at android.database.sqlite.SQLiteSession.executeForLastInsertedRowId(SQLiteSession.java:790)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at android.database.sqlite.SQLiteStatement.executeInsert(SQLiteStatement.java:88)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.util.DatabaseUtils.executeInsert(DatabaseUtils.java:457)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:597)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$insert$1(SQLiteQueryBuilder.java:561)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$insert$1$SQLiteQueryBuilder(Unknown Source:0)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.util.-$$Lambda$SQLiteQueryBuilder$YklJ51_aF7j8568p4VYgJs-CWNI.apply(Unknown Source:6)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:555)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:560)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.lambda$insertAllowingUpsert$14(MediaProvider.java:3066)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.lambda$insertAllowingUpsert$14$MediaProvider(Unknown Source:0)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.-$$Lambda$MediaProvider$FjHWs2-fjgG761OzVFzdTX4EWZg.apply(Unknown Source:13)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:555)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insertAllowingUpsert(MediaProvider.java:3056)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insertFile(MediaProvider.java:3038)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insertInternal(MediaProvider.java:3470)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insert(MediaProvider.java:3198)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at android.content.ContentProviderOperation.applyInternal(ContentProviderOperation.java:375)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at android.content.ContentProviderOperation.apply(ContentProviderOperation.java:347)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2422)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.applyBatch(MediaProvider.java:3522)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2413)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at android.content.ContentResolver.applyBatch(ContentResolver.java:2186)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.applyPending(ModernMediaScanner.java:699)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.maybeApplyPending(ModernMediaScanner.java:689)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:649)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:272)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at java.nio.file.Files.walkFileTree(Files.java:2670)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at java.nio.file.Files.walkFileTree(Files.java:2742)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.walkFileTree(ModernMediaScanner.java:366)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.run(ModernMediaScanner.java:329)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner.scanDirectory(ModernMediaScanner.java:226)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.scanDirectory(MediaProvider.java:1111)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:148)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:117)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:108)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onHandleWork(MediaService.java:71)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:391)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:382)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-17 11:31:54.177  1450  2205 W ModernMediaScanner: 	at java.lang.Thread.run(Thread.java:923)
+12-17 11:31:54.221   279   404 E Netd    : Error adding route ::/0 -> fe80::2 wlan0 to table 1014: File exists
+12-17 11:31:54.667  1450  2205 I MediaProvider: Scanned internal due to REASON_MOUNTED, found 230 items in 1304ms, 224 inserts 6 updates 0 deletes
+12-17 11:31:54.672  1450  2205 I MediaProvider: Using lower FS for /product/media/audio/ringtones/Ring_Synth_04.ogg
+12-17 11:31:54.676  1450  2205 I MediaProvider: Using lower FS for /product/media/audio/notifications/pixiedust.ogg
+12-17 11:31:54.679  1450  2205 I MediaProvider: Using lower FS for /product/media/audio/alarms/Alarm_Classic.ogg
+12-17 11:31:54.689  1450  2258 E StorageManager: Failed to set extended attributes for /storage/emulated/0/Android to set project id.: Permission denied
+12-17 11:31:54.689  1450  2258 W MediaProvider: Failed to update quota type for /storage/emulated/0/Android
+12-17 11:31:54.689  1450  2258 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
+12-17 11:31:54.689  1450  2258 W MediaProvider: 	at android.os.storage.StorageManager.updateExternalStorageFileQuotaType(StorageManager.java:2512)
+12-17 11:31:54.689  1450  2258 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForFileInternal(MediaProvider.java:585)
+12-17 11:31:54.689  1450  2258 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:560)
+12-17 11:31:54.689  1450  2258 W MediaProvider: 	at com.android.providers.media.MediaProvider.access$800(MediaProvider.java:222)
+12-17 11:31:54.689  1450  2258 W MediaProvider: 	at com.android.providers.media.MediaProvider$3.lambda$onInsert$0(MediaProvider.java:611)
+12-17 11:31:54.689  1450  2258 W MediaProvider: 	at com.android.providers.media.MediaProvider$3.lambda$onInsert$0$MediaProvider$3(Unknown Source:0)
+12-17 11:31:54.689  1450  2258 W MediaProvider: 	at com.android.providers.media.-$$Lambda$MediaProvider$3$OA4Hj-5lam3D4oprnbu7ZpL-f_E.run(Unknown Source:10)
+12-17 11:31:54.689  1450  2258 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-17 11:31:54.689  1450  2258 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-17 11:31:54.689  1450  2258 W MediaProvider: 	at android.os.Looper.loop(Looper.java:223)
+12-17 11:31:54.689  1450  2258 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-17 11:31:54.690  1450  2258 E StorageManager: Failed to set extended attributes for /storage/emulated/0/Android/media to set project id.: Permission denied
+12-17 11:31:54.690  1450  2258 W MediaProvider: Failed to update quota type for /storage/emulated/0/Android/media
+12-17 11:31:54.690  1450  2258 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
+12-17 11:31:54.690  1450  2258 W MediaProvider: 	at android.os.storage.StorageManager.updateExternalStorageFileQuotaType(StorageManager.java:2512)
+12-17 11:31:54.690  1450  2258 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForFileInternal(MediaProvider.java:585)
+12-17 11:31:54.690  1450  2258 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:560)
+12-17 11:31:54.690  1450  2258 W MediaProvider: 	at com.android.providers.media.MediaProvider.access$800(MediaProvider.java:222)
+12-17 11:31:54.690  1450  2258 W MediaProvider: 	at com.android.providers.media.MediaProvider$3.lambda$onInsert$0(MediaProvider.java:611)
+12-17 11:31:54.690  1450  2258 W MediaProvider: 	at com.android.providers.media.MediaProvider$3.lambda$onInsert$0$MediaProvider$3(Unknown Source:0)
+12-17 11:31:54.690  1450  2258 W MediaProvider: 	at com.android.providers.media.-$$Lambda$MediaProvider$3$OA4Hj-5lam3D4oprnbu7ZpL-f_E.run(Unknown Source:10)
+12-17 11:31:54.690  1450  2258 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-17 11:31:54.690  1450  2258 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-17 11:31:54.690  1450  2258 W MediaProvider: 	at android.os.Looper.loop(Looper.java:223)
+12-17 11:31:54.690  1450  2258 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-17 11:31:54.694  1450  2205 I MediaProvider: Scanned external_primary due to REASON_MOUNTED, found 14 items in 12ms, 3 inserts 0 updates 0 deletes
+12-17 11:31:54.694  1450  2205 I MediaProvider: End Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///storage/emulated/0 flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-17 11:31:54.695  1450  2205 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///storage/emulated/0 flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-17 11:31:54.695  1450  2205 W ModernMediaScanner: Failed to visit /system/media: java.nio.file.NoSuchFileException: /system/media
+12-17 11:31:54.696  1450  2205 I MediaProvider: Scanned internal due to REASON_MOUNTED, found 0 items in 1ms, 0 inserts 0 updates 0 deletes
+12-17 11:31:54.696  1450  2205 W ModernMediaScanner: Failed to visit /oem/media: java.nio.file.NoSuchFileException: /oem/media
+12-17 11:31:54.696  1450  2205 I MediaProvider: Scanned internal due to REASON_MOUNTED, found 0 items in 0ms, 0 inserts 0 updates 0 deletes
+12-17 11:31:54.920  2262  2264 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-17 11:31:54.920   504   536 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:54.920   504   536 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:54.920   504   536 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:54.920   504   536 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:54.920   504   536 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:54.920   504   536 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:54.920   504   536 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:54.920   504   536 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:54.920   504   536 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:54.920   504   536 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.248   504   604 W RuleEvaluation: Integrity rule files are not available.
+12-17 11:31:55.248   504   561 I PackageManager: Integrity check passed for file:///data/app/vmdl816182932.tmp
+12-17 11:31:55.250   504   561 D CompatibilityChangeReporter: Compat change id reported: 133396946; UID -1; state: ENABLED
+12-17 11:31:55.253   504   561 D CompatibilityChangeReporter: Compat change id reported: 135549675; UID 10130; state: ENABLED
+12-17 11:31:55.263   504   561 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-17 11:31:55.263   504   561 D PackageManager: Clear ephemeral installer activity
+12-17 11:31:55.265   504   561 V BackupManagerService: [UserID:0] restoreAtInstall pkg=t.v token=1 restoreSet=0
+12-17 11:31:55.266   504   561 V BackupManagerService: [UserID:0] Finishing install immediately
+12-17 11:31:55.271   725  2265 E BackupHelper: Could not parse delayed permissions
+12-17 11:31:55.271   725  2265 E BackupHelper: java.io.FileNotFoundException: /data/user_de/0/com.android.permissioncontroller/files/delayed_restore_permissions.xml: open failed: ENOENT (No such file or directory)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:492)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at android.app.ContextImpl.openFileInput(ContextImpl.java:636)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at com.android.permissioncontroller.permission.service.BackupHelper.restoreDelayedState(BackupHelper.java:338)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl.onRestoreDelayedRuntimePermissionsBackup(PermissionControllerServiceImpl.java:413)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl.lambda$onApplyStagedRuntimePermissionBackup$4(PermissionControllerServiceImpl.java:407)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl.lambda$onApplyStagedRuntimePermissionBackup$4$PermissionControllerServiceImpl(Unknown Source:0)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at com.android.permissioncontroller.permission.service.-$$Lambda$PermissionControllerServiceImpl$mE7NqZpMEJTKa_y63m6czFzewlg.run(Unknown Source:8)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at android.os.AsyncTask$SerialExecutor$1.run(AsyncTask.java:305)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at java.lang.Thread.run(Thread.java:923)
+12-17 11:31:55.271   725  2265 E BackupHelper: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at libcore.io.Linux.open(Native Method)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:166)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:254)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:166)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:7542)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:478)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	... 11 more
+12-17 11:31:55.271   417  1439 E installd: Couldn't opendir /data/app/vmdl816182932.tmp: No such file or directory
+12-17 11:31:55.271   417  1439 E installd: Failed to delete /data/app/vmdl816182932.tmp: No such file or directory
+12-17 11:31:55.272  2023  2213 I abb     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-17 11:31:55.279  1450  1450 I MediaProvider: Invalidating LocalCallingIdentity cache for package t.v. Reason: package android.intent.action.PACKAGE_ADDED
+12-17 11:31:55.280   504   598 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-17 11:31:55.282   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AGY
+12-17 11:31:55.282   504   535 I RoleManagerService: Granting default roles...
+12-17 11:31:55.282   504   533 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:t.v flg=0x4000010 (has extras) } to com.android.packageinstaller/.PackageInstalledReceiver
+12-17 11:31:55.282   725  2212 I PermissionControllerServiceImpl: Updating user sensitive for uid 10130
+12-17 11:31:55.282   504   544 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:t.v flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+12-17 11:31:55.284   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_ADDED
+12-17 11:31:55.284   697   697 D AvrcpMediaPlayerList: Name of package changed: t.v
+12-17 11:31:55.298  1032  1032 D CarrierSvcBindHelper: No carrier app for: 0
+12-17 11:31:55.299   504   504 V BackupManagerConstants: getFullBackupIntervalMilliseconds(...) returns 86400000
+12-17 11:31:55.299   504   504 V BackupManagerConstants: getFullBackupRequiredNetworkType(...) returns 2
+12-17 11:31:55.299   504   504 V BackupManagerConstants: getFullBackupRequireCharging(...) returns true
+12-17 11:31:55.302  1032  1032 D CarrierConfigLoader: mHandler: 9 phoneId: 0
+12-17 11:31:55.268   504   504 W Binder:504_2: type=1400 audit(0.0:28): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-17 11:31:55.268   504   504 W Binder:504_2: type=1400 audit(0.0:29): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-17 11:31:55.339   396   396 I perfetto: probes_producer.cc:329  Producer stop (id=2)
+12-17 11:31:55.341   504   515 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.AlarmManagerService$2
+12-17 11:31:55.341   504   515 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-17 11:31:55.341   504   515 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.AlarmManagerService$2
+12-17 11:31:55.341   504   515 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.AlarmManagerService$2
+12-17 11:31:55.341   504   515 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-17 11:31:55.341   504   515 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.AlarmManagerService$2
+12-17 11:31:55.341   504   515 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-17 11:31:55.341   504   515 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.AlarmManagerService$2
+12-17 11:31:55.341   504   515 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-17 11:31:55.342   402   402 I perfetto: ng_service_impl.cc:1948 Tracing session 2 ended, total sessions:1
+12-17 11:31:55.347   504   543 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-17 11:31:55.268   504   504 W Binder:504_2: type=1400 audit(0.0:30): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-17 11:31:55.365   504   538 D EventSequenceValidator: inc AccIntentStartedEvents to 2
+12-17 11:31:55.365   504  2054 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=t.v/.Main} from uid 2000
+12-17 11:31:55.366   402   402 I perfetto: ing_service_impl.cc:758 Configured tracing session 4, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:2, uid:1071 session name: ""
+12-17 11:31:55.367   396   396 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=4)
+12-17 11:31:55.368   504   538 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10130; state: DISABLED
+12-17 11:31:55.369   504   545 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10130; state: ENABLED
+12-17 11:31:55.378   280   280 D Zygote  : Forked child process 2278
+12-17 11:31:55.379   504   545 I ActivityManager: Start proc 2278:t.v/u0a130 for pre-top-activity {t.v/t.v.Main}
+12-17 11:31:55.388   300   334 D goldfish-address-space: claimShared: Ask to claim region [0x3fd43b000 0x3fd503000]
+12-17 11:31:55.397  2278  2278 I t.v     : Late-enabling -Xcheck:jni
+12-17 11:31:55.411  2278  2278 I t.v     : Unquickening 12 vdex files!
+12-17 11:31:55.412  2278  2278 W t.v     : Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:31:55.414   380   392 I adbd    : jdwp connection from 2278
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.418   504   632 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-17 11:31:55.456  2278  2278 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:55.457  2278  2278 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:31:55.461  2278  2300 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-17 11:31:55.462  2278  2300 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-17 11:31:55.463  2278  2301 I VOICETEST: start
+12-17 11:31:55.463  2278  2300 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-17 11:31:55.494  2278  2298 D HostConnection: HostConnection::get() New Host Connection established 0x7f8528175b10, tid 2298
+12-17 11:31:55.496  2278  2298 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 11:31:55.496   163   163 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-17 11:31:55.499  2278  2298 D EGL_emulation: eglCreateContext: 0x7f85181b7bd0: maj 3 min 0 rcv 3
+12-17 11:31:55.500  2278  2298 D EGL_emulation: eglMakeCurrent: 0x7f85181b7bd0: ver 3 0 (tinfo 0x7f84b81bee40) (first time)
+12-17 11:31:55.508   300   334 D goldfish-address-space: claimShared: Ask to claim region [0x3fd2ab000 0x3fd373000]
+12-17 11:31:55.508   163   163 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-17 11:31:55.508  2278  2298 I Gralloc4: mapper 4.x is not supported
+12-17 11:31:55.509  2278  2298 D HostConnection: createUnique: call
+12-17 11:31:55.509  2278  2298 D HostConnection: HostConnection::get() New Host Connection established 0x7f8528173d10, tid 2298
+12-17 11:31:55.509  2278  2298 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-17 11:31:55.510  2278  2298 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3fbffe000 size 0x2000
+12-17 11:31:55.516  2278  2298 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 11:31:55.517   300   334 D goldfish-address-space: claimShared: Ask to claim region [0x3fd503000 0x3fd5cb000]
+12-17 11:31:55.517   300   334 D goldfish-address-space: claimShared: Ask to claim region [0x3fd5cb000 0x3fd693000]
+12-17 11:31:55.840   504   533 W OverlayManager: service 'idmap' died
+12-17 11:31:56.036     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 415) process group...
+12-17 11:31:56.044     0     0 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 415 in 5ms
+12-17 11:31:56.047     0     0 I init    : Control message: Processed ctl.stop for 'idmap2d' from pid: 504 (system_server)
+12-17 11:31:56.051     0     0 I init    : Service 'idmap2d' (pid 415) received signal 9
+12-17 11:31:55.893   504   543 D ArtManagerInternalImpl: /data/misc/iorapd/t.v/1/t.v.Main/compiled_traces/compiled_trace.pb doesn't exist
+12-17 11:31:55.893   504   543 I ActivityTaskManager: Displayed t.v/.Main: +527ms
+12-17 11:31:55.896   504   538 D EventSequenceValidator: dec AccIntentStartedEvents to 1
+12-17 11:31:55.897   328  1456 W ServiceManager: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10130 pid=2278
+12-17 11:31:55.898   328  1456 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10130 => denied (197 us)
+12-17 11:31:55.961  1506  1506 V MultiDispActionReceiver: startService
+12-17 11:31:55.961  1506  1506 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.startService:1669 android.content.ContextWrapper.startService:720 android.content.ContextWrapper.startService:720 com.android.emulator.multidisplay.MultiDisplayServiceReceiver.onReceive:33 android.app.ActivityThread.handleReceiver:4032 
+12-17 11:31:55.967  1506  2308 I android_emulator_multidisplay_JNI: multidisplay pipe connected!!!
+12-17 11:31:55.967  1506  2308 D MultiDisplayService: received 1
+12-17 11:31:55.967  1506  2308 D MultiDisplayService: received 0
+12-17 11:31:55.967  1506  2308 D MultiDisplayService: received 320
+12-17 11:31:55.967  1506  2308 D MultiDisplayService: received 640
+12-17 11:31:55.967  1506  2308 D MultiDisplayService: received 0
+12-17 11:31:55.967  1506  2308 D MultiDisplayService: received 0
+12-17 11:31:55.967  1506  2308 E MultiDisplayService: invalid parameters for add/modify display
+12-17 11:31:55.979  1450  2205 I MediaProvider: Scanned internal due to REASON_MOUNTED, found 230 items in 1282ms, 0 inserts 223 updates 0 deletes
+12-17 11:31:55.989  1450  2205 I MediaProvider: Scanned external_primary due to REASON_MOUNTED, found 14 items in 8ms, 0 inserts 0 updates 0 deletes
+12-17 11:31:55.990  1450  2205 I MediaProvider: End Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///storage/emulated/0 flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-17 11:31:56.348   396   396 I perfetto: probes_producer.cc:329  Producer stop (id=3)
+12-17 11:31:56.350   402   402 I perfetto: ng_service_impl.cc:1948 Tracing session 3 ended, total sessions:1
+12-17 11:31:57.245  2278  2301 I VOICETEST: loaded in 1782 ms, speakers 54, rate 24000
+12-17 11:31:57.331   504   561 I AppsFilter: interaction: PackageSetting{d4cf8bd t.v/10130} -> PackageSetting{cbdaeb2 com.android.camera2/10111} BLOCKED
+12-17 11:31:57.331   504   561 I AppsFilter: interaction: PackageSetting{d4cf8bd t.v/10130} -> PackageSetting{7a9ce03 com.android.calendar/10109} BLOCKED
+12-17 11:31:57.331   504   561 I AppsFilter: interaction: PackageSetting{d4cf8bd t.v/10130} -> PackageSetting{963d180 com.android.gallery3d/10112} BLOCKED
+12-17 11:31:57.331   504   561 I AppsFilter: interaction: PackageSetting{d4cf8bd t.v/10130} -> PackageSetting{25563b9 com.android.inputmethod.latin/10105} BLOCKED
+12-17 11:31:57.331   504   561 I AppsFilter: interaction: PackageSetting{d4cf8bd t.v/10130} -> PackageSetting{cd403fe com.android.cellbroadcastreceiver.module/10125} BLOCKED
+12-17 11:31:57.333   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-17 11:31:57.333   697   697 D AvrcpMediaPlayerList: Name of package changed: com.android.messaging
+12-17 11:31:57.333   504   598 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-17 11:31:57.334   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-17 11:31:57.334   697   697 D AvrcpMediaPlayerList: Name of package changed: com.android.camera2
+12-17 11:31:57.334   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-17 11:31:57.334   697   697 D AvrcpMediaPlayerList: Name of package changed: com.android.stk
+12-17 11:31:57.337   504   598 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-17 11:31:57.338   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AGk
+12-17 11:31:57.339   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AGo
+12-17 11:31:57.339   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AGs
+12-17 11:31:57.337   504   598 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-17 11:31:57.340   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-17 11:31:57.340   697   697 D AvrcpMediaPlayerList: Name of package changed: com.android.provision
+12-17 11:31:57.340   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-17 11:31:57.340   697   697 D AvrcpMediaPlayerList: Name of package changed: com.android.calendar
+12-17 11:31:57.340   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-17 11:31:57.340   697   697 D AvrcpMediaPlayerList: Name of package changed: com.android.gallery3d
+12-17 11:31:57.340   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-17 11:31:57.340   697   697 D AvrcpMediaPlayerList: Name of package changed: com.android.inputmethod.latin
+12-17 11:31:57.340   504   543 W VoiceInteractionManager: no available voice interaction services found for user 0
+12-17 11:31:57.341   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-17 11:31:57.341   697   697 D AvrcpMediaPlayerList: Name of package changed: com.android.cellbroadcastreceiver.module
+12-17 11:31:57.341   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-17 11:31:57.341   697   697 D AvrcpMediaPlayerList: Name of package changed: com.android.settings
+12-17 11:31:57.341   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-17 11:31:57.341   697   697 D AvrcpMediaPlayerList: Name of package changed: com.android.systemui
+12-17 11:31:57.341   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-17 11:31:57.341   697   697 D AvrcpMediaPlayerList: Name of package changed: com.android.permissioncontroller
+12-17 11:31:57.341   697   697 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-17 11:31:57.341   697   697 D AvrcpMediaPlayerList: Name of package changed: com.android.traceur
+12-17 11:31:57.342   504   598 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-17 11:31:57.343   504   598 I chatty  : uid=1000(system) InputReader identical 7 lines
+12-17 11:31:57.343   504   598 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-17 11:31:57.353   725   754 I PermissionControllerServiceImpl: Updating user sensitive for uid 10106
+12-17 11:31:57.353   725   754 I PermissionControllerServiceImpl: Updating user sensitive for uid 10111
+12-17 11:31:57.353   725   754 I PermissionControllerServiceImpl: Updating user sensitive for uid 1001
+12-17 11:31:57.354   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AGw
+12-17 11:31:57.355   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AG0
+12-17 11:31:57.356   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AG4
+12-17 11:31:57.357   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AG8
+12-17 11:31:57.357   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AHA
+12-17 11:31:57.357   725  2212 I PermissionControllerServiceImpl: Updating user sensitive for uid 10117
+12-17 11:31:57.357   725  2212 I PermissionControllerServiceImpl: Updating user sensitive for uid 10109
+12-17 11:31:57.357   725  2212 I PermissionControllerServiceImpl: Updating user sensitive for user 0
+12-17 11:31:57.357   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AHE
+12-17 11:31:57.358   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AHI
+12-17 11:31:57.358   725   754 I PermissionControllerServiceImpl: Updating user sensitive for uid 10112
+12-17 11:31:57.358   725   754 I PermissionControllerServiceImpl: Updating user sensitive for uid 10105
+12-17 11:31:57.358   725   754 I PermissionControllerServiceImpl: Updating user sensitive for uid 10125
+12-17 11:31:57.358   725   754 I PermissionControllerServiceImpl: Updating user sensitive for uid 1000
+12-17 11:31:57.358   725   754 I PermissionControllerServiceImpl: Updating user sensitive for uid 10121
+12-17 11:31:57.360   725   787 I UserPackageInfos: updating UserPackageInfosLiveData for user 0
+12-17 11:31:57.360   725   785 I LancherPackagesLiveData: updating LauncherPackageLiveData
+12-17 11:31:57.368   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AHM
+12-17 11:31:57.368   504   504 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AHQ
+12-17 11:31:57.372  1032  1032 D CarrierSvcBindHelper: No carrier app for: 0
+12-17 11:31:57.405   504   543 W VoiceInteractionManager: no available voice interaction services found for user 0
+12-17 11:31:57.401  1032  1032 I chatty  : uid=1001(radio) com.android.phone identical 3 lines
+12-17 11:31:57.404  1032  1032 D CarrierSvcBindHelper: No carrier app for: 0
+12-17 11:31:57.420   725  2312 I PermissionControllerServiceImpl: Updating user sensitive for uid 10127
+12-17 11:31:57.420   725  2312 I PermissionControllerServiceImpl: Updating user sensitive for uid 10095
+12-17 11:31:57.424  1032  1032 D CarrierSvcBindHelper: No carrier app for: 0
+12-17 11:31:57.446  1032  1032 I chatty  : uid=1001(radio) com.android.phone identical 5 lines
+12-17 11:31:57.452  1032  1032 D CarrierSvcBindHelper: No carrier app for: 0
+12-17 11:31:57.551   926  1000 D ModelWriter: removing items from db 
+12-17 11:31:57.551   926  1000 D ModelWriter: java.lang.Exception
+12-17 11:31:57.551   926  1000 D ModelWriter: 	at com.android.launcher3.model.ModelWriter.deleteItemsFromDatabase(ModelWriter.java:272)
+12-17 11:31:57.551   926  1000 D ModelWriter: 	at com.android.launcher3.model.ModelWriter.deleteItemsFromDatabase(ModelWriter.java:262)
+12-17 11:31:57.551   926  1000 D ModelWriter: 	at com.android.launcher3.model.BaseModelUpdateTask.deleteAndBindComponentsRemoved(BaseModelUpdateTask.java:111)
+12-17 11:31:57.551   926  1000 D ModelWriter: 	at com.android.launcher3.model.PackageUpdatedTask.execute(PackageUpdatedTask.java:323)
+12-17 11:31:57.551   926  1000 D ModelWriter: 	at com.android.launcher3.model.BaseModelUpdateTask.run(BaseModelUpdateTask.java:67)
+12-17 11:31:57.551   926  1000 D ModelWriter: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-17 11:31:57.551   926  1000 D ModelWriter: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-17 11:31:57.551   926  1000 D ModelWriter: 	at android.os.Looper.loop(Looper.java:223)
+12-17 11:31:57.551   926  1000 D ModelWriter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-17 11:31:57.559  1347  1347 I InputAttributes: InputType.TYPE_NULL is specified
+12-17 11:31:57.560   322   322 I android.hardware.vibrator-service.example: Vibrator reporting capabilities
+12-17 11:31:57.576   504   543 E system_server: No package ID 7f found for ID 0x7f080271.
+12-17 11:31:57.576   504   543 E system_server: No package ID 7f found for ID 0x7f1212ec.
+12-17 11:31:57.576   504   543 E system_server: No package ID 7f found for ID 0x7f080270.
+12-17 11:31:57.576   504   543 E system_server: No package ID 7f found for ID 0x7f120592.
+12-17 11:31:57.576   504   543 E system_server: No package ID 7f found for ID 0x7f08026f.
+12-17 11:31:57.576   504   543 E system_server: No package ID 7f found for ID 0x7f120c2b.
+12-17 11:31:57.619   504   543 I chatty  : uid=1000(system) android.bg identical 9 lines
+12-17 11:31:57.634   504   543 W VoiceInteractionManager: no available voice interaction services found for user 0
+12-17 11:31:58.413   504  1440 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-17 11:31:59.129  2278  2301 I VOICETEST: chunk 80192
+12-17 11:31:59.598  1347  1347 I LatinIME: Timeout waiting for dictionary load
+12-17 11:32:00.000   717   717 D KeyguardClockSwitch: Updating clock: 1132
+12-17 11:32:00.367   396   396 I perfetto: probes_producer.cc:329  Producer stop (id=4)
+12-17 11:32:00.368   396   396 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-17 11:32:00.369   402   402 I perfetto: ng_service_impl.cc:1948 Tracing session 4 ended, total sessions:0
+12-17 11:32:00.565     0     0 W perfetto: disabled ftrace
+12-17 11:32:00.372   419  2274 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/t.v/1/t.v.Main/raw_traces/1797507120371840483.perfetto_trace.pb
+12-17 11:32:00.507  2278  2301 I VOICETEST: chunk 54870
+12-17 11:32:00.507  2278  2301 I VOICETEST: generated 135062 samples in 3261 ms
+12-17 11:32:00.507  2278  2301 I VOICETEST: DONE OK
+12-17 11:32:00.901   697   697 D AvrcpBrowsablePlayerConnector: Received a message: msg.what=2
+12-17 11:32:00.901   697   697 V AvrcpBrowsablePlayerConnector: Timed out waiting for players
+12-17 11:32:00.901   697   697 I AvrcpBrowsablePlayerConnector: Successfully connected to 0 browsable players.
+12-17 11:32:00.901   697   697 I AvrcpMediaPlayerList: init: Browsable Player list size is 0
+12-17 11:32:00.901   697   697 D AvrcpMediaPlayerList: Initializing list of current media players
+12-17 11:32:04.713  1234  1234 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10102; state: DISABLED
+12-17 11:32:09.054   504   544 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10125; state: DISABLED
+12-17 11:32:09.054   504   545 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10125; state: ENABLED
+12-17 11:32:09.059   280   280 D Zygote  : Forked child process 2317
+12-17 11:32:09.059   504   545 I ActivityManager: Start proc 2317:com.android.cellbroadcastreceiver.module/u0a125 for broadcast {com.android.cellbroadcastreceiver.module/com.android.cellbroadcastreceiver.CellBroadcastReceiver}
+12-17 11:32:09.061  1032  1032 I Telephony: isRttCurrentlySupported -- regular acct, hasVoiceAvailability: false
+12-17 11:32:09.061  1032  1032 I Telephony:  isRttSupported: false
+12-17 11:32:09.061  1032  1032 I Telephony:  isRoaming: false
+12-17 11:32:09.061  1032  1032 I Telephony:  isOnWfc: false
+12-17 11:32:09.062  2317  2317 W receiver.modul: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:32:09.063   380   392 I adbd    : jdwp connection from 2317
+12-17 11:32:09.088  2317  2317 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:32:09.088  2317  2317 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 11:32:09.091  2317  2317 D CellBroadcastReceiver: onReceive Intent { act=android.intent.action.SERVICE_STATE flg=0x1000010 cmp=com.android.cellbroadcastreceiver.module/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+12-17 11:32:09.092   504  1133 I ActivityManager: Killing 1952:com.android.camera2/u0a111 (adj 985): empty #17
+12-17 11:32:09.095   280   280 I Zygote  : Process 1952 exited due to signal 9 (Killed)
+12-17 11:32:09.135   504   546 I libprocessgroup: Successfully killed process cgroup uid 10111 pid 1952 in 40ms
+12-17 11:32:09.345   504   651 D WifiConfigStore: Writing to stores completed in 2 ms.
+12-17 11:32:09.383   504   532 D WifiNl80211Manager: Scan result ready event
+12-17 11:32:09.383   504   532 D WifiNative: Scan result ready event
+12-17 11:32:10.315   159   159 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-17 11:32:10.510     0     0 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+12-17 11:32:10.513     0     0 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+12-17 11:32:10.516     0     0 I init    : Service 'apexd' (pid 214) exited with status 0 oneshot service took 30.872999 seconds in background
+12-17 11:32:10.519     0     0 I init    : Sending signal 9 to service 'apexd' (pid 214) process group...
+12-17 11:32:10.521     0     0 I libprocessgroup: Successfully killed process cgroup uid 0 pid 214 in 0ms
+12-17 11:32:10.333   504  1133 I ActivityManager: Killing 1979:com.android.contacts/u0a98 (adj 975): empty #17
+12-17 11:32:10.354   280   280 I Zygote  : Process 1979 exited due to signal 9 (Killed)
+12-17 11:32:10.378   504   546 I libprocessgroup: Successfully killed process cgroup uid 10098 pid 1979 in 45ms
+12-17 11:32:23.433   504   655 D ConnectivityService: handleLingerComplete for [100 CELLULAR]
+12-17 11:32:29.346   504   651 E WifiHealthMonitor:  Hit PackageManager exception
+12-17 11:32:29.346   504   651 E WifiHealthMonitor: android.content.pm.PackageManager$NameNotFoundException: com.google.android.wifi
+12-17 11:32:29.346   504   651 E WifiHealthMonitor: 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:206)
+12-17 11:32:29.346   504   651 E WifiHealthMonitor: 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:178)
+12-17 11:32:29.346   504   651 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor.extractCurrentSoftwareBuildInfo(WifiHealthMonitor.java:545)
+12-17 11:32:29.346   504   651 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor.postBootSwBuildCheck(WifiHealthMonitor.java:477)
+12-17 11:32:29.346   504   651 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor.postBootDetectionHandler(WifiHealthMonitor.java:468)
+12-17 11:32:29.346   504   651 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor.access$200(WifiHealthMonitor.java:70)
+12-17 11:32:29.346   504   651 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor$2.onAlarm(WifiHealthMonitor.java:163)
+12-17 11:32:29.346   504   651 E WifiHealthMonitor: 	at android.app.AlarmManager$ListenerWrapper.run(AlarmManager.java:239)
+12-17 11:32:29.346   504   651 E WifiHealthMonitor: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-17 11:32:29.346   504   651 E WifiHealthMonitor: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-17 11:32:29.346   504   651 E WifiHealthMonitor: 	at android.os.Looper.loop(Looper.java:223)
+12-17 11:32:29.346   504   651 E WifiHealthMonitor: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-17 11:32:29.383   504  2119 D WifiNl80211Manager: Scan result ready event
+12-17 11:32:29.383   504  2119 D WifiNative: Scan result ready event
+12-17 11:32:41.135     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
+12-17 11:32:42.069   479   479 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-17 11:32:42.069   479   479 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-17 11:32:42.085   484   484 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-17 11:32:42.085   484   484 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-17 11:32:51.803  1394  1895 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-17 11:32:51.804  1394  1394 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+12-17 11:32:51.804  1394  1394 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+12-17 11:32:51.804  1394  1394 I Dialer  : VvmTaskReceiver - task received
+12-17 11:32:51.804  1394  1394 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+12-17 11:32:51.804  1394  1394 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-17 11:32:51.805  1394  1394 I Dialer  : RetryPolicy - retry #1 for com.android.voicemail.impl.ActivationTask@e2d7f20 queued, executing in 5000
+12-17 11:32:51.805  1394  1394 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@e2d7f20 added
+12-17 11:32:51.805  1394  1394 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+12-17 11:32:51.805  1394  1394 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+12-17 11:32:51.805   504   532 I ActivityManager: Killing 2001:com.android.dynsystem/1000 (adj 985): empty #17
+12-17 11:32:51.805   504   532 I ActivityManager: Killing 1234:com.android.deskclock/u0a102 (adj 985): empty #18
+12-17 11:32:51.805   504   532 I ActivityManager: Killing 1281:com.android.cellbroadcastreceiver/u0a66 (adj 995): empty #19
+12-17 11:32:51.809   280   280 I Zygote  : Process 1234 exited due to signal 9 (Killed)
+12-17 11:32:51.811   280   280 I Zygote  : Process 1281 exited due to signal 9 (Killed)
+12-17 11:32:51.813   280   280 I Zygote  : Process 2001 exited due to signal 9 (Killed)
+12-17 11:32:52.009     0     0 I binder  : undelivered transaction 134150, process died.
+12-17 11:32:51.846   504   546 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 2001 in 41ms
+12-17 11:32:51.847   504   546 I libprocessgroup: Successfully killed process cgroup uid 10102 pid 1234 in 0ms
+12-17 11:32:51.847   504   546 I libprocessgroup: Successfully killed process cgroup uid 10066 pid 1281 in 0ms
+12-17 11:32:52.115   504  2339 I system_server: The ClassLoaderContext is a special shared library.
+12-17 11:32:52.122   504  2339 I chatty  : uid=1000(system) Binder:504_3 identical 18 lines
+12-17 11:32:52.122   504  2339 I system_server: The ClassLoaderContext is a special shared library.
+12-17 11:32:52.124   417  1439 V installd: DexInv: --- BEGIN '/apex/com.android.os.statsd/javalib/service-statsd.jar' ---
+12-17 11:32:52.130  2340  2340 W dex2oat32: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:32:52.130  2340  2340 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --classpath-dir=/apex/com.android.os.statsd/javalib --class-loader-context=PCL[];PCL[/system/framework/com.android.location.provider.jar:/system/framework/services.jar:/system/framework/ethernet-service.jar:/apex/com.android.permission/javalib/service-permission.jar:/apex/com.android.wifi/javalib/service-wifi.jar:/apex/com.android.ipsec/javalib/android.net.ipsec.ike.jar] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-17 11:32:52.131  2340  2340 I dex2oat32: setting boot class path to /apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar
+12-17 11:32:52.152  2340  2340 I dex2oat32: dex2oat took 22.738ms (22.296ms cpu) (threads: 2) arena alloc=0B (0B) java alloc=33KB (34600B) native alloc=1006KB (1030320B) free=1501KB (1537088B)
+12-17 11:32:52.154   417  1439 V installd: DexInv: --- END '/apex/com.android.os.statsd/javalib/service-statsd.jar' (success) ---
+12-17 11:32:52.155   504  2339 I system_server: The ClassLoaderContext is a special shared library.
+12-17 11:32:52.163   504  2339 I chatty  : uid=1000(system) Binder:504_3 identical 21 lines
+12-17 11:32:52.163   504  2339 I system_server: The ClassLoaderContext is a special shared library.
+12-17 11:32:52.164   504  2339 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~r1cFw51U6W-IJDQqfhBIeg==/t.v-097DVyO7AUp0zwr6G3xHjw==/base.apk pkg=t.v isa=x86_64 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=verify oatDir=/data/app/~~r1cFw51U6W-IJDQqfhBIeg==/t.v-097DVyO7AUp0zwr6G3xHjw==/oat classLoaderContext=PCL[]{}
+12-17 11:32:52.164   417  1439 V installd: DexInv: --- BEGIN '/data/app/~~r1cFw51U6W-IJDQqfhBIeg==/t.v-097DVyO7AUp0zwr6G3xHjw==/base.apk' ---
+12-17 11:32:52.173  2344  2344 W dex2oat32: Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:32:52.173  2344  2344 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --debuggable --classpath-dir=/data/app/~~r1cFw51U6W-IJDQqfhBIeg==/t.v-097DVyO7AUp0zwr6G3xHjw== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-17 11:32:52.174  2344  2344 I dex2oat32: setting boot class path to /apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar
+12-17 11:32:52.256  2344  2344 I dex2oat32: Explicit concurrent copying GC freed 5007(700KB) AllocSpace objects, 0(0B) LOS objects, 99% free, 4608B/1540KB, paused 14us total 1.171ms
+12-17 11:32:52.257  2344  2344 I dex2oat32: Explicit concurrent copying GC freed 16(31KB) AllocSpace objects, 0(0B) LOS objects, 99% free, 5000B/1540KB, paused 5us total 805us
+12-17 11:32:52.259  2344  2344 I dex2oat32: Explicit concurrent copying GC freed 59(32KB) AllocSpace objects, 0(0B) LOS objects, 99% free, 5392B/1541KB, paused 5us total 876us
+12-17 11:32:52.262  2344  2344 I dex2oat32: dex2oat took 89.722ms (112.264ms cpu) (threads: 2) arena alloc=0B (0B) java alloc=5392B (5392B) native alloc=1838KB (1882960B) free=1388KB (1422048B)
+12-17 11:32:52.264   417  1439 V installd: DexInv: --- END '/data/app/~~r1cFw51U6W-IJDQqfhBIeg==/t.v-097DVyO7AUp0zwr6G3xHjw==/base.apk' (success) ---
+12-17 11:32:52.264   504  2339 I system_server: The ClassLoaderContext is a special shared library.
+12-17 11:32:52.287   504  2339 I chatty  : uid=1000(system) Binder:504_3 identical 46 lines
+12-17 11:32:52.288   504  2339 I system_server: The ClassLoaderContext is a special shared library.
+12-17 11:32:52.288   504  2339 I BackgroundDexOptService: Pinning optimized code {android, t.v}
+12-17 11:32:52.288   504  2339 D IorapForwardingService: onPackagesUpdated: android
+12-17 11:32:52.288   504  2339 D IorapForwardingService: onPackagesUpdated: t.v
+12-17 11:32:56.843  1394  1895 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@e2d7f20
+12-17 11:32:56.843  1394  1895 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+12-17 11:32:56.850  1572  1823 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-17 11:32:56.851  1394  1895 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+12-17 11:32:56.851  1394  1895 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-17 11:32:56.852  1572  1823 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-17 11:32:56.856  1032  1748 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-17 11:32:56.856  1032  1748 D SmsNumberUtils: destAddr is not formatted.
+12-17 11:32:56.856  1032  1748 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-17 11:33:00.001   717   717 D KeyguardClockSwitch: Updating clock: 1133
+12-17 11:33:09.383   504  2338 D WifiNl80211Manager: Scan result ready event
+12-17 11:33:09.383   504  2338 D WifiNative: Scan result ready event
+12-17 11:33:41.135     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
+12-17 11:33:42.129   484   484 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-17 11:33:42.129   484   484 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-17 11:33:42.129   479   479 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-17 11:33:42.129   479   479 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-17 11:33:55.613     0     0 D logd    : logdr: UID=2000 GID=2000 PID=2350 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns

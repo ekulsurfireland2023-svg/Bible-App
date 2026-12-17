@@ -1,0 +1,36 @@
+12-17 11:31:55.265   504   561 V BackupManagerService: [UserID:0] restoreAtInstall pkg=t.v token=1 restoreSet=0
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:492)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at libcore.io.Linux.open(Native Method)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:166)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:254)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:166)
+12-17 11:31:55.271   725  2265 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:478)
+12-17 11:31:55.279  1450  1450 I MediaProvider: Invalidating LocalCallingIdentity cache for package t.v. Reason: package android.intent.action.PACKAGE_ADDED
+12-17 11:31:55.282   504   533 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:t.v flg=0x4000010 (has extras) } to com.android.packageinstaller/.PackageInstalledReceiver
+12-17 11:31:55.282   504   544 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:t.v flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+12-17 11:31:55.284   697   697 D AvrcpMediaPlayerList: Name of package changed: t.v
+12-17 11:31:55.365   504  2054 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=t.v/.Main} from uid 2000
+12-17 11:31:55.379   504   545 I ActivityManager: Start proc 2278:t.v/u0a130 for pre-top-activity {t.v/t.v.Main}
+12-17 11:31:55.397  2278  2278 I t.v     : Late-enabling -Xcheck:jni
+12-17 11:31:55.411  2278  2278 I t.v     : Unquickening 12 vdex files!
+12-17 11:31:55.412  2278  2278 W t.v     : Unexpected CPU variant for X86 using defaults: x86_64
+12-17 11:31:55.463  2278  2301 I VOICETEST: start
+12-17 11:31:55.893   504   543 D ArtManagerInternalImpl: /data/misc/iorapd/t.v/1/t.v.Main/compiled_traces/compiled_trace.pb doesn't exist
+12-17 11:31:55.893   504   543 I ActivityTaskManager: Displayed t.v/.Main: +527ms
+12-17 11:31:57.245  2278  2301 I VOICETEST: loaded in 1782 ms, speakers 54, rate 24000
+12-17 11:31:57.331   504   561 I AppsFilter: interaction: PackageSetting{d4cf8bd t.v/10130} -> PackageSetting{cbdaeb2 com.android.camera2/10111} BLOCKED
+12-17 11:31:57.331   504   561 I AppsFilter: interaction: PackageSetting{d4cf8bd t.v/10130} -> PackageSetting{7a9ce03 com.android.calendar/10109} BLOCKED
+12-17 11:31:57.331   504   561 I AppsFilter: interaction: PackageSetting{d4cf8bd t.v/10130} -> PackageSetting{963d180 com.android.gallery3d/10112} BLOCKED
+12-17 11:31:57.331   504   561 I AppsFilter: interaction: PackageSetting{d4cf8bd t.v/10130} -> PackageSetting{25563b9 com.android.inputmethod.latin/10105} BLOCKED
+12-17 11:31:57.331   504   561 I AppsFilter: interaction: PackageSetting{d4cf8bd t.v/10130} -> PackageSetting{cd403fe com.android.cellbroadcastreceiver.module/10125} BLOCKED
+12-17 11:31:59.129  2278  2301 I VOICETEST: chunk 80192
+12-17 11:32:00.372   419  2274 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/t.v/1/t.v.Main/raw_traces/1797507120371840483.perfetto_trace.pb
+12-17 11:32:00.507  2278  2301 I VOICETEST: chunk 54870
+12-17 11:32:00.507  2278  2301 I VOICETEST: generated 135062 samples in 3261 ms
+12-17 11:32:00.507  2278  2301 I VOICETEST: DONE OK
+12-17 11:32:52.164   504  2339 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~r1cFw51U6W-IJDQqfhBIeg==/t.v-097DVyO7AUp0zwr6G3xHjw==/base.apk pkg=t.v isa=x86_64 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=verify oatDir=/data/app/~~r1cFw51U6W-IJDQqfhBIeg==/t.v-097DVyO7AUp0zwr6G3xHjw==/oat classLoaderContext=PCL[]{}
+12-17 11:32:52.164   417  1439 V installd: DexInv: --- BEGIN '/data/app/~~r1cFw51U6W-IJDQqfhBIeg==/t.v-097DVyO7AUp0zwr6G3xHjw==/base.apk' ---
+12-17 11:32:52.173  2344  2344 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --debuggable --classpath-dir=/data/app/~~r1cFw51U6W-IJDQqfhBIeg==/t.v-097DVyO7AUp0zwr6G3xHjw== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-17 11:32:52.264   417  1439 V installd: DexInv: --- END '/data/app/~~r1cFw51U6W-IJDQqfhBIeg==/t.v-097DVyO7AUp0zwr6G3xHjw==/base.apk' (success) ---
+12-17 11:32:52.288   504  2339 I BackgroundDexOptService: Pinning optimized code {android, t.v}
+12-17 11:32:52.288   504  2339 D IorapForwardingService: onPackagesUpdated: t.v
