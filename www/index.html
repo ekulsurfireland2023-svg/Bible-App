@@ -1146,7 +1146,7 @@ function kokLoad(){if(KOK.p)return KOK.p;
 async function kokGen(text,voice){await kokLoad();const r=await kokCall({t:"gen",text,voice:voice.slice(2)});
   const c=MUS.ctx,n=Math.max(r.au.length,Math.round(r.sr*.2)),buf=c.createBuffer(1,n,r.sr);buf.getChannelData(0).set(r.au);return buf}
 
-function paceStyle(){const r=window.__rateOverride||ls.get("rate",.75);return r<.6?"Read very slowly, softly and peacefully, like a calm late-night Bible reading, with gentle pauses between sentences":r<.85?"Read slowly, warmly and reverently, like a gentle audiobook narrator reading Scripture":r<1.05?"Read warmly and naturally at a relaxed pace":"Read warmly at a natural, steady pace"}
+function paceStyle(){const r=window.__rateOverride||ls.get("rate",.75);if(spd()<=.6)return "Read very slowly and calmly, with gentle pauses between sentences";return r<.6?"Read very slowly, softly and peacefully, like a calm late-night Bible reading, with gentle pauses between sentences":r<.85?"Read slowly, warmly and reverently, like a gentle audiobook narrator reading Scripture":r<1.05?"Read warmly and naturally at a relaxed pace":"Read warmly at a natural, steady pace"}
 function b64bytes(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 async function aivDecode(bytes,mime){const c=MUS.ctx;
   if((bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70)||/wav/i.test(mime||""))return await c.decodeAudioData(bytes.buffer.slice(0));
@@ -1216,7 +1216,7 @@ async function aivCheck(){const out=$("#aivCheckOut");const key=ls.get("aikey","
   else out.innerHTML+=`<p style="margin:8px 0 0"><b>No natural voice is available on your key right now.</b> If it says the allowance is used up, it comes back around 8am. To never run out, turn on billing for this key at aistudio.google.com.</p>`}
 function aivQuotaToast(){if(AIV_WARNED)return;AIV_WARNED=true;toast(NVOK?"Today's free Google voice time is used up. Recorded parts still play; the rest uses your built-in voice until 8am.":"Today's free natural-voice time from Google is used up. It comes back around 8am. Using your phone's voice for now.")}
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
-const SPDS=[[.6,"Very slow"],[.7,"Slow"],[.8,"Gentle"],[.9,"Relaxed"],[1,"Normal"]];
+const SPDS=[[.4,"Slowest"],[.5,"Extra slow"],[.6,"Very slow"],[.7,"Slow"],[.8,"Gentle"],[.9,"Relaxed"],[1,"Normal"]];
 function spd(){const v=+ls.get("spd",.8);return SPDS.some(x=>x[0]===v)?v:.8}
 function spdLabel(){return spd()===1?"1×":spd()+"×"}
 function setSpd(v){ls.set("spd",v);if(AIV.el){try{AIV.el.playbackRate=v}catch{}}if(AIV.src&&AIV.src.__buf){/* takes effect on next part */}paintPlayer();const l=SPDS.find(x=>x[0]===v);toast("Reading speed: "+(l?l[1]:v+"×"))}
