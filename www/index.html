@@ -1219,7 +1219,7 @@ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
 const SPDS=[[.4,"Slowest"],[.5,"Extra slow"],[.6,"Very slow"],[.7,"Slow"],[.8,"Gentle"],[.9,"Relaxed"],[1,"Normal"]];
 function spd(){const v=+ls.get("spd",.8);return SPDS.some(x=>x[0]===v)?v:.8}
 function spdLabel(){return spd()===1?"1×":spd()+"×"}
-function setSpd(v){ls.set("spd",v);if(AIV.el){try{AIV.el.playbackRate=v}catch{}}if(AIV.src&&AIV.src.__buf){/* takes effect on next part */}paintPlayer();const l=SPDS.find(x=>x[0]===v);toast("Reading speed: "+(l?l[1]:v+"×"))}
+function setSpd(v){ls.set("spd",v);if(AIV.cur&&AIV.cur.restart){try{AIV.cur.restart(v)}catch(e){console.warn(e)}}if(AIV.el){try{AIV.el.playbackRate=v}catch{}}if(AIV.src&&AIV.src.__buf){/* takes effect on next part */}paintPlayer();const l=SPDS.find(x=>x[0]===v);toast("Reading speed: "+(l?l[1]:v+"×"))}
 function cycleSpd(){const i=SPDS.findIndex(x=>x[0]===spd());setSpd(SPDS[(i+SPDS.length-1)%SPDS.length][0])}
 function bufWav(buf){const d=buf.getChannelData(0),n=d.length,r=buf.sampleRate,a=new ArrayBuffer(44+n*2),v=new DataView(a);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
@@ -1236,7 +1236,16 @@ function stretchBuf(buf,rate){if(rate>=.99)return buf;let m=STRC.get(buf);if(m&&
     const st=ip+best;for(let k=0;k<N;k++)y[op+k]+=x[st+k]*w[k];prev=st;op+=H;ip+=hs}
   const out=new AudioBuffer({numberOfChannels:1,length:Math.min(op+N,outLen),sampleRate:sr});out.copyToChannel(y.subarray(0,out.length),0);
   if(!m){m=new Map();STRC.set(buf,m)}m.set(rate,out);return out}
-function aivPlay(buf){const r=spd();if(r>=.99)return aivPlayBuf(buf);let b=buf;try{b=stretchBuf(buf,r)}catch(e){console.warn("stretch",e)}return aivPlayBuf(b)}
+function aivPlay(buf){return new Promise(res=>{const c=MUS.ctx;c.resume&&c.resume();const g=c.createGain();g.gain.value=1.15;g.connect(c.destination);
+  const P={src:null,rate:1,t0:0,done:false};
+  const start=(rate,pos)=>{let b=buf;if(rate<.99){try{b=stretchBuf(buf,rate)}catch(e){b=buf;rate=1}}else rate=1;
+    const s=c.createBufferSource();s.buffer=b;s.connect(g);const off=Math.max(0,Math.min(b.duration-.05,pos/rate));P.src=s;P.rate=rate;P.t0=c.currentTime-off;
+    s.onended=()=>{if(P.src!==s||P.done)return;P.done=true;if(AIV.src===P.ctl)AIV.src=null;if(AIV.cur===P)AIV.cur=null;res()};
+    s.start(0,off);AIV.pos={ctx:c,t0:P.t0,dur:b.duration}};
+  P.ctl={stop(){if(P.done)return;P.done=true;const s=P.src;P.src=null;try{s&&s.stop()}catch{}if(AIV.cur===P)AIV.cur=null;res()}};
+  /* change speed mid-sentence: carry on from the same word at the new speed */
+  P.restart=rate=>{if(P.done||!P.src)return;const pos=(c.currentTime-P.t0)*P.rate;const s=P.src;P.src=null;try{s.stop()}catch{}start(rate,pos)};
+  AIV.src=P.ctl;AIV.cur=P;window.__aivRate=()=>P.done?null:[P.rate,+((c.currentTime-P.t0)*P.rate).toFixed(1)];start(spd(),0)})}
 async function aivSpeak(text,run,voice){const own=isOwnV(voice);
   let its,i=0;
   if(own){try{its=await ownParts(text,voice)}catch{return text}if(run!==speakRun)return "";if(!its.length||its.some(x=>!x.k))return text}
