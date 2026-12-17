@@ -655,6 +655,7 @@ body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px +
   <button class="big" id="rateTest" style="margin-top:6px;background:var(--card);color:var(--gold);border:1px solid var(--line)">Test the voice</button>
   <h3 class="setH">Music</h3>
   <div class="row"><label>Music style</label><select id="musStyleSel"><option value="acoustic">Acoustic guitar</option><option value="angels">Angels praising</option><option value="heavenly">Heavenly choir</option><option value="waves">Lapping waves only</option><option value="sleepy">Sleepy piano</option><option value="dreamy">Dreamy piano and guitar</option></select></div>
+  <div class="row"><label for="openChime">Angelic sound when the app opens</label><input type="checkbox" id="openChime" style="width:26px;height:26px;accent-color:var(--gold)"></div>
   <div class="row"><label for="wavesOn">Gentle waves</label><input type="checkbox" id="wavesOn" style="width:26px;height:26px;accent-color:var(--gold)"></div>
   <div class="row"><label for="musVol">Music volume</label><input type="range" id="musVol" min="0.02" max="0.5" step="0.02" style="width:55%;accent-color:var(--gold)"></div>
   <div class="row"><label for="musRead">Music with read aloud</label><input type="checkbox" id="musRead" style="width:26px;height:26px;accent-color:var(--gold)"></div>
@@ -1641,6 +1642,29 @@ function showStudy(o){PN={b:null,i:0,read:null};$("#pnTitle").textContent=o.chap
   const hear=()=>{if(speaking||PAUSE.on){stopSpeak();return}study=ls.get(`planAI.SEL.${o.key}`,"")||study;if(!study){toast("The study is still being written. Try again in a moment.");return}
     window.__fastStart=true;speakText((o.chapter?`A study of ${o.ref}. ... `:`${spokenRef(o.ref)}. ... ${o.text} ... The study. ... `)+sayClean(study))};
   PN.read=hear;$("#sdHear").onclick=hear}
+/* ===== a soft angelic chime for a couple of seconds when the app opens ===== */
+function angelChime(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;const c=new AC();if(c.state==="suspended"&&c.resume)c.resume().catch(()=>{});
+  const now=c.currentTime+.05,out=c.createGain();out.connect(c.destination);out.gain.setValueAtTime(.0001,now);
+  out.gain.exponentialRampToValueAtTime(.5,now+.45);out.gain.setValueAtTime(.5,now+1.9);out.gain.exponentialRampToValueAtTime(.0001,now+3.3);
+  /* gentle shimmer: a soft echo */
+  const dl=c.createDelay(1);dl.delayTime.value=.23;const fb=c.createGain();fb.gain.value=.35;const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3500;
+  dl.connect(fb);fb.connect(lp);lp.connect(dl);dl.connect(out);
+  /* choir pad: a warm D major chord, each note slightly detuned like many voices */
+  [293.66,369.99,440,587.33,739.99].forEach((f,i)=>{[-6,0,6].forEach(dt=>{const o=c.createOscillator(),g=c.createGain();o.type=i<2?"triangle":"sine";o.frequency.value=f;o.detune.value=dt+(Math.random()*4-2);
+    const v=c.createOscillator(),vg=c.createGain();v.frequency.value=5+Math.random();vg.gain.value=2.5;v.connect(vg);vg.connect(o.detune);
+    const pk=.06/(1+i*.3);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(pk,now+.6+i*.08);g.gain.setValueAtTime(pk,now+2);g.gain.exponentialRampToValueAtTime(.0001,now+3.3);
+    o.connect(g);g.connect(out);g.connect(dl);o.start(now);v.start(now);o.stop(now+3.3);v.stop(now+3.3)})});
+  /* sparkling bells rising over the top */
+  [1174.66,1479.98,1760,2349.32].forEach((f,i)=>{const t=now+.25+i*.22,o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;o2.type="sine";o2.frequency.value=f*2.01;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);
+    const g2=c.createGain();g2.gain.value=.25;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(out);g.connect(dl);o.start(t);o2.start(t);o.stop(t+1.5);o2.stop(t+1.5)});
+  setTimeout(()=>{try{c.close()}catch{}},4200);return c.state!=="suspended"}catch{return false}}
+(function(){if(ls.get("openChime",true)===false||sessionStorage.getItem("chimed"))return;sessionStorage.setItem("chimed","1");
+  const ok=angelChime();
+  /* phones that block sound until the first touch: play it on the first tap, if that's soon after opening */
+  if(!ok){const t0=Date.now();const once=()=>{document.removeEventListener("pointerdown",once,true);if(Date.now()-t0<8000)angelChime()};document.addEventListener("pointerdown",once,true)}})();
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="openChime")ls.set("openChime",e.target.checked)});
+setTimeout(()=>{const b=document.getElementById("openChime");if(b)b.checked=ls.get("openChime",true)!==false},500);
 const VOTD_SYS=`You are a warm, wise Bible teacher explaining one Bible verse in a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write a couple of rich paragraphs (about 300-420 words in 3 or 4 short paragraphs, no headings, no bullets, no tables): first what the verse means in its setting, then what God is saying to us through it and what the Bible as a whole means by it, then how to apply it to our lives today: how to live it out, find joy and peace in it, and take it to heart as a word from God for our souls. Speak warmly and personally to the reader. Never invent quotes from anyone.`;
 async function showVotdStudy(b,c,v,t,ref){PN={b:null,i:0,read:null};
   $("#pnTitle").textContent="Verse study";
