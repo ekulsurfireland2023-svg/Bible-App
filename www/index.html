@@ -1225,16 +1225,18 @@ function bufWav(buf){const d=buf.getChannelData(0),n=d.length,r=buf.sampleRate,a
   w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
   for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d[i]*1.1));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([a],{type:"audio/wav"})}
 function aivPlayBuf(buf){return new Promise(res=>{const c=MUS.ctx;c.resume&&c.resume();const s=c.createBufferSource();s.buffer=buf;const g=c.createGain();g.gain.value=1.15;s.connect(g);g.connect(c.destination);AIV.src=s;s.onended=()=>{if(AIV.src===s)AIV.src=null;res()};s.start();AIV.pos={ctx:c,t0:c.currentTime,dur:buf.duration}})}
-function aivPlay(buf){const r=spd();if(r>=.99)return aivPlayBuf(buf);
-  return new Promise(res=>{let url;try{url=URL.createObjectURL(bufWav(buf))}catch{return aivPlayBuf(buf).then(res)}
-    const el=new Audio(url);el.preservesPitch=true;el.webkitPreservesPitch=true;el.mozPreservesPitch=true;el.playbackRate=r;el.defaultPlaybackRate=r;
-    AIV.el=el;AIV.pos={el,dur:buf.duration};AIV.src={stop(){try{el.pause()}catch{}fin()}};let done=false;
-    const fin=()=>{if(done)return;done=true;if(AIV.el===el)AIV.el=null;if(AIV.src&&AIV.src.__el===el)AIV.src=null;try{URL.revokeObjectURL(url)}catch{}res()};AIV.src.__el=el;
-    el.onended=fin;el.onerror=()=>{if(done)return;done=true;AIV.el=null;AIV.src=null;aivPlayBuf(buf).then(res)};
-    const p=el.play();if(p&&p.catch)p.catch(()=>{if(done)return;done=true;AIV.el=null;AIV.src=null;aivPlayBuf(buf).then(res)});
-    let lastT=-1,still=0;const wd=setInterval(()=>{if(done){clearInterval(wd);return}if(PAUSE.on){still=0;return}const t=el.currentTime;if(t===lastT)still+=1;else{still=0;lastT=t}
-      if(still>=6){clearInterval(wd);if(t<0.2){done=true;try{el.pause()}catch{}AIV.el=null;AIV.src=null;aivPlayBuf(buf).then(res)}else{try{el.pause()}catch{}fin()}}
-      else if(el.duration&&isFinite(el.duration)&&t>=el.duration-0.05){clearInterval(wd);fin()}},1000)})}
+/* Slow speech down without changing the pitch (WSOLA time-stretch), so it works on every phone */
+const STRC=new WeakMap();
+function stretchBuf(buf,rate){if(rate>=.99)return buf;let m=STRC.get(buf);if(m&&m.has(rate))return m.get(rate);
+  const sr=buf.sampleRate,x=buf.getChannelData(0),N=Math.round(sr*.04)&~1,H=N>>1,hs=Math.round(H*rate),tol=Math.round(sr*.012);
+  const outLen=Math.ceil(x.length/rate)+N,y=new Float32Array(outLen),w=new Float32Array(N);for(let i=0;i<N;i++)w[i]=.5-.5*Math.cos(2*Math.PI*i/(N-1));
+  let ip=0,op=0,prev=0;for(let k=0;k<Math.min(N,x.length);k++)y[k]=x[k]*w[k];prev=0;op=H;ip=hs;
+  while(ip+N+tol<x.length&&op+N<outLen){/* find the offset near ip that best continues the last frame */
+    const ref=prev+H;let best=0,bv=-1e18;for(let d=-tol;d<=tol;d+=3){const st=ip+d;if(st<0)continue;let c=0;for(let k=0;k<H;k+=6)c+=x[st+k]*x[ref+k];if(c>bv){bv=c;best=d}}
+    const st=ip+best;for(let k=0;k<N;k++)y[op+k]+=x[st+k]*w[k];prev=st;op+=H;ip+=hs}
+  const out=new AudioBuffer({numberOfChannels:1,length:Math.min(op+N,outLen),sampleRate:sr});out.copyToChannel(y.subarray(0,out.length),0);
+  if(!m){m=new Map();STRC.set(buf,m)}m.set(rate,out);return out}
+function aivPlay(buf){const r=spd();if(r>=.99)return aivPlayBuf(buf);let b=buf;try{b=stretchBuf(buf,r)}catch(e){console.warn("stretch",e)}return aivPlayBuf(b)}
 async function aivSpeak(text,run,voice){const own=isOwnV(voice);
   let its,i=0;
   if(own){try{its=await ownParts(text,voice)}catch{return text}if(run!==speakRun)return "";if(!its.length||its.some(x=>!x.k))return text}
@@ -1242,7 +1244,7 @@ async function aivSpeak(text,run,voice){const own=isOwnV(voice);
     const first=chunks(text,320,120)[0]||"";const rest=text.slice(text.indexOf(first)+first.length).trim();its=[first,...(rest?chunks(rest,2400,380):[])].filter(Boolean).map(t=>({t}))}
   else its=chunks(text,2400,380).map(t=>({t}));window.__fastStart=false;
   const cs=its.map(x=>x.t),ps=[];
-  const get=j=>{if(!ps[j]){ps[j]=own?ownGet(its[j],voice):aivFetch(its[j].t,voice);ps[j].catch(()=>{})}return ps[j]};
+  const get=j=>{if(!ps[j]){ps[j]=(own?ownGet(its[j],voice):aivFetch(its[j].t,voice)).then(b=>{if(j>0){try{stretchBuf(b,spd())}catch{}}return b});ps[j].catch(()=>{})}return ps[j]};
   try{
     for(i=0;i<its.length;i++){for(let j=i;j<Math.min(its.length,i+(own?8:2));j++)get(j);
       const wt=i===0?setTimeout(()=>{if(run===speakRun)toast("Getting the voice ready…")},2500):0;
