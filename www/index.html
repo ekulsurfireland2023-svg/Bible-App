@@ -1236,16 +1236,24 @@ function stretchBuf(buf,rate){if(rate>=.99)return buf;let m=STRC.get(buf);if(m&&
     const st=ip+best;for(let k=0;k<N;k++)y[op+k]+=x[st+k]*w[k];prev=st;op+=H;ip+=hs}
   const out=new AudioBuffer({numberOfChannels:1,length:Math.min(op+N,outLen),sampleRate:sr});out.copyToChannel(y.subarray(0,out.length),0);
   if(!m){m=new Map();STRC.set(buf,m)}m.set(rate,out);return out}
+/* Plays the voice a few seconds at a time, so a speed change takes effect straight away */
 function aivPlay(buf){return new Promise(res=>{const c=MUS.ctx;c.resume&&c.resume();const g=c.createGain();g.gain.value=1.15;g.connect(c.destination);
-  const P={src:null,rate:1,t0:0,done:false};
-  const start=(rate,pos)=>{let b=buf;if(rate<.99){try{b=stretchBuf(buf,rate)}catch(e){b=buf;rate=1}}else rate=1;
-    const s=c.createBufferSource();s.buffer=b;s.connect(g);const off=Math.max(0,Math.min(b.duration-.05,pos/rate));P.src=s;P.rate=rate;P.t0=c.currentTime-off;
-    s.onended=()=>{if(P.src!==s||P.done)return;P.done=true;if(AIV.src===P.ctl)AIV.src=null;if(AIV.cur===P)AIV.cur=null;res()};
-    s.start(0,off);AIV.pos={ctx:c,t0:P.t0,dur:b.duration}};
-  P.ctl={stop(){if(P.done)return;P.done=true;const s=P.src;P.src=null;try{s&&s.stop()}catch{}if(AIV.cur===P)AIV.cur=null;res()}};
-  /* change speed mid-sentence: carry on from the same word at the new speed */
-  P.restart=rate=>{if(P.done||!P.src)return;const pos=(c.currentTime-P.t0)*P.rate;const s=P.src;P.src=null;try{s.stop()}catch{}start(rate,pos)};
-  AIV.src=P.ctl;AIV.cur=P;window.__aivRate=()=>P.done?null:[P.rate,+((c.currentTime-P.t0)*P.rate).toFixed(1)];start(spd(),0)})}
+  const x=buf.getChannelData(0),sr=buf.sampleRate,L=x.length,SEG=Math.round(sr*4),WIN=Math.round(sr*.02);
+  /* cut points at quiet moments roughly every 4 seconds */
+  const cuts=[0];for(let t=SEG;t<L-sr;t+=SEG){let best=t,bv=1e9;for(let q=Math.max(cuts[cuts.length-1]+sr,t-Math.round(sr*.8));q<Math.min(L-WIN,t+Math.round(sr*.8));q+=Math.round(sr*.005)){let e=0;for(let k=0;k<WIN;k+=4)e+=x[q+k]*x[q+k];if(e<bv){bv=e;best=q}}cuts.push(best)}cuts.push(L);
+  const P={done:false,rate:spd(),q:[],next:0,from:0,at:0,tm:0};
+  const piece=(a,b,rate)=>{const ab=new AudioBuffer({numberOfChannels:1,length:b-a,sampleRate:sr});ab.copyToChannel(x.subarray(a,b),0);return rate<.99?stretchBuf(ab,rate):ab};
+  const finish=()=>{if(P.done)return;P.done=true;clearInterval(P.tm);P.q.forEach(z=>{try{z.s.stop()}catch{}});P.q=[];if(AIV.src===P.ctl)AIV.src=null;if(AIV.cur===P)AIV.cur=null;res()};
+  const segAfter=a=>{let k=0;while(k<cuts.length-1&&cuts[k+1]<=a)k++;return k};
+  const schedule=()=>{if(P.done)return;const now=c.currentTime;P.q=P.q.filter(z=>z.end>now-.05);
+    while(P.from<L&&(P.at-now)<1.2){const k=segAfter(P.from),b=cuts[k+1]||L;const ab=piece(P.from,b,P.rate);const s=c.createBufferSource();s.buffer=ab;s.connect(g);
+      const when=Math.max(now+.02,P.at);s.start(when);P.q.push({s,start:when,end:when+ab.duration,a:P.from,b,rate:P.rate});P.at=when+ab.duration;P.from=b}
+    if(P.from>=L&&now>=P.at-.02)finish()};
+  const origPos=()=>{const now=c.currentTime;const z=P.q.find(z=>now>=z.start&&now<z.end)||P.q[0];if(!z)return P.from;return Math.min(z.b,z.a+Math.max(0,now-z.start)*z.rate*sr)};
+  P.ctl={stop(){finish()}};
+  P.restart=rate=>{if(P.done)return;const pos=Math.round(origPos());P.q.forEach(z=>{try{z.s.stop()}catch{}});P.q=[];P.rate=rate<.99?rate:1;P.from=pos;P.at=c.currentTime;schedule()};
+  AIV.src=P.ctl;AIV.cur=P;AIV.pos={fn:()=>origPos()/L};window.__aivRate=()=>P.done?null:[P.rate,+(origPos()/sr).toFixed(1)];
+  P.rate=P.rate<.99?P.rate:1;P.at=c.currentTime;schedule();P.tm=setInterval(schedule,200)})}
 async function aivSpeak(text,run,voice){const own=isOwnV(voice);
   let its,i=0;
   if(own){try{its=await ownParts(text,voice)}catch{return text}if(run!==speakRun)return "";if(!its.length||its.some(x=>!x.k))return text}
@@ -1253,7 +1261,7 @@ async function aivSpeak(text,run,voice){const own=isOwnV(voice);
     const first=chunks(text,320,120)[0]||"";const rest=text.slice(text.indexOf(first)+first.length).trim();its=[first,...(rest?chunks(rest,2400,380):[])].filter(Boolean).map(t=>({t}))}
   else its=chunks(text,2400,380).map(t=>({t}));window.__fastStart=false;
   const cs=its.map(x=>x.t),ps=[];
-  const get=j=>{if(!ps[j]){ps[j]=(own?ownGet(its[j],voice):aivFetch(its[j].t,voice)).then(b=>{if(j>0){try{stretchBuf(b,spd())}catch{}}return b});ps[j].catch(()=>{})}return ps[j]};
+  const get=j=>{if(!ps[j]){ps[j]=(own?ownGet(its[j],voice):aivFetch(its[j].t,voice));ps[j].catch(()=>{})}return ps[j]};
   try{
     for(i=0;i<its.length;i++){for(let j=i;j<Math.min(its.length,i+(own?8:2));j++)get(j);
       const wt=i===0?setTimeout(()=>{if(run===speakRun)toast("Getting the voice ready…")},2500):0;
@@ -1262,7 +1270,7 @@ async function aivSpeak(text,run,voice){const own=isOwnV(voice);
       await aivPlay(buf);if(run!==speakRun)return ""}
     return ""}
   catch(e){if(run!==speakRun)return "";if(e.quota)aivQuotaToast();else toast(NVOK?"Google voice unavailable right now, using your built-in voice":"Natural voice unavailable right now, using the phone voice");return cs.slice(i).join(" ")}}
-function aivProgress(){const ck=AIV.ck,p=AIV.pos;if(!ck||!p)return -1;let f=0;
+function aivProgress(){const ck=AIV.ck,p=AIV.pos;if(!ck||!p)return -1;let f=0;if(p.fn){f=Math.max(0,Math.min(1,p.fn()));let off=0;for(let k=0;k<ck.i;k++)off+=ck.cs[k].length+1;return off+f*ck.cs[ck.i].length}
   if(p.el){const d=p.el.duration&&isFinite(p.el.duration)?p.el.duration:p.dur/(p.el.playbackRate||1);f=d?p.el.currentTime/(p.el.duration&&isFinite(p.el.duration)?p.el.duration:p.dur):0}
   else f=(p.ctx.currentTime-p.t0)/p.dur;f=Math.max(0,Math.min(1,f));
   let off=0;for(let k=0;k<ck.i;k++)off+=ck.cs[k].length+1;return off+f*ck.cs[ck.i].length}
