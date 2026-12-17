@@ -40,6 +40,18 @@ public class NaturalVoicePlugin extends Plugin {
     private volatile int job = 0;
     private volatile AudioTrack track;
     private volatile boolean paused = false;
+    /* playback speed: changed instantly on the playing sound, pitch kept natural */
+    private volatile float playSpeed = 1.0f;
+
+    private void applySpeed(AudioTrack at) {
+        if (at == null || Build.VERSION.SDK_INT < 23) return;
+        try {
+            android.media.PlaybackParams pp = at.getPlaybackParams();
+            pp.setSpeed(playSpeed);
+            pp.setPitch(1.0f);
+            at.setPlaybackParams(pp);
+        } catch (Throwable ignored) { }
+    }
     private PluginCall current;
 
     /* British voices use the British pronunciation dictionary, American voices the American one */
@@ -172,6 +184,7 @@ public class NaturalVoicePlugin extends Plugin {
                         .build();
                 track = at;
                 paused = false;
+                applySpeed(at);
                 at.play();
                 while (my == job) {
                     float[] s = q.poll(200, java.util.concurrent.TimeUnit.MILLISECONDS);
@@ -273,9 +286,17 @@ public class NaturalVoicePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setSpeed(PluginCall call) {
+        float s = call.getFloat("speed", 1.0f);
+        playSpeed = Math.max(0.3f, Math.min(2.0f, s));
+        applySpeed(track);
+        call.resolve();
+    }
+
+    @PluginMethod
     public void version(PluginCall call) {
         JSObject r = new JSObject();
-        r.put("v", 4);
+        r.put("v", 5);
         call.resolve(r);
     }
 
