@@ -8,14 +8,14 @@ function ic(n,sz){return `<svg class="ic" viewBox="0 0 24 24" width="${sz||18}" 
 try{window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorUpdater&&window.Capacitor.Plugins.CapacitorUpdater.notifyAppReady()}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#15130f">
-<title>Bible</title>
+<title>The Surfer's Bible</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Bible">
+<meta name="apple-mobile-web-app-title" content="Surfer&#39;s Bible">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=Cinzel:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -586,6 +586,7 @@ body.bar-open #fab{display:none!important}
 #bar{grid-template-columns:repeat(4,1fr)!important;row-gap:4px!important}#bar button{min-height:56px}
 .cband .cbs{display:inline-flex;align-items:center;gap:5px}.cband .cbs .ic{margin:0;color:currentColor}
 body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px + env(safe-area-inset-bottom))}body:has(.rplayer.show) #main{padding-bottom:180px}
+.ssb{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;margin:0 0 10px}.ssh{display:flex;align-items:center;justify-content:space-between;gap:8px}.ssh b{font:650 19px Literata,Georgia,serif}.ssv{font:700 12px/1 Inter,sans-serif;letter-spacing:.06em;padding:6px 10px;border-radius:999px;color:#0b0f1a;background:var(--vc)}.ssz{font:600 22px/1.2 Literata,Georgia,serif;color:var(--gold);margin:8px 0 2px}.ssl{opacity:.85;font-size:14.5px}.ssg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.ssg span{font-size:13px;line-height:1.35}.ssg small{display:block;font:600 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -783,6 +784,8 @@ body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px +
 <script src="afternoon.js"></script>
 <script src="guide.js"></script>
 <script src="art.js"></script>
+<script src="surfscripture.js"></script>
+<script src="surfreport.js"></script>
 <script src="christmas.js"></script>
 <script src="truth.js"></script>
 <script src="gospel.js"></script>
@@ -1400,7 +1403,7 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   $("#cont").onclick=closeSheets;
   $("#surfCard").onclick=showHelp;
   $("#serCard").onclick=showSermons;
-  try{$("#skyBox").innerHTML=skyHTML()}catch{}$("#homeBody").insertAdjacentHTML("beforeend",`<button class="item" id="guideCard"><b>${ic("book")}How to use this app</b><p>Everything the app can do, from AI search on a verse to sleep stories</p></button>`);$("#guideCard").onclick=()=>showGuide();try{artDecorate($("#homeBody"))}catch{}markNew();$("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#yearCard").onclick=()=>yd.done?showYearDay(yd.i):showYear();$("#talkCard").onclick=talkStart;$("#wsCard").onclick=()=>showWeekSermon(0);$("#truthCard").onclick=()=>showTruth();$("#gospelCard").onclick=()=>showGospel();if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
+  try{$("#skyBox").innerHTML=skyHTML()}catch{}$("#mornCard").insertAdjacentHTML("afterend",`<button class="item" id="surfScripCard"><b>${ic("wave")}Surf and Scripture</b><p id="ssSub">Today&#39;s surf at Inch and Ballybrannigan, with a verse to match the sea</p></button>`);$("#surfScripCard").onclick=()=>showSurfScripture();surfReport().then(r=>{const e=$("#ssSub");if(e)e.textContent=ssCardText(r)}).catch(()=>{});$("#homeBody").insertAdjacentHTML("beforeend",`<button class="item" id="guideCard"><b>${ic("book")}How to use this app</b><p>Everything the app can do, from AI search on a verse to sleep stories</p></button>`);$("#guideCard").onclick=()=>showGuide();try{artDecorate($("#homeBody"))}catch{}markNew();$("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#yearCard").onclick=()=>yd.done?showYearDay(yd.i):showYear();$("#talkCard").onclick=talkStart;$("#wsCard").onclick=()=>showWeekSermon(0);$("#truthCard").onclick=()=>showTruth();$("#gospelCard").onclick=()=>showGospel();if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=dayNum(d);
@@ -1665,6 +1668,30 @@ function angelChime(){try{const AC=window.AudioContext||window.webkitAudioContex
   if(!ok){const t0=Date.now();const once=()=>{document.removeEventListener("pointerdown",once,true);if(Date.now()-t0<8000)angelChime()};document.addEventListener("pointerdown",once,true)}})();
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="openChime")ls.set("openChime",e.target.checked)});
 setTimeout(()=>{const b=document.getElementById("openChime");if(b)b.checked=ls.get("openChime",true)!==false},500);
+const SS_SYS=`You are a warm Christian writer and a surfer, writing a short morning reflection for a Bible app called The Surfer's Bible, from an evangelical, born-again perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). You are given today's surf conditions at Inch Beach and Ballybrannigan in East Cork, Ireland. Write about 220-300 words in 3 short paragraphs, no headings, no lists, no emojis: start with what the sea is doing today in vivid, honest surfer language; then talk about what surfers experience out there and how close it brings them to God and His creation (the power of the waves, waiting in the line-up, the peace, the awe, feeling small yet held); weave in one or two Bible verses with references; end with a short prayer for the day, for safety in the water and a heart that sees God in creation. Never invent quotes from real people.`;
+function ssCardText(r){const f=x=>`${x.name}: ${x.best.size.toLowerCase()}, ${x.best.v.call} ${x.best.score}/10`;return r.map(f).join(" · ")}
+function ssDay(){return new Date().toLocaleDateString("en-CA",{timeZone:"Europe/Dublin"})}
+async function showSurfScripture(){PN={b:null,i:0,read:null};$("#pnTitle").textContent="Surf and Scripture";
+  $("#pnBody").innerHTML=`<p class="note" style="margin:0 0 12px">Today's surf at your two beaches, from the Surf Report, with a verse and a reflection to match the sea.</p><div id="ssBeaches"><div class="skel"><i class="h"></i><i></i><i></i></div></div><div id="ssWord"></div>`;
+  openSheet("planSheet");$("#planSheet").scrollTop=0;
+  let r=null;try{r=await surfReport()}catch(e){try{const c=JSON.parse(localStorage.getItem("bible.surfLast")||"null");if(c)r=c.r}catch{}}
+  if(!r)$("#ssBeaches").innerHTML=`<p class="note">Couldn't get the surf just now. Check your internet and try again.</p>`;
+  else $("#ssBeaches").innerHTML=r.map(b=>`<div class="ssb"><div class="ssh"><b>${esc(b.name)}</b><span class="ssv" style="--vc:${b.best.v.color}">${b.best.v.call} · ${b.best.score}/10</span></div>
+    <div class="ssz">${esc(b.best.size)}</div><div class="ssl">${esc(b.best.v.label)}. ${esc(b.best.v.sentence)}</div>
+    <div class="ssg"><span><small>Waves</small>${b.best.h.toFixed(1)} m · ${Math.round(b.best.per||0)} s ${esc(b.best.swell)}</span><span><small>Wind</small>${Math.round(b.best.ws)} km/h ${esc(b.best.wind)} · ${esc(b.best.state)}</span><span><small>Best time ${b.when.toLowerCase()}</small>${esc(b.best.time)}</span></div></div>`).join("");
+  const mood=r?surfMood(r):"small",L=(window.SURFSCRIPT||{})[mood]||[],w=L[dayAbs(new Date())%(L.length||1)]||{v:"",t:"",p:[]};
+  $("#ssWord").innerHTML=`<h3 style="margin-top:20px">Today's word from the sea</h3>
+   <blockquote style="font:500 19px/1.6 Literata,Georgia,serif;margin:0 0 6px;padding:14px 16px;border-left:3px solid var(--gold);background:var(--card);border-radius:12px">${esc(w.t)}<div style="font:600 13px Inter,sans-serif;letter-spacing:.06em;color:var(--gold);margin-top:8px;text-transform:uppercase">${esc(w.v)}</div></blockquote>
+   <button class="big" id="ssHear" style="margin:10px 0 12px">${ic("spk",17)}Read it to me</button>
+   ${w.p.map(t=>`<p style="font-family:Literata,Georgia,serif;font-size:1.05em;line-height:1.75">${esc(t)}</p>`).join("")}
+   ${r?`<h3 style="margin-top:22px">A reflection for today's sea</h3><div id="ssAI"></div>`:""}`;
+  let ai="";const ak=ssDay()+"_"+mood;
+  if(r){const cond=r.map(b=>`${b.name}: ${b.best.size}, ${b.best.h.toFixed(1)} m at ${Math.round(b.best.per||0)} s from the ${b.best.swell}, wind ${Math.round(b.best.ws)} km/h ${b.best.wind} (${b.best.state}), rated ${b.best.score}/10 (${b.best.v.label})`).join("; ");
+    planAI("SURF",ak,`Today's surf (${r[0].when.toLowerCase()}): ${cond}. Write today's reflection.`,$("#ssAI"),x=>{ai=x},SS_SYS)}
+  const hear=()=>{if(speaking||PAUSE.on){stopSpeak();return}const rep=r?r.map(b=>`${b.name}: ${b.best.size}, ${b.best.v.label}, ${b.best.score} out of 10.`).join(" "):"";
+    const a=ls.get(`planAI.SURF.${ak}`,"")||ai;window.__fastStart=true;
+    speakText(`Surf and Scripture. ${rep} ... ${w.t} ${spokenRef(w.v)}. ... ${w.p.join(" ... ")}`+(a?" ... "+sayClean(a):""))};
+  PN.read=hear;$("#ssHear").onclick=hear}
 const VOTD_SYS=`You are a warm, wise Bible teacher explaining one Bible verse in a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write a couple of rich paragraphs (about 300-420 words in 3 or 4 short paragraphs, no headings, no bullets, no tables): first what the verse means in its setting, then what God is saying to us through it and what the Bible as a whole means by it, then how to apply it to our lives today: how to live it out, find joy and peace in it, and take it to heart as a word from God for our souls. Speak warmly and personally to the reader. Never invent quotes from anyone.`;
 async function showVotdStudy(b,c,v,t,ref){PN={b:null,i:0,read:null};
   $("#pnTitle").textContent="Verse study";

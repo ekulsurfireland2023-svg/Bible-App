@@ -47,6 +47,14 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+          python3 - <<'PY'
+          import re,pathlib
+          f=pathlib.Path("android/app/src/main/res/values/strings.xml")
+          t=f.read_text()
+          for k in ("app_name","title_activity_main"):
+              t=re.sub(r'<string name="%s">.*?</string>'%k,("<string name=\"%s\">Surfer"%k)+chr(92)+"'s Bible</string>",t)
+          f.write_text(t)
+          PY
           sed -i 's/compileSdkVersion = 34/compileSdkVersion = 35/; s/minSdkVersion = 22/minSdkVersion = 23/' android/variables.gradle
           echo "android.suppressUnsupportedCompileSdk=35" >> android/gradle.properties
           grep compileSdk android/variables.gradle

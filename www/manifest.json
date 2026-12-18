@@ -1,6 +1,6 @@
 {
-  "name": "Bible",
-  "short_name": "Bible",
+  "name": "The Surfer's Bible",
+  "short_name": "Surfer's Bible",
   "description": "Your Bible: read, listen, study and talk it through",
   "start_url": "./",
   "scope": "./",
