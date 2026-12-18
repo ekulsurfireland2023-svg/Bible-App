@@ -786,6 +786,7 @@ body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px +
 <script src="art.js"></script>
 <script src="surfscripture.js"></script>
 <script src="surfreport.js"></script>
+<script src="surfstories.js"></script>
 <script src="christmas.js"></script>
 <script src="truth.js"></script>
 <script src="gospel.js"></script>
@@ -1679,18 +1680,20 @@ async function showSurfScripture(){PN={b:null,i:0,read:null};$("#pnTitle").textC
   else $("#ssBeaches").innerHTML=r.map(b=>`<div class="ssb"><div class="ssh"><b>${esc(b.name)}</b><span class="ssv" style="--vc:${b.best.v.color}">${b.best.v.call} · ${b.best.score}/10</span></div>
     <div class="ssz">${esc(b.best.size)}</div><div class="ssl">${esc(b.best.v.label)}. ${esc(b.best.v.sentence)}</div>
     <div class="ssg"><span><small>Waves</small>${b.best.h.toFixed(1)} m · ${Math.round(b.best.per||0)} s ${esc(b.best.swell)}</span><span><small>Wind</small>${Math.round(b.best.ws)} km/h ${esc(b.best.wind)} · ${esc(b.best.state)}</span><span><small>Best time ${b.when.toLowerCase()}</small>${esc(b.best.time)}</span></div></div>`).join("");
-  const mood=r?surfMood(r):"small",L=(window.SURFSCRIPT||{})[mood]||[],w=L[dayAbs(new Date())%(L.length||1)]||{v:"",t:"",p:[]};
+  const mood=r?surfMood(r):"small",L=(window.SURFSCRIPT||{})[mood]||[],w=L[dayAbs(new Date())%(L.length||1)]||{v:"",t:"",p:[]};const SL=window.SURFSTORIES||[],st=SL[dayAbs(new Date())%(SL.length||1)]||{t:"",v:"",q:"",p:[]};
   $("#ssWord").innerHTML=`<h3 style="margin-top:20px">Today's word from the sea</h3>
    <blockquote style="font:500 19px/1.6 Literata,Georgia,serif;margin:0 0 6px;padding:14px 16px;border-left:3px solid var(--gold);background:var(--card);border-radius:12px">${esc(w.t)}<div style="font:600 13px Inter,sans-serif;letter-spacing:.06em;color:var(--gold);margin-top:8px;text-transform:uppercase">${esc(w.v)}</div></blockquote>
    <button class="big" id="ssHear" style="margin:10px 0 12px">${ic("spk",17)}Read it to me</button>
-   ${w.p.map(t=>`<p style="font-family:Literata,Georgia,serif;font-size:1.05em;line-height:1.75">${esc(t)}</p>`).join("")}
+   <h3 style="margin-top:18px">Today's surf story</h3><h2 style="font:650 23px/1.25 Literata,Georgia,serif;margin:0 0 8px">${esc(st.t)}</h2>
+   <p style="font:italic 500 1.02em/1.65 Literata,Georgia,serif;opacity:.9;margin:0 0 10px">"${esc(st.q)}" <span style="font:600 12px Inter,sans-serif;letter-spacing:.06em;color:var(--gold);text-transform:uppercase;font-style:normal">${esc(st.v)}</span></p>
+   ${st.p.map(t=>`<p style="font-family:Literata,Georgia,serif;font-size:1.05em;line-height:1.75">${esc(t)}</p>`).join("")}
    ${r?`<h3 style="margin-top:22px">A reflection for today's sea</h3><div id="ssAI"></div>`:""}`;
   let ai="";const ak=ssDay()+"_"+mood;
   if(r){const cond=r.map(b=>`${b.name}: ${b.best.size}, ${b.best.h.toFixed(1)} m at ${Math.round(b.best.per||0)} s from the ${b.best.swell}, wind ${Math.round(b.best.ws)} km/h ${b.best.wind} (${b.best.state}), rated ${b.best.score}/10 (${b.best.v.label})`).join("; ");
     planAI("SURF",ak,`Today's surf (${r[0].when.toLowerCase()}): ${cond}. Write today's reflection.`,$("#ssAI"),x=>{ai=x},SS_SYS)}
   const hear=()=>{if(speaking||PAUSE.on){stopSpeak();return}const rep=r?r.map(b=>`${b.name}: ${b.best.size}, ${b.best.v.label}, ${b.best.score} out of 10.`).join(" "):"";
     const a=ls.get(`planAI.SURF.${ak}`,"")||ai;window.__fastStart=true;
-    speakText(`Surf and Scripture. ${rep} ... ${w.t} ${spokenRef(w.v)}. ... ${w.p.join(" ... ")}`+(a?" ... "+sayClean(a):""))};
+    speakText(`Surf and Scripture. ${rep} ... ${w.t} ${spokenRef(w.v)}. ... Today's surf story. ${st.t}. ... ${st.q} ${spokenRef(st.v)}. ... ${st.p.join(" ... ")}`+(a?" ... "+sayClean(a):""))};
   PN.read=hear;$("#ssHear").onclick=hear}
 const VOTD_SYS=`You are a warm, wise Bible teacher explaining one Bible verse in a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write a couple of rich paragraphs (about 300-420 words in 3 or 4 short paragraphs, no headings, no bullets, no tables): first what the verse means in its setting, then what God is saying to us through it and what the Bible as a whole means by it, then how to apply it to our lives today: how to live it out, find joy and peace in it, and take it to heart as a word from God for our souls. Speak warmly and personally to the reader. Never invent quotes from anyone.`;
 async function showVotdStudy(b,c,v,t,ref){PN={b:null,i:0,read:null};
