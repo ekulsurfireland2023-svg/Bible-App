@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-const ICP={star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',cross:'<path d="M12 3v18M6.5 8.5h11"/>',dove:'<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.1-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M12 8.5v7M9 11h6"/>',play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',book:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/>',wave:'<path d="M2.5 15c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6 2-1.6 3-1.6M2.5 19.5c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6 2-1.6 3-1.6M5 11a7 7 0 0 1 14 0"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',spk:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',pen:'<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',first:'<path d="M6 5v14"/><path d="M18 6l-9 6 9 6z"/>',rew:'<path d="M11.5 6l-8 6 8 6z"/><path d="M20.5 6l-8 6 8 6z"/>',ffw:'<path d="M12.5 6l8 6-8 6z"/><path d="M3.5 6l8 6-8 6z"/>'};
+const ICP={star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',cross:'<path d="M12 3v18M6.5 8.5h11"/>',dove:'<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.1-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M12 8.5v7M9 11h6"/>',play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',book:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/>',wave:'<path d="M2.5 15c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6 2-1.6 3-1.6M2.5 19.5c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6 2-1.6 3-1.6M5 11a7 7 0 0 1 14 0"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',spk:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',pen:'<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',updown:'<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',first:'<path d="M6 5v14"/><path d="M18 6l-9 6 9 6z"/>',rew:'<path d="M11.5 6l-8 6 8 6z"/><path d="M20.5 6l-8 6 8 6z"/>',ffw:'<path d="M12.5 6l8 6-8 6z"/><path d="M3.5 6l8 6-8 6z"/>'};
 function ic(n,sz){return `<svg class="ic" viewBox="0 0 24 24" width="${sz||18}" height="${sz||18}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`}
 try{window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorUpdater&&window.Capacitor.Plugins.CapacitorUpdater.notifyAppReady()}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -587,6 +587,14 @@ body.bar-open #fab{display:none!important}
 .cband .cbs{display:inline-flex;align-items:center;gap:5px}.cband .cbs .ic{margin:0;color:currentColor}
 body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px + env(safe-area-inset-bottom))}body:has(.rplayer.show) #main{padding-bottom:180px}
 .ssb{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;margin:0 0 10px}.ssh{display:flex;align-items:center;justify-content:space-between;gap:8px}.ssh b{font:650 19px Literata,Georgia,serif}.ssv{font:700 12px/1 Inter,sans-serif;letter-spacing:.06em;padding:6px 10px;border-radius:999px;color:#0b0f1a;background:var(--vc)}.ssz{font:600 22px/1.2 Literata,Georgia,serif;color:var(--gold);margin:8px 0 2px}.ssl{opacity:.85;font-size:14.5px}.ssg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.ssg span{font-size:13px;line-height:1.35}.ssg small{display:block;font:600 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-bottom:2px}
+.arrbar{display:flex;gap:8px;justify-content:center;margin:14px 0 6px}.arrbar .lbtn{margin:0;display:inline-flex;align-items:center;gap:6px}.arrbar .ic{margin:0;color:currentColor}
+#homeBody.arranging .item{padding-right:150px!important;outline:1px dashed color-mix(in srgb,var(--gold) 55%,transparent);outline-offset:-1px}
+#homeBody.arranging .item:after{display:none}#homeBody.arranging .item p,#homeBody.arranging .item .newb{display:none}#homeBody.arranging .item{min-height:72px}
+.arrc{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:6px;z-index:2}
+.arrc i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--gold)}
+.arrc i .ic{margin:0;color:var(--gold)}
+.item.arrmoved{animation:arrpop .35s ease}@keyframes arrpop{0%{transform:scale(.97)}60%{transform:scale(1.02)}100%{transform:none}}
+
 </style>
 </head>
 <body>
@@ -787,6 +795,7 @@ body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px +
 <script src="surfscripture.js"></script>
 <script src="surfreport.js"></script>
 <script src="surfstories.js"></script>
+<script src="cross.js"></script>
 <script src="christmas.js"></script>
 <script src="truth.js"></script>
 <script src="gospel.js"></script>
@@ -1404,7 +1413,8 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   $("#cont").onclick=closeSheets;
   $("#surfCard").onclick=showHelp;
   $("#serCard").onclick=showSermons;
-  try{$("#skyBox").innerHTML=skyHTML()}catch{}$("#mornCard").insertAdjacentHTML("afterend",`<button class="item" id="surfScripCard"><b>${ic("wave")}Surf and Scripture</b><p id="ssSub">Today&#39;s surf at Inch and Ballybrannigan, with a verse to match the sea</p></button>`);$("#surfScripCard").onclick=()=>showSurfScripture();surfReport().then(r=>{const e=$("#ssSub");if(e)e.textContent=ssCardText(r)}).catch(()=>{});$("#homeBody").insertAdjacentHTML("beforeend",`<button class="item" id="guideCard"><b>${ic("book")}How to use this app</b><p>Everything the app can do, from AI search on a verse to sleep stories</p></button>`);$("#guideCard").onclick=()=>showGuide();try{artDecorate($("#homeBody"))}catch{}markNew();$("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#yearCard").onclick=()=>yd.done?showYearDay(yd.i):showYear();$("#talkCard").onclick=talkStart;$("#wsCard").onclick=()=>showWeekSermon(0);$("#truthCard").onclick=()=>showTruth();$("#gospelCard").onclick=()=>showGospel();if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
+  try{$("#skyBox").innerHTML=skyHTML()}catch{}$("#mornCard").insertAdjacentHTML("afterend",`<button class="item" id="surfScripCard"><b>${ic("wave")}Surf and Scripture</b><p id="ssSub">Today&#39;s surf at Inch and Ballybrannigan, with a verse to match the sea</p></button>`);$("#surfScripCard").onclick=()=>showSurfScripture();surfReport().then(r=>{const e=$("#ssSub");if(e)e.textContent=ssCardText(r)}).catch(()=>{});$("#homeBody").insertAdjacentHTML("beforeend",`<button class="item" id="guideCard"><b>${ic("book")}How to use this app</b><p>Everything the app can do, from AI search on a verse to sleep stories</p></button>`);$("#guideCard").onclick=()=>showGuide();{const t=$("#truthCard");if(t&&!$("#crossCard")){t.insertAdjacentHTML("beforebegin",`<button class="item" id="crossCard"><b>${ic("cross")}The Cross and the Empty Tomb</b><p>Jesus' death and resurrection: the whole story, why it was the only way, and what it means for you</p></button>`);$("#crossCard").onclick=()=>showCross()}}
+  applyHomeOrder();$("#homeBody").insertAdjacentHTML("beforeend",`<div class="arrbar"><button class="lbtn" id="arrBtn">${ic("updown",16)}Move sections</button></div>`);$("#arrBtn").onclick=()=>toggleArrange();try{artDecorate($("#homeBody"))}catch{}markNew();$("#sleepCard").onclick=showSleep;$("#mornCard").onclick=showMorning;$("#yearCard").onclick=()=>yd.done?showYearDay(yd.i):showYear();$("#talkCard").onclick=talkStart;$("#wsCard").onclick=()=>showWeekSermon(0);$("#truthCard").onclick=()=>showTruth();$("#gospelCard").onclick=()=>showGospel();if(!$("#xmasCard"))$("#homeBody").insertAdjacentHTML("beforeend",xcard);$("#xmasCard").onclick=()=>showXmas();$("#planCard").onclick=()=>{const a=ls.get("planActive","");a?showPlan(a):showPlans()};$("#surfCard").onclick=()=>showSurf();$("#dsCard").onclick=()=>showDS(ds.id);
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=dayNum(d);
@@ -1695,6 +1705,24 @@ async function showSurfScripture(){PN={b:null,i:0,read:null};$("#pnTitle").textC
     const a=ls.get(`planAI.SURF.${ak}`,"")||ai;window.__fastStart=true;
     speakText(`Surf and Scripture. ${rep} ... ${w.t} ${spokenRef(w.v)}. ... Today's surf story. ${st.t}. ... ${st.q} ${spokenRef(st.v)}. ... ${st.p.join(" ... ")}`+(a?" ... "+sayClean(a):""))};
   PN.read=hear;$("#ssHear").onclick=hear}
+/* ===== Today: move sections up and down ===== */
+function homeKeys(){const seen={};return [...$("#homeBody").children].filter(e=>e.classList&&e.classList.contains("item")).map(e=>{let k=e.id||(e.dataset.q?"q:"+e.dataset.q:"");seen[k]=(seen[k]||0)+1;if(seen[k]>1)k+="#"+seen[k];e.dataset.hk=k;return e})}
+function applyHomeOrder(){const els=homeKeys();const saved=ls.get("homeOrder",null);if(!Array.isArray(saved)||!els.length)return;
+  const by={};els.forEach(e=>by[e.dataset.hk]=e);const out=saved.filter(k=>by[k]).map(k=>by[k]);
+  els.forEach((e,i)=>{if(!saved.includes(e.dataset.hk))out.splice(Math.min(i,out.length),0,e)});
+  const box=$("#homeBody"),tail=[...box.children].filter(e=>!e.classList.contains("item"));out.forEach(e=>box.appendChild(e));tail.forEach(e=>box.appendChild(e))}
+function saveHomeOrder(){ls.set("homeOrder",homeKeys().map(e=>e.dataset.hk))}
+function toggleArrange(on){const box=$("#homeBody");const now=on!=null?on:!box.classList.contains("arranging");box.classList.toggle("arranging",now);
+  $$("#homeBody .arrc").forEach(x=>x.remove());const b=$("#arrBtn");if(b)b.innerHTML=now?`${ic("check",16)}Done`:`${ic("updown",16)}Move sections`;
+  let rs=$("#arrReset");if(now&&!rs){b.insertAdjacentHTML("afterend",`<button class="lbtn" id="arrReset">Reset order</button>`);$("#arrReset").onclick=()=>{ls.set("homeOrder",null);toggleArrange(false);try{showHome()}catch{location.reload()}}}else if(!now&&rs)rs.remove();
+  if(!now)return;homeKeys().forEach(e=>{e.insertAdjacentHTML("beforeend",`<span class="arrc"><i data-mv="top" title="Move to top">${ic("first",16)}</i><i data-mv="up" title="Move up">${ic("up",18)}</i><i data-mv="down" title="Move down">${ic("down",18)}</i></span>`)});
+  if(navigator.vibrate)try{navigator.vibrate(8)}catch{}}
+document.addEventListener("click",e=>{const box=$("#homeBody");if(!box||!box.classList.contains("arranging"))return;const it=e.target.closest&&e.target.closest("#homeBody .item");if(!it)return;
+  e.preventDefault();e.stopPropagation();const mv=e.target.closest("[data-mv]");if(!mv)return;const k=mv.dataset.mv;
+  if(k==="up"){let p=it.previousElementSibling;while(p&&!p.classList.contains("item"))p=p.previousElementSibling;if(p)box.insertBefore(it,p)}
+  else if(k==="down"){let n=it.nextElementSibling;while(n&&!n.classList.contains("item"))n=n.nextElementSibling;if(n)box.insertBefore(n,it)}
+  else if(k==="top"){const f=box.querySelector(".item");if(f&&f!==it)box.insertBefore(it,f)}
+  saveHomeOrder();it.classList.add("arrmoved");setTimeout(()=>it.classList.remove("arrmoved"),350);it.scrollIntoView({block:"nearest",behavior:"smooth"})},true);
 const VOTD_SYS=`You are a warm, wise Bible teacher explaining one Bible verse in a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write a couple of rich paragraphs (about 300-420 words in 3 or 4 short paragraphs, no headings, no bullets, no tables): first what the verse means in its setting, then what God is saying to us through it and what the Bible as a whole means by it, then how to apply it to our lives today: how to live it out, find joy and peace in it, and take it to heart as a word from God for our souls. Speak warmly and personally to the reader. Never invent quotes from anyone.`;
 async function showVotdStudy(b,c,v,t,ref){PN={b:null,i:0,read:null};
   $("#pnTitle").textContent="Verse study";
@@ -1793,6 +1821,7 @@ function sfSpeech(p){return `${p.h}. ${p.sub}. ... ${p.body.join(" ... ")} ... L
 let SFMUS="acoustic";
 function sfListen(text){if(speaking||PAUSE.on)stopSpeak();if(typeof SLP!=="undefined"&&SLP.on)endSleep(true);if(!MUS.on&&SFMUS!=="off"){const prev=ls.get("musStyle","dreamy");ls.set("musStyle",SFMUS);startMusic(true);ls.set("musStyle",prev);try{if(SFMUS==="acoustic"&&typeof wavesStart==="function"&&!WAVES)wavesStart()}catch{}}speakText(text)}
 function showSurf(go){showDev(window.SURFDEV,"sea","acoustic","What Billy Graham said about creation",go)}
+function showCross(go){showDev(window.CROSSDEV,"dawn","heavenly","What Billy Graham preached about the cross",go)}
 function showTruth(go){showDev(window.TRUTHDEV,"rays","heavenly","What Billy Graham preached about the truth",go)}
 function showGospel(go){showDev(window.GOSPELDEV,"dawn","heavenly","How Billy Graham shared the gospel",go);
   const h=$("#dyBody");h.insertAdjacentHTML("beforeend",`<div class="sfpart"><h3>Send the good news to a friend</h3><p>Share a short message about Jesus, or make a picture of John 3:16 to send.</p>
