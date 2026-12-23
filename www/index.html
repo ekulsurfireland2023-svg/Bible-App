@@ -2031,8 +2031,13 @@ const TOPICS=[
   v:["Mark 9:24","Hebrews 11:1","Romans 10:17","Matthew 17:20","Luke 17:5","John 20:29","2 Timothy 2:13","Hebrews 11:6","Psalm 13:5-6"]}];
 if(window.MORE_TOPICS)TOPICS.push(...window.MORE_TOPICS);
 const ICG={rel:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>',heart:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/>',life:'<path d="M4 20h16M6 20V10l6-5 6 5v10M10 20v-5h4v5"/>'};
+const CHAPGET={};
 async function getPassage(ref,tr){
   const key=`p.${tr}.${ref}`;const c=ls.get(key,null);if(c)return c;
+  /* fetch each chapter once and share it, so pages with many verses don't hit the Bible site's request limit */
+  const m=ref.match(/:(\d+)(?:-(\d+))?$/),loc=m&&refToLoc(ref);
+  if(loc&&loc.b&&loc.c){try{const ck=`${tr}.${loc.b}.${loc.c}`;const vs=ls.get("ch."+ck,null)||await(CHAPGET[ck]=CHAPGET[ck]||getChapter(loc.b,loc.c,tr).finally(()=>{delete CHAPGET[ck]}));
+    const lo=+m[1],hi=+(m[2]||m[1]),t=vs.filter(x=>+x[0]>=lo&&+x[0]<=hi).map(x=>x[1]).join(" ");if(t){ls.set(key,t);return t}}catch{}}
   const r=await fetch(`https://bible-api.com/${encodeURIComponent(ref)}?translation=${tr}`);if(!r.ok)throw new Error(r.status);
   const j=await r.json();const t=(j.verses||[]).map(x=>x.text.replace(/\s+/g," ").trim()).join(" ");if(!t)throw new Error("empty");ls.set(key,t);return t}
 function refToLoc(ref){const r=parseRef(ref.split("-")[0]);return r}
