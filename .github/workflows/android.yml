@@ -126,6 +126,13 @@ jobs:
           set -o pipefail
           ./gradlew assembleDebug --stacktrace 2>&1 | tee ../build.log | tail -60
           cp app/build/outputs/apk/debug/app-debug.apk ../Bible.apk
+          # smaller single-device copies (under 400 MB, easy to send): phone = 64-bit only, tablet = 32-bit only
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          for v in phone:armeabi-v7a tablet:arm64-v8a; do n=${v%%:*}; drop=${v##*:}
+            cp ../Bible.apk ../tmp-$n.apk && zip -q -d ../tmp-$n.apk "lib/$drop/*" "META-INF/*.SF" "META-INF/*.RSA" "META-INF/*.MF" || true
+            $BT/zipalign -f -p 4 ../tmp-$n.apk ../Bible-$n.apk
+            $BT/apksigner sign --ks ../signing/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android ../Bible-$n.apk
+            rm -f ../tmp-$n.apk; ls -la ../Bible-$n.apk; done
 
       - name: Package update for installed apps
         run: cd www && zip -r ../web.zip .
@@ -138,6 +145,8 @@ jobs:
           body: Tap Bible.apk below to download and install on your Android phone.
           files: |
             Bible.apk
+            Bible-phone.apk
+            Bible-tablet.apk
             web.zip
           make_latest: true
 
