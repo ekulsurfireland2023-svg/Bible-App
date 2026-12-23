@@ -27,6 +27,7 @@ jobs:
           B=$(python3 -c "import json;print(json.load(open('update/version.json'))['build'])")
           sed -i "s/__BUILD__/$B/" www/index.html
           cp update/version.json www/version.json
+          cp -r media www/media  # videos stream from the website, so they never bloat the app or its updates
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
