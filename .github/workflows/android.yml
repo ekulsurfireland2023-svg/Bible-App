@@ -115,6 +115,38 @@ jobs:
           EOF
           grep -n "sherpa\|abiFilters\|noCompress\|kotlin-stdlib" android/app/build.gradle
 
+      - name: Make the voice model smaller (8-bit), keeping the full model if the check fails
+        continue-on-error: true
+        run: |
+          set -e
+          pip install -q onnx onnxruntime numpy
+          A=android/app/src/main/assets/kokoro-multi-lang-v1_0
+          python3 - <<'EOF'
+          import numpy as np, onnxruntime as ort, shutil, os
+          from onnxruntime.quantization import quantize_dynamic, QuantType
+          A='android/app/src/main/assets/kokoro-multi-lang-v1_0/'
+          quantize_dynamic(A+'model.onnx','/tmp/model.int8.onnx',weight_type=QuantType.QUInt8,op_types_to_quantize=['MatMul'])
+          vb=np.fromfile(A+'voices.bin',dtype=np.float32).reshape(-1,510,256)
+          tok={}
+          for l in open(A+'tokens.txt',encoding='utf8'):
+              l=l.rstrip('\n'); i=int(l.split(' ')[-1]); tok[l[:-len(str(i))-1]]=i
+          ph="h ə l ˈ Q   w ˈ ɜ ː l d ,   ð ɪ s   ɪ z   ð ə   s ˈ ɜ ː f ə z   b ˈ I b ᵊ l .".split(' ')
+          ids=[tok.get(c if c else ' ',16) for c in ph]
+          def run(m):
+              s=ort.InferenceSession(m)
+              return s.run(None,{'tokens':np.array([[0]+ids+[0]],dtype=np.int64),'style':vb[26,len(ids)][None,:],'speed':np.array([1.0],dtype=np.float32)})[0].reshape(-1)
+          a=run(A+'model.onnx'); b=run('/tmp/model.int8.onnx')
+          def env(x):
+              n=len(x)//480; return np.array([np.sqrt((x[i*480:(i+1)*480]**2).mean()) for i in range(n)])
+          ea,eb=env(a),env(b); n=min(len(ea),len(eb))
+          c=np.corrcoef(ea[:n],eb[:n])[0,1]; r=len(b)/len(a)
+          print('fp32',len(a),'int8',len(b),'envelope match',c,'length ratio',r, 'int8 size',os.path.getsize('/tmp/model.int8.onnx'))
+          if c>0.8 and 0.85<r<1.15 and np.isfinite(b).all() and np.abs(b).max()>0.05:
+              shutil.move('/tmp/model.int8.onnx',A+'model.onnx'); print('USING 8-BIT MODEL')
+          else: print('KEEPING FULL MODEL')
+          EOF
+          ls -la $A
+
       - name: App icon
         continue-on-error: true
         run: npx capacitor-assets generate --android --iconBackgroundColor '#070a18' --splashBackgroundColor '#070a18' --splashBackgroundColorDark '#070a18'
