@@ -587,6 +587,7 @@ body.bar-open #fab{display:none!important}
 .cband .cbs{display:inline-flex;align-items:center;gap:5px}.cband .cbs .ic{margin:0;color:currentColor}
 body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px + env(safe-area-inset-bottom))}body:has(.rplayer.show) #main{padding-bottom:180px}
 .ssb{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;margin:0 0 10px}.ssh{display:flex;align-items:center;justify-content:space-between;gap:8px}.ssh b{font:650 19px Literata,Georgia,serif}.ssv{font:700 12px/1 Inter,sans-serif;letter-spacing:.06em;padding:6px 10px;border-radius:999px;color:#0b0f1a;background:var(--vc)}.ssz{font:600 22px/1.2 Literata,Georgia,serif;color:var(--gold);margin:8px 0 2px}.ssl{opacity:.85;font-size:14.5px}.ssg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.ssg span{font-size:13px;line-height:1.35}.ssg small{display:block;font:600 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-bottom:2px}
+#xvBox{margin:14px 0 18px}#xvBox>small{display:block;color:var(--acc);font:600 13px Inter,sans-serif;margin:0 2px 8px}#xvBox .xvcap{margin:8px 2px 0;font-size:14px;opacity:.8;line-height:1.45}
 #heavenBox{margin:0 0 18px}#heavenBox>small{display:block;color:var(--acc);font:600 13px Inter,sans-serif;margin:0 2px 8px}#heavenBox .item{margin-bottom:0}.player video{position:absolute;inset:0;width:100%;height:100%;background:#000}.hvctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.hvctl .lbtn{margin:0;opacity:.75}.hvctl .lbtn.on{opacity:1;background:color-mix(in srgb,var(--gold) 24%,transparent)}
 .arrbar{display:flex;gap:8px;justify-content:center;margin:14px 0 6px}.arrbar .lbtn{margin:0;display:inline-flex;align-items:center;gap:6px}.arrbar .ic{margin:0;color:currentColor}
 #homeBody.arranging .item{padding-right:150px!important;outline:1px dashed color-mix(in srgb,var(--gold) 55%,transparent);outline-offset:-1px}
@@ -801,6 +802,7 @@ body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px +
 <script src="surfstories.js"></script>
 <script src="cross.js"></script>
 <script src="christmasdays.js"></script>
+<script src="xmas-video.js"></script>
 <script src="christmas.js"></script>
 <script src="truth.js"></script>
 <script src="heaven.js"></script>
@@ -1316,7 +1318,7 @@ function paintPlayer(){const sl=typeof SLP!=="undefined"&&SLP.on;const p=$("#pla
   const b=$("#plPause");if(b)b.textContent=PAUSE.on?"Play":"Pause";const sb=$("#plSpd");if(sb)sb.textContent=spdLabel();const t=$("#plTxt");if(t)t.textContent=PAUSE.on?"Paused":"Reading aloud";
   const sp=$("#slPause");if(sp)sp.textContent=PAUSE.on?"Play":"Pause"}
 function stopSpeak(){speakRun++;try{kokCut()}catch{}try{nvFollowEnd()}catch{}{const N=NVP();if(N){try{N.stop()}catch{}}}speaking=false;if(PAUSE.on){PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}try{speechSynthesis.resume()}catch{}}setSpeakIcon(false);if(AIV.src){try{AIV.src.stop()}catch{}AIV.src=null}if(MUS.auto)stopMusic();const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
-async function speakText(text){if(window.hvPause)hvPause();
+async function speakText(text){if(window.hvPause)hvPause();if(window.xvPause)xvPause();
   const run=++speakRun;speaking=true;if(PAUSE.on){PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}}setSpeakIcon(true);
   if(ls.get("musRead",true)&&!MUS.on&&!(typeof SLP!=="undefined"&&SLP.on))startMusic(true);
   const T=ttsNative();let nv=aiVoice();
@@ -1425,7 +1427,7 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=dayNum(d);
   const [b,cv]=((window.xmasVotd&&xmasVotd(d))||VOTD[day%VOTD.length]).split(" "),[c,v]=cv.split(":").map(Number);
-  try{const x=window.xmasDay&&xmasDay(d),old=$("#xdCard");if(old)old.remove();if(x){$("#votd").insertAdjacentHTML("afterend",`<button class="item xdcard" id="xdCard"><b>${ic("star")}${esc(x.label)} · ${esc(x.title)}</b><p>Scriptures, a reading and a Bible study for ${esc(x.label)}</p></button>`);$("#xdCard").onclick=()=>showXmasDay()}}catch(e){console.warn(e)}
+  try{const x=window.xmasDay&&xmasDay(d),old=$("#xdCard");if(old)old.remove();if(x){$("#votd").insertAdjacentHTML("afterend",`<button class="item xdcard" id="xdCard"><b>${ic("star")}${esc(x.label)} · ${esc(x.title)}</b><p>Scriptures, a reading and a Bible study for ${esc(x.label)}</p></button>`);$("#xdCard").onclick=()=>showXmasDay()}if(window.xvMount)xvMount()}catch(e){console.warn(e)}
   const box=$("#votd p");
   try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;const ref=`${bk(b)[1]} ${c}:${v}`;$("#votd small").textContent=`Verse of the day · ${ref}`;$("#vRead").onclick=()=>{closeSheets();load(b,c,v)};$("#vShare").onclick=()=>shareVotd(t,ref);$("#vStudy").onclick=()=>showVotdStudy(b,c,v,t,ref);$("#vImg").onclick=()=>openMaker(t,ref,true);votdScene=sceneFor(t,day);await votdPhotoImg();drawVotdBg()}
   catch{box.textContent="Connect to the internet to see today's verse."}
