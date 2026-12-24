@@ -1,0 +1,37 @@
+name: Record film narration (Google voice)
+
+on:
+  push:
+    branches: [main]
+    paths: ['tools/film/**', '.github/workflows/film-voice.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '41 * * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: film-voice
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open the film-audio branch
+        run: |
+          git fetch -q origin film-audio && git worktree add -q fa origin/film-audio || { git worktree add -q --detach fa && (cd fa && git checkout -q --orphan film-audio && git rm -rqf . || true); }
+      - name: Record with the Gemini voice
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          [ -z "$GEMINI_API_KEY" ] && { echo "Add the GEMINI_API_KEY secret first."; exit 0; }
+          python3 tools/film/gemini_voice.py tools/film/christmas.json fa/christmas
+      - name: Save the recordings
+        run: |
+          cd fa; git add -A; git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Christmas film narration (Google voice)"
+          git push -q origin HEAD:film-audio
