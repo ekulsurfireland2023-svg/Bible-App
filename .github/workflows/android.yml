@@ -125,7 +125,7 @@ jobs:
           import numpy as np, onnxruntime as ort, shutil, os
           from onnxruntime.quantization import quantize_dynamic, QuantType
           A='android/app/src/main/assets/kokoro-multi-lang-v1_0/'
-          quantize_dynamic(A+'model.onnx','/tmp/model.int8.onnx',weight_type=QuantType.QUInt8,op_types_to_quantize=['MatMul'])
+          quantize_dynamic(A+'model.onnx','/tmp/model.int8.onnx',weight_type=QuantType.QUInt8,op_types_to_quantize=['MatMul','Conv','Gemm'])
           vb=np.fromfile(A+'voices.bin',dtype=np.float32).reshape(-1,510,256)
           tok={}
           for l in open(A+'tokens.txt',encoding='utf8'):
