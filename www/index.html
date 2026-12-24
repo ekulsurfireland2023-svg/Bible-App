@@ -1366,7 +1366,7 @@ $("#castBg").onclick=e=>{if(e.target.id==="castBg")closeCast()};
 $("#castTest").onclick=()=>{closeCast();if(speaking||PAUSE.on)stopSpeak();if(!MUS.on){startMusic(true)}speakText("Peace be with you. If you can hear this on your speaker, you're all set.")};
 $("#plStop").onclick=()=>{stopSpeak();toast("Stopped")};
 /* sheets */
-function openSheet(id){if(window.hvSheet)hvSheet(id);document.body.classList.toggle("any-sheet",!!id);document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={planSheet:"home",daySheet:"home",booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons",setSheet:"settings"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
+function openSheet(id){if(window.hvSheet)hvSheet(id);if(window.xvPause)xvPause();document.body.classList.toggle("any-sheet",!!id);document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={planSheet:"home",daySheet:"home",booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons",setSheet:"settings"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function closeSheets(){openSheet(null)}
 $$("[data-close]").forEach(b=>b.onclick=closeSheets);
 $$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome();if(t==="help")showHelp();if(t==="sermons")showSermons();if(t==="settings"){if($("#setSheet").classList.contains("open"))closeSheets();else $("#aaBtn").click()}});
@@ -1427,7 +1427,7 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=dayNum(d);
   const [b,cv]=((window.xmasVotd&&xmasVotd(d))||VOTD[day%VOTD.length]).split(" "),[c,v]=cv.split(":").map(Number);
-  try{const x=window.xmasDay&&xmasDay(d),old=$("#xdCard");if(old)old.remove();if(x){$("#votd").insertAdjacentHTML("afterend",`<button class="item xdcard" id="xdCard"><b>${ic("star")}${esc(x.label)} · ${esc(x.title)}</b><p>Scriptures, a reading and a Bible study for ${esc(x.label)}</p></button>`);$("#xdCard").onclick=()=>showXmasDay()}if(window.xvMount)xvMount()}catch(e){console.warn(e)}
+  try{const x=window.xmasDay&&xmasDay(d),old=$("#xdCard");if(old)old.remove();if(x){$("#votd").insertAdjacentHTML("afterend",`<button class="item xdcard" id="xdCard"><b>${ic("star")}${esc(x.label)} · ${esc(x.title)}</b><p>The Christmas film, scriptures, a reading and a Bible study for ${esc(x.label)}</p></button>`);$("#xdCard").onclick=()=>showXmasDay()}if(window.xvMount)xvMount()}catch(e){console.warn(e)}
   const box=$("#votd p");
   try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;const ref=`${bk(b)[1]} ${c}:${v}`;$("#votd small").textContent=`Verse of the day · ${ref}`;$("#vRead").onclick=()=>{closeSheets();load(b,c,v)};$("#vShare").onclick=()=>shareVotd(t,ref);$("#vStudy").onclick=()=>showVotdStudy(b,c,v,t,ref);$("#vImg").onclick=()=>openMaker(t,ref,true);votdScene=sceneFor(t,day);await votdPhotoImg();drawVotdBg()}
   catch{box.textContent="Connect to the internet to see today's verse."}
@@ -1733,14 +1733,14 @@ document.addEventListener("click",e=>{const box=$("#homeBody");if(!box||!box.cla
   else if(k==="top"){const f=box.querySelector(".item");if(f&&f!==it)box.insertBefore(it,f)}
   saveHomeOrder();it.classList.add("arrmoved");setTimeout(()=>it.classList.remove("arrmoved"),350);it.scrollIntoView({block:"nearest",behavior:"smooth"})},true);
 function showXmasDay(){const x=window.xmasDay&&xmasDay();if(!x)return;PN={b:null,i:0,read:null};$("#pnTitle").textContent=x.label;
-  $("#pnBody").innerHTML=`<span class="chip">${esc(x.label)}</span><h2 class="t" style="font:650 27px/1.2 Literata,Georgia,serif;margin:2px 0 12px">${esc(x.title)}</h2>
+  $("#pnBody").innerHTML=`<span class="chip">${esc(x.label)}</span><h2 class="t" style="font:650 27px/1.2 Literata,Georgia,serif;margin:2px 0 12px">${esc(x.title)}</h2>${window.xvHTML?xvHTML():""}
   <blockquote style="font:500 20px/1.6 Literata,Georgia,serif;margin:0 0 6px;padding:16px 18px;border-left:3px solid var(--gold);background:var(--card);border-radius:12px">${esc(x.verse)}<div style="font:600 13px Inter,sans-serif;letter-spacing:.06em;color:var(--gold);margin-top:8px;text-transform:uppercase">${esc(x.refTxt)}</div></blockquote>
   <button class="big" id="xdHear" style="margin:12px 0 14px">${ic("spk",17)}Read it to me</button>
   ${x.p.map(t=>`<p style="font-family:Literata,Georgia,serif;font-size:1.06em;line-height:1.75">${esc(t)}</p>`).join("")}
   <h3 style="margin-top:22px">Scriptures for ${esc(x.label)}</h3><div class="xdrefs" style="display:flex;flex-wrap:wrap;gap:8px">${x.refs.map(r=>`<button class="lbtn" data-xr="${esc(r)}" style="margin:0">${esc(r)}</button>`).join("")}</div>
   <h3 style="margin-top:24px">Bible study: ${esc(x.refTxt)}</h3><div class="xds">${x.study.map(([h,t])=>`<h4>${esc(h)}</h4><p style="font-family:Literata,Georgia,serif;line-height:1.75">${esc(t)}</p>`).join("")}</div>
   <h3 style="margin-top:22px">A prayer</h3><p style="font:italic 500 1.05em/1.75 Literata,Georgia,serif">${esc(x.pray)}</p>`;
-  openSheet("planSheet");$("#planSheet").scrollTop=0;
+  openSheet("planSheet");$("#planSheet").scrollTop=0;if(window.xvWire)xvWire($("#pnBody"));
   $$("#pnBody [data-xr]").forEach(b=>b.onclick=()=>{try{findVerse(b.dataset.xr)}catch{openAI("Show me "+b.dataset.xr)}});
   const hear=()=>{if(speaking||PAUSE.on){stopSpeak();return}window.__fastStart=true;speakText(`${x.label}. ${x.title}. ... ${x.verse} ${spokenRef(x.refTxt)}. ... ${x.p.join(" ... ")} ... A Bible study. ... ${x.study.map(([h,t])=>h+". "+t).join(" ... ")} ... Let's pray. ${x.pray}`)};
   PN.read=hear;$("#xdHear").onclick=hear}
