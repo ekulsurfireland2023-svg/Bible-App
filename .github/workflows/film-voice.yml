@@ -29,7 +29,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           [ -z "$GEMINI_API_KEY" ] && { echo "Add the GEMINI_API_KEY secret first."; exit 0; }
-          python3 tools/film/gemini_voice.py tools/film/christmas.json fa/christmas
+          pip install -q numpy; python3 tools/film/gemini_voice.py tools/film/christmas.json fa/christmas
       - name: Save the recordings
         run: |
           cd fa; git add -A; git diff --cached --quiet && exit 0
