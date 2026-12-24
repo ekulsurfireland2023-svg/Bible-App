@@ -596,6 +596,8 @@ body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px +
 .arrc i .ic{margin:0;color:var(--gold)}
 .item.arrmoved{animation:arrpop .35s ease}@keyframes arrpop{0%{transform:scale(.97)}60%{transform:scale(1.02)}100%{transform:none}}
 
+.xdcard{display:block;width:100%;margin:12px 0 4px;background:linear-gradient(135deg,rgba(201,151,63,.22),rgba(120,30,40,.25))!important;border:1px solid rgba(232,194,122,.45)!important}.xdcard b{color:var(--gold)}
+.xds h4{font:650 18px Literata,Georgia,serif;margin:18px 0 6px;color:var(--gold)}
 </style>
 </head>
 <body>
@@ -798,6 +800,7 @@ body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px +
 <script src="surfreport.js"></script>
 <script src="surfstories.js"></script>
 <script src="cross.js"></script>
+<script src="christmasdays.js"></script>
 <script src="christmas.js"></script>
 <script src="truth.js"></script>
 <script src="heaven.js"></script>
@@ -1421,7 +1424,8 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   $$("#homeBody [data-q]").forEach(x=>x.onclick=()=>{const[b,c]=x.dataset.q.split(" ");closeSheets();load(b,+c)});
   openSheet("homeSheet");drawVotdBg();
   const d=new Date(),day=dayNum(d);
-  const [b,cv]=VOTD[day%VOTD.length].split(" "),[c,v]=cv.split(":").map(Number);
+  const [b,cv]=((window.xmasVotd&&xmasVotd(d))||VOTD[day%VOTD.length]).split(" "),[c,v]=cv.split(":").map(Number);
+  try{const x=window.xmasDay&&xmasDay(d),old=$("#xdCard");if(old)old.remove();if(x){$("#votd").insertAdjacentHTML("afterend",`<button class="item xdcard" id="xdCard"><b>${ic("star")}${esc(x.label)} · ${esc(x.title)}</b><p>Scriptures, a reading and a Bible study for ${esc(x.label)}</p></button>`);$("#xdCard").onclick=()=>showXmasDay()}}catch(e){console.warn(e)}
   const box=$("#votd p");
   try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;const ref=`${bk(b)[1]} ${c}:${v}`;$("#votd small").textContent=`Verse of the day · ${ref}`;$("#vRead").onclick=()=>{closeSheets();load(b,c,v)};$("#vShare").onclick=()=>shareVotd(t,ref);$("#vStudy").onclick=()=>showVotdStudy(b,c,v,t,ref);$("#vImg").onclick=()=>openMaker(t,ref,true);votdScene=sceneFor(t,day);await votdPhotoImg();drawVotdBg()}
   catch{box.textContent="Connect to the internet to see today's verse."}
@@ -1726,6 +1730,18 @@ document.addEventListener("click",e=>{const box=$("#homeBody");if(!box||!box.cla
   else if(k==="down"){let n=it.nextElementSibling;while(n&&!n.classList.contains("item"))n=n.nextElementSibling;if(n)box.insertBefore(n,it)}
   else if(k==="top"){const f=box.querySelector(".item");if(f&&f!==it)box.insertBefore(it,f)}
   saveHomeOrder();it.classList.add("arrmoved");setTimeout(()=>it.classList.remove("arrmoved"),350);it.scrollIntoView({block:"nearest",behavior:"smooth"})},true);
+function showXmasDay(){const x=window.xmasDay&&xmasDay();if(!x)return;PN={b:null,i:0,read:null};$("#pnTitle").textContent=x.label;
+  $("#pnBody").innerHTML=`<span class="chip">${esc(x.label)}</span><h2 class="t" style="font:650 27px/1.2 Literata,Georgia,serif;margin:2px 0 12px">${esc(x.title)}</h2>
+  <blockquote style="font:500 20px/1.6 Literata,Georgia,serif;margin:0 0 6px;padding:16px 18px;border-left:3px solid var(--gold);background:var(--card);border-radius:12px">${esc(x.verse)}<div style="font:600 13px Inter,sans-serif;letter-spacing:.06em;color:var(--gold);margin-top:8px;text-transform:uppercase">${esc(x.refTxt)}</div></blockquote>
+  <button class="big" id="xdHear" style="margin:12px 0 14px">${ic("spk",17)}Read it to me</button>
+  ${x.p.map(t=>`<p style="font-family:Literata,Georgia,serif;font-size:1.06em;line-height:1.75">${esc(t)}</p>`).join("")}
+  <h3 style="margin-top:22px">Scriptures for ${esc(x.label)}</h3><div class="xdrefs" style="display:flex;flex-wrap:wrap;gap:8px">${x.refs.map(r=>`<button class="lbtn" data-xr="${esc(r)}" style="margin:0">${esc(r)}</button>`).join("")}</div>
+  <h3 style="margin-top:24px">Bible study: ${esc(x.refTxt)}</h3><div class="xds">${x.study.map(([h,t])=>`<h4>${esc(h)}</h4><p style="font-family:Literata,Georgia,serif;line-height:1.75">${esc(t)}</p>`).join("")}</div>
+  <h3 style="margin-top:22px">A prayer</h3><p style="font:italic 500 1.05em/1.75 Literata,Georgia,serif">${esc(x.pray)}</p>`;
+  openSheet("planSheet");$("#planSheet").scrollTop=0;
+  $$("#pnBody [data-xr]").forEach(b=>b.onclick=()=>{try{findVerse(b.dataset.xr)}catch{openAI("Show me "+b.dataset.xr)}});
+  const hear=()=>{if(speaking||PAUSE.on){stopSpeak();return}window.__fastStart=true;speakText(`${x.label}. ${x.title}. ... ${x.verse} ${spokenRef(x.refTxt)}. ... ${x.p.join(" ... ")} ... A Bible study. ... ${x.study.map(([h,t])=>h+". "+t).join(" ... ")} ... Let's pray. ${x.pray}`)};
+  PN.read=hear;$("#xdHear").onclick=hear}
 const VOTD_SYS=`You are a warm, wise Bible teacher explaining one Bible verse in a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write a couple of rich paragraphs (about 300-420 words in 3 or 4 short paragraphs, no headings, no bullets, no tables): first what the verse means in its setting, then what God is saying to us through it and what the Bible as a whole means by it, then how to apply it to our lives today: how to live it out, find joy and peace in it, and take it to heart as a word from God for our souls. Speak warmly and personally to the reader. Never invent quotes from anyone.`;
 async function showVotdStudy(b,c,v,t,ref){PN={b:null,i:0,read:null};
   $("#pnTitle").textContent="Verse study";
