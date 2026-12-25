@@ -1,0 +1,24 @@
+name: Transcribe film narration
+
+on:
+  push:
+    branches: [main]
+    paths: ['tools/film/transcribe.py', '.github/workflows/transcribe.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  transcribe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch -q origin film-audio && git worktree add -q fa origin/film-audio
+      - name: Transcribe
+        run: |
+          [ -f fa/heaven/transcript.json ] && { echo already done; exit 0; }
+          pip install -q faster-whisper
+          python3 tools/film/transcribe.py fa/heaven/vocals.flac fa/heaven/transcript.json
+          cd fa && git add -A && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "John's Vision transcript" && git push -q origin HEAD:film-audio
