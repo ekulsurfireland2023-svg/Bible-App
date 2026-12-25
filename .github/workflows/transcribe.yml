@@ -22,6 +22,6 @@ jobs:
       - name: Transcribe
         run: |
           [ -f fa/heaven/transcript.json ] && { echo already done; exit 0; }
-          pip install -q faster-whisper
+          pip install -q faster-whisper soundfile
           python3 tools/film/transcribe.py fa/heaven/vocals.flac fa/heaven/transcript.json
           cd fa && git add -A && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "John's Vision transcript" && git push -q origin HEAD:film-audio
