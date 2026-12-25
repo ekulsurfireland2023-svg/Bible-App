@@ -1,8 +1,9 @@
 # Writes out what the narrator says, with times, using Whisper on the runner.
-import json, sys
+import json, sys, subprocess, numpy as np
 from faster_whisper import WhisperModel
 m = WhisperModel('medium.en', device='cpu', compute_type='int8')
-segs, info = m.transcribe(sys.argv[1], beam_size=5, word_timestamps=True, vad_filter=True,
+audio = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', sys.argv[1], '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32)
+segs, info = m.transcribe(audio, beam_size=5, word_timestamps=True, vad_filter=True,
                           initial_prompt="John's vision of heaven in the book of Revelation: the throne, the Lamb, the twenty-four elders, the seven seals, the New Jerusalem, Patmos.")
 out = []
 for s in segs:
