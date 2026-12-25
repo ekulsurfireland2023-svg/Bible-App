@@ -30,6 +30,13 @@ jobs:
         run: |
           [ -z "$GEMINI_API_KEY" ] && { echo "Add the GEMINI_API_KEY secret first."; exit 0; }
           pip install -q numpy; python3 tools/film/gemini_voice.py tools/film/christmas.json fa/christmas
+      - name: Record John's Vision of Heaven
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FILM_STYLE: "Read this as the narrator of a film about John's vision of heaven: a clear, calm, relaxed and warm voice, like a gentle documentary narrator, close to the microphone in a quiet room. Natural, unhurried pace with soft pauses between sentences. Light and easy to understand; not deep, not booming, not dramatic."
+        run: |
+          [ -z "$GEMINI_API_KEY" ] && exit 0
+          python3 tools/film/gemini_voice.py tools/film/heaven.json fa/heaven/voice
       - name: Save the recordings
         run: |
           cd fa; git add -A; git diff --cached --quiet && exit 0

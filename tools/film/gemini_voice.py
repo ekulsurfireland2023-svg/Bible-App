@@ -7,7 +7,7 @@ src, out = sys.argv[1], sys.argv[2]
 voice = os.environ.get('FILM_VOICE', 'Algieba')
 os.makedirs(out, exist_ok=True)
 MODELS = ['gemini-2.5-pro-preview-tts', 'gemini-2.5-flash-preview-tts', 'gemini-3.1-flash-tts-preview', 'gemini-3.1-flash-tts']
-STYLE = ("Read this as the narrator of a reverent Christmas film: warm, natural and unhurried, like a gentle documentary narrator "
+STYLE = os.environ.get('FILM_STYLE') or ("Read this as the narrator of a reverent Christmas film: warm, natural and unhurried, like a gentle documentary narrator "
          "with a British feel, with soft pauses between sentences. Speak clearly and with quiet wonder; never rushed, never theatrical.")
 def tts(text):
     body = json.dumps({'contents': [{'parts': [{'text': STYLE + '\n\n' + text}]}],
