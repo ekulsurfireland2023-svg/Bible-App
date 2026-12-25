@@ -1,7 +1,7 @@
 /* John's Vision of Heaven: the card and player under the verse of the day, and the full section. Content and video address are in heaven.js. */
 (function(){
 const box=document.getElementById("heavenBox");if(!box||!window.HEAVENDEV||!window.HVAPP)return;const {ls,PAUSE,MUS}=HVAPP;
-const V=window.HEAVENVID&&(window.HEAVENVID.yt||window.HEAVENVID.src)?window.HEAVENVID:null;
+let hls=null;const V=window.HEAVENVID&&(window.HEAVENVID.yt||window.HEAVENVID.src)?window.HEAVENVID:null;
 const native=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 let host=null,vid=null,fr=null,at=0,playing=false,resume=false,forcedMute=false;
 const auto=()=>ls.get("hvAuto",true),sound=()=>ls.get("hvSound",true);
@@ -13,7 +13,7 @@ function wire(root){root.querySelectorAll("[data-hv]").forEach(b=>b.onclick=()=>
   if(b.dataset.hv==="auto")ls.set("hvAuto",!auto());
   else{const on=!(sound()&&!forcedMute);ls.set("hvSound",on);forcedMute=false;setMute(!on)}paint()});paint()}
 function setMute(m){if(vid)vid.muted=m;yt(m?"mute":"unMute")}
-function drop(){if(vid){at=vid.currentTime||at;vid.pause();vid.removeAttribute("src");vid.load()}vid=null;fr=null;if(host)host.innerHTML="";host=null}
+function drop(){try{if(hls){hls.destroy();hls=null}}catch{}if(vid){at=vid.currentTime||at;vid.pause();vid.removeAttribute("src");vid.load()}vid=null;fr=null;if(host)host.innerHTML="";host=null}
 function mount(h,go){if(!V||!h)return;if(host===h){if(go)play();return}drop();host=h;
   if(V.yt){const m=!sound()||(!native&&!(navigator.userActivation&&navigator.userActivation.hasBeenActive));if(go&&m&&sound())forcedMute=true;
     h.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${V.yt}?enablejsapi=1&origin=${encodeURIComponent(location.origin)}&autoplay=${go?1:0}&mute=${go&&m?1:0}&start=${Math.floor(at)}&playsinline=1&rel=0" title="John's vision of heaven" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
@@ -22,7 +22,16 @@ function mount(h,go){if(!V||!h)return;if(host===h){if(go)play();return}drop();ho
   const t=at;vid.addEventListener("loadedmetadata",()=>{if(t>1&&t<vid.duration-2)vid.currentTime=t},{once:true});
   vid.addEventListener("play",()=>{playing=true;if(!vid.muted)quiet()});vid.addEventListener("pause",()=>{playing=false});
   vid.addEventListener("volumechange",()=>{if(!vid||forcedMute)return;if(sound()===vid.muted){ls.set("hvSound",!vid.muted);paint()}});
-  vid.src=V.src;if(go)play()}
+  setSrc(vid,go)}
+/* HD streaming: the phone picks 1080p or 720p to suit its connection (HLS); the old single file is the fallback */
+function loadHls(){return window.Hls?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="hls.light.min.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function setSrc(v,go){try{if(hls){hls.destroy();hls=null}}catch{}
+  if(V.hls){
+    if(v.canPlayType("application/vnd.apple.mpegurl")&&!/Android/i.test(navigator.userAgent)){v.src=V.hls;if(go)play();return}
+    try{await loadHls();if(v!==vid)return;if(window.Hls&&Hls.isSupported()){hls=new Hls({capLevelToPlayerSize:false,startLevel:-1,maxBufferLength:30});hls.loadSource(V.hls);hls.attachMedia(v);
+      hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal&&v===vid){try{hls.destroy()}catch{}hls=null;v.src=V.src;if(go)play()}});if(go)play();return}}catch{}
+  }
+  v.src=V.src;if(go)play()}
 /* the video and the reading voice or music should never talk over each other */
 function quiet(){try{if(HVAPP.speaking||PAUSE.on)stopSpeak();if(MUS.on)stopMusic()}catch{}}
 async function play(){if(fr){yt("playVideo");playing=true;return}if(!vid)return;const v=vid;
