@@ -1,6 +1,6 @@
 /* John's Vision of Heaven (Revelation 1, 4, 5, 7, 21, 22). Written for this app from a born-again, evangelical perspective. */
 /* The video for the player. Use {yt:"YouTube id"} or {src:"address of an mp4"}. null = no player shown. */
-window.HEAVENVID = {hls:"https://ekulsurfireland2023-svg.github.io/Bible-App/media/heaven-hd2/master.m3u8", src:"https://ekulsurfireland2023-svg.github.io/Bible-App/media/heaven-v7.mp4", poster:"https://ekulsurfireland2023-svg.github.io/Bible-App/media/heaven.jpg"};
+window.HEAVENVID = {hls:"https://ekulsurfireland2023-svg.github.io/Bible-App/media/heaven-hd2/master.m3u8?v=152", src:"https://ekulsurfireland2023-svg.github.io/Bible-App/media/heaven-v7.mp4?v=152", poster:"https://ekulsurfireland2023-svg.github.io/Bible-App/media/heaven.jpg"};
 window.HEAVENDEV = {
 id: "heaven",
 title: "John's Vision of Heaven",

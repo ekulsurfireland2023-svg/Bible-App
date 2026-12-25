@@ -6,7 +6,7 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const u = new URL(e.request.url);
   if (u.hostname === "api.github.com") return;
-  if (e.request.destination === "video" || e.request.headers.has("range")) return; /* let the browser stream videos itself */
+  if (e.request.destination === "video" || e.request.headers.has("range") || u.pathname.includes("/media/")) return; /* let the browser stream videos itself */
   if (/huggingface|hf\.co|xethub|jsdelivr/.test(u.hostname)) return; /* natural voice files: the voice library keeps its own copy */
   const fresh = u.origin === location.origin ? fetch(e.request, { cache: "no-cache" }) : fetch(e.request);
   e.respondWith(fresh.then(r => {
