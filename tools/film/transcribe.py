@@ -1,10 +1,10 @@
 # Writes out what the narrator says, with times, using Whisper on the runner.
 import json, sys, subprocess, numpy as np
 from faster_whisper import WhisperModel
-m = WhisperModel('medium.en', device='cpu', compute_type='int8')
+m = WhisperModel(sys.argv[3] if len(sys.argv) > 3 else 'medium.en', device='cpu', compute_type='int8')
 import soundfile as sf
 audio, sr = sf.read(sys.argv[1], dtype='float32'); assert sr == 16000
-segs, info = m.transcribe(audio, beam_size=5, word_timestamps=True, vad_filter=True,
+segs, info = m.transcribe(audio, beam_size=5, word_timestamps=True, vad_filter=False, condition_on_previous_text=False, no_speech_threshold=0.9, log_prob_threshold=-2.0, compression_ratio_threshold=2.8,
                           initial_prompt="John's vision of heaven in the book of Revelation: the throne, the Lamb, the twenty-four elders, the seven seals, the New Jerusalem, Patmos.")
 out = []
 for s in segs:
