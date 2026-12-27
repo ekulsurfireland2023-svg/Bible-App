@@ -835,7 +835,7 @@ const VOTD=["PSA 93:4","PSA 95:5","JOB 38:11","PSA 104:24","PSA 139:9","PSA 40:3
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem("bible."+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem("bible."+k,JSON.stringify(v))}catch{}}};
-const S={b:ls.get("b","JHN"),c:ls.get("c",1),tr:ls.get("tr","web"),fs:ls.get("fs",20),th:ls.get("th","dark"),bm:ls.get("bm",[]),sel:new Set(),verses:[]};
+const S={b:ls.get("b","JHN"),c:ls.get("c",1),tr:"bsb"/* every app open starts on the Berean Standard; changing it lasts until the app is closed */,fs:ls.get("fs",20),th:ls.get("th","dark"),bm:ls.get("bm",[]),sel:new Set(),verses:[]};
 const bi=id=>B.findIndex(x=>x[0]===id), bk=id=>B[bi(id)];
 const TRN={bsb:"BSB",web:"WEB",bbe:"BBE",kjv:"KJV",asv:"ASV",webbe:"WEBBE"};
 
