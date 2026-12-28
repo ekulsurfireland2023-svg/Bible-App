@@ -1,0 +1,22 @@
+name: Save verse of the day texts
+
+on:
+  push:
+    branches: [main]
+    paths: ['tools/votd/**', '.github/workflows/votd-text.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/votd/fetch.py
+      - run: |
+          git add www/votd-text.js
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Verse of the day texts saved in the app"
+          git pull -q --rebase origin main && git push -q origin HEAD:main

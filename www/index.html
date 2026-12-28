@@ -802,6 +802,7 @@ body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px +
 <script src="surfstories.js"></script>
 <script src="cross.js"></script>
 <script src="christmasdays.js"></script>
+<script src="votd-text.js"></script>
 <script src="xmas-video.js"></script>
 <script src="christmas.js"></script>
 <script src="truth.js"></script>
@@ -1429,8 +1430,10 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   const [b,cv]=((window.xmasVotd&&xmasVotd(d))||VOTD[day%VOTD.length]).split(" "),[c,v]=cv.split(":").map(Number);
   try{const x=window.xmasDay&&xmasDay(d),old=$("#xdCard");if(old)old.remove();if(x){$("#votd").insertAdjacentHTML("afterend",`<button class="item xdcard" id="xdCard"><b>${ic("star")}${esc(x.label)} · ${esc(x.title)}</b><p>The Christmas film, scriptures, a reading and a Bible study for ${esc(x.label)}</p></button>`);$("#xdCard").onclick=()=>showXmasDay()}if(window.xvMount)xvMount()}catch(e){console.warn(e)}
   const box=$("#votd p");
-  try{const vs=await getChapter(b,c,S.tr);const t=(vs.find(x=>+x[0]===v)||[])[1]||"";box.textContent=t;const ref=`${bk(b)[1]} ${c}:${v}`;$("#votd small").textContent=`Verse of the day · ${ref}`;$("#vRead").onclick=()=>{closeSheets();load(b,c,v)};$("#vShare").onclick=()=>shareVotd(t,ref);$("#vStudy").onclick=()=>showVotdStudy(b,c,v,t,ref);$("#vImg").onclick=()=>openMaker(t,ref,true);votdScene=sceneFor(t,day);await votdPhotoImg();drawVotdBg()}
-  catch{box.textContent="Connect to the internet to see today's verse."}
+  const saved=(window.VOTDTXT||{})[`${S.tr}|${b} ${cv}`]||"";if(saved){box.textContent=saved;$("#votd small").textContent=`Verse of the day · ${bk(b)[1]} ${c}:${v}`}else if(!box.textContent.trim())box.textContent="Loading today's verse…";
+  try{let vs=null;for(let k=0;k<3&&!vs;k++){try{vs=await getChapter(b,c,S.tr)}catch(e){if(saved)break;if(k<2)await new Promise(z=>setTimeout(z,6000*(k+1)))}}
+    let t=vs?((vs.find(x=>+x[0]===v)||[])[1]||""):"";if(!t)t=saved;if(!t)throw new Error("no verse");box.textContent=t;const ref=`${bk(b)[1]} ${c}:${v}`;$("#votd small").textContent=`Verse of the day · ${ref}`;$("#vRead").onclick=()=>{closeSheets();load(b,c,v)};$("#vShare").onclick=()=>shareVotd(t,ref);$("#vStudy").onclick=()=>showVotdStudy(b,c,v,t,ref);$("#vImg").onclick=()=>openMaker(t,ref,true);votdScene=sceneFor(t,day);await votdPhotoImg();drawVotdBg()}
+  catch{box.textContent=(window.VOTDTXT||{})[`web|${b} ${cv}`]||"Couldn't load today's verse. Check your internet and reopen the app."}
 }
 
 /* day helpers */
