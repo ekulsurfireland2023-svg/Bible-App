@@ -4,11 +4,11 @@ const box=document.getElementById("heavenBox");if(!box||!window.HEAVENDEV||!wind
 let hls=null;const V=window.HEAVENVID&&(window.HEAVENVID.yt||window.HEAVENVID.src)?window.HEAVENVID:null;
 const native=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 let host=null,vid=null,fr=null,at=0,playing=false,resume=false,forcedMute=false;
-const auto=()=>ls.get("hvAuto",true),sound=()=>ls.get("hvSound",true);
+const auto=()=>false/* only plays when someone presses play */,sound=()=>ls.get("hvSound",true);
 const yt=(f,a)=>{try{fr&&fr.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:a||[]}),"https://www.youtube-nocookie.com")}catch{}};
 function paint(){document.querySelectorAll("[data-hv]").forEach(b=>{const on=b.dataset.hv==="auto"?auto():sound()&&!forcedMute;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);
   b.textContent=b.dataset.hv==="auto"?(on?"Plays on opening: on":"Plays on opening: off"):(on?"Sound: on":"Sound: off")})}
-function ctl(){return V?`<div class="hvctl"><button class="lbtn" data-hv="sound"></button><button class="lbtn" data-hv="auto"></button></div>`:""}
+function ctl(){return V?`<div class="hvctl"><button class="lbtn" data-hv="sound"></button></div>`:""}
 function wire(root){root.querySelectorAll("[data-hv]").forEach(b=>b.onclick=()=>{
   if(b.dataset.hv==="auto")ls.set("hvAuto",!auto());
   else{const on=!(sound()&&!forcedMute);ls.set("hvSound",on);forcedMute=false;setMute(!on)}paint()});paint()}
