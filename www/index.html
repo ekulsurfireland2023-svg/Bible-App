@@ -1577,7 +1577,7 @@ async function showPlan(b){PN={b,i:null,read:null};const [,name,C]=bk(b);$("#pnT
   $("#pnAbout").onclick=()=>planAI(b,"about",`Give an in-depth introduction to the book of ${name} for someone about to read it over 30 days, from a born-again evangelical perspective. Use these headings: ## Who wrote it and when, ## The big picture, ## Key themes, ## How it points to Jesus, ## What Billy Graham emphasised from it (themes only, no invented quotes), ## How to read it well, ## In simple words.`,$("#pnAboutOut"));
   if($("#pnReset"))$("#pnReset").onclick=()=>{ls.set("planDone."+b,[]);showPlan(b)}}
 const PLAN_SYS=`You are a warm, wise Bible teacher writing a daily study for a 30-day reading plan inside a Bible app, from an evangelical, born-again Christian perspective, faithful to Scripture, in plain everyday English (UK/Irish spelling). Write in depth but readable: about 600-900 words. Use "## " headings and short paragraphs; "- " bullets where helpful; no tables. When describing what Billy Graham preached, describe only themes he is known for, never invent quotes. Always end with a heading exactly "## In simple words" followed by 2-4 very short, warm sentences anyone could understand.`;
-async function planAI(b,key,prompt,el,onDone,sys){const ck=`planAI.${b}.${key}`;const have=ls.get(ck,"");
+async function planAI(b,key,prompt,el,onDone,sys){const ck=`planAI.${b}.${key}.${new Date().getDay()}`;const have=ls.get(ck,"");
   const paint=t=>{el.innerHTML=`<div class="msga">${mdLite(t)}</div>`};
   if(have&&aiDone(have)){paint(have);onDone&&onDone(have);return have}
   if(!ls.get("aikey","")){el.innerHTML=`<p class="note">The in-depth study is written by AI. Add your free key once to turn it on.</p><button class="lbtn" id="pnKey">Add my free key</button>`;el.querySelector("#pnKey").onclick=()=>keyDialog(false);return ""}
@@ -2410,6 +2410,7 @@ function wireOffline(){const L=$("#aiLog");if(!L)return;
     else if(h.kind==="sermon")showDS(h.id)})}
 function openAI(prefill){openSheet("aiSheet");aiView();if(prefill&&ls.get("aikey",""))aiAsk(prefill)}
 function aiDone(t){t=String(t||"").trim().replace(/[*_\s]+$/,"");return /[.!?"'”’)\]:]$/.test(t)}
+function aiToday(){const d=new Date();const day=d.toLocaleDateString("en-IE",{weekday:"long"});return ` Today is ${day}, ${d.toLocaleDateString("en-IE",{day:"numeric",month:"long",year:"numeric"})}. If you mention a day of the week, it must be today (${day}); otherwise speak of "today" or "this week" rather than naming a different day.`}
 async function aiCall(contents,onText,sys){
   const key=ls.get("aikey","");let last;
   const pref=ls.get("aiModel","");const models=pref?[pref,...AI_MODELS.filter(m=>m!==pref)]:AI_MODELS;
@@ -2417,7 +2418,7 @@ async function aiCall(contents,onText,sys){
     for(const think of [true,false]){
       const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),60000);
       try{
-        const body={systemInstruction:{parts:[{text:(sys||AI_SYS)+" Never use emojis or emoticons anywhere in your answer."}]},contents,generationConfig:{temperature:.6,maxOutputTokens:sys?9000:6000}};
+        const body={systemInstruction:{parts:[{text:(sys||AI_SYS)+" Never use emojis or emoticons anywhere in your answer."+aiToday()}]},contents,generationConfig:{temperature:.6,maxOutputTokens:sys?9000:6000}};
         if(think)body.generationConfig.thinkingConfig={thinkingLevel:m.includes("2.5")?undefined:"minimal",thinkingBudget:m.includes("2.5")?0:undefined};
         const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
         if(!r.ok){const j=await r.json().catch(()=>({}));const msg=(j.error&&j.error.message)||("Error "+r.status);
