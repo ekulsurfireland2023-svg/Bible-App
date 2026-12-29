@@ -1077,18 +1077,43 @@ setTimeout(()=>{preRecordG();setInterval(preRecordG,8*60e3)},20000);
 const STATS_URL="https://celebrated-melba-f082d5.netlify.app/.netlify/functions/bible-stats";
 const STATS={id:ls.get("statsId",""),min:0,last:Date.now()};
 if(!STATS.id){STATS.id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));ls.set("statsId",STATS.id)}
-function statsSend(min){try{fetch(STATS_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:STATS.id,min,src:(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())?"app":"web"}),keepalive:true}).catch(()=>{})}catch{}}
+function statsPlat(){const u=navigator.userAgent||"";if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return "ipad";if(/iPhone|iPod/.test(u))return "iphone";if(/Android/.test(u))return /Mobile/.test(u)?"android-phone":"android-tablet";return "computer"}
+function statsHome(){try{return !!(navigator.standalone||matchMedia("(display-mode: standalone)").matches)}catch{return false}}
+function statsSend(min){try{fetch(STATS_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:STATS.id,min,src:(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())?"app":"web",plat:statsPlat(),home:statsHome(),build:typeof APP_BUILD!=="undefined"?APP_BUILD:""}),keepalive:true}).catch(()=>{})}catch{}}
 statsSend(0);
 setInterval(()=>{if(document.visibilityState==="visible"||speaking)STATS.min++;if(STATS.min>=5){statsSend(STATS.min);STATS.min=0}},60e3);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&STATS.min>0){statsSend(STATS.min);STATS.min=0}});
+const PLATN={"android-phone":"Android phones","android-tablet":"Android tablets","iphone":"iPhones","ipad":"iPads","computer":"Computers","android-phone?":"Android (older app version)","unknown":"Not yet known (older version)"};
 async function paintStats(){const el=$("#statsBody");if(!el)return;
-  try{const r=await fetch(STATS_URL,{cache:"no-store"});const j=await r.json();if(!j.ok)throw 0;
-    const t=Object.assign({people:0,hours:0,app:0,web:0,appHours:0,webHours:0},j.today||{}),w=j.week||[],wh=w.reduce((a,x)=>a+x.hours,0);
+  try{const r=await fetch(STATS_URL+"?days=14",{cache:"no-store"});const j=await r.json();if(!j.ok)throw 0;
+    const t=Object.assign({people:0,hours:0,app:0,web:0,appHours:0,webHours:0},j.today||{}),w=j.days||j.week||[],w7=w.slice(-7),wh=w7.reduce((a,x)=>a+x.hours,0);
     const max=Math.max(1,...w.map(x=>x.people)),big=(n,l)=>`<div><b style="font-size:26px;color:var(--gold)">${n}</b><br>${l}</div>`;
-    el.innerHTML=`<div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 8px">${big(t.people,"people today")}${big(t.hours,"hours today")}${big(j.everyone||0,"people ever")}</div>`+
-      `<div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 12px;font-size:14px;margin:0 0 12px"><span></span><b>Android app</b><b>Web</b><span>Today</span><span>${t.app} people · ${t.appHours} h</span><span>${t.web} people · ${t.webHours} h</span><span>Ever</span><span>${j.everyoneApp||0} people</span><span>${j.everyoneWeb||0} people</span></div>`+
-      `<div style="display:grid;gap:5px">`+w.map(x=>{const d=new Date(x.day+"T12:00:00Z"),pa=Math.round((x.app||0)/max*100),pw=Math.round((x.web||0)/max*100);return `<div style="display:grid;grid-template-columns:42px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:13px"><span>${d.toLocaleDateString("en-IE",{weekday:"short"})}</span><span style="height:8px;border-radius:6px;background:var(--line);display:flex;overflow:hidden"><i style="display:block;height:100%;width:${pa}%;background:var(--gold)"></i><i style="display:block;height:100%;width:${pw}%;background:color-mix(in srgb,var(--gold) 45%,transparent)"></i></span><span style="text-align:right">${x.people} · ${x.hours} h</span></div>`}).join("")+`</div>`+
-      `<p class="note" style="margin:8px 0 0">Bars: solid is the Android app, light is the web. ${Math.round(wh*10)/10} hours of use in the last 7 days. Counted anonymously.</p>`}
+    const week7=new Set();
+    el.innerHTML=`<div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 8px">${big(t.people,"phones today")}${big(t.hours,"hours today")}${big(j.everyone||0,"phones ever")}</div>`+
+      `<div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 12px;font-size:14px;margin:0 0 12px"><span></span><b>Android app (APK)</b><b>Web / iPhone</b><span>Today</span><span>${t.app} · ${t.appHours} h</span><span>${t.web} · ${t.webHours} h</span><span>Ever</span><span>${j.everyoneApp||0}</span><span>${j.everyoneWeb||0}</span></div>`+
+      (j.everyoneBoth?`<p class="note" style="margin:-6px 0 10px">${j.everyoneBoth} of those have used both the app and the web on the same phone.</p>`:"")+
+      `<p class="note" style="margin:0 0 6px">Tap a day for the full breakdown.</p><div style="display:grid;gap:2px">`+w.slice().reverse().map((x,k)=>{const d=new Date(x.day+"T12:00:00Z"),pa=Math.round((x.app||0)/max*100),pw=Math.round((x.web||0)/max*100);
+        const lab=k===0?"Today":k===1?"Yesterday":d.toLocaleDateString("en-IE",{weekday:"short",day:"numeric",month:"short"});
+        return `<button class="stday" data-k="${k}" style="display:grid;grid-template-columns:92px minmax(0,1fr) 84px;gap:8px;align-items:center;font-size:13px;text-align:left;padding:7px 2px;border-radius:8px;width:100%"><span>${lab}</span><span style="height:8px;border-radius:6px;background:var(--line);display:flex;overflow:hidden"><i style="display:block;height:100%;width:${pa}%;background:var(--gold)"></i><i style="display:block;height:100%;width:${pw}%;background:color-mix(in srgb,var(--gold) 45%,transparent)"></i></span><span style="text-align:right">${x.people} · ${x.hours} h ›</span></button><div class="stdet" id="stdet${k}" hidden></div>`}).join("")+`</div>`+
+      `<p class="note" style="margin:8px 0 0">Bars: solid is the Android app, light is the web. ${Math.round(wh*10)/10} hours of use in the last 7 days. Each phone, tablet or computer counts once a day. Counted anonymously, with no names.</p>`;
+    const rev=w.slice().reverse();
+    el.querySelectorAll(".stday").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,box=$("#stdet"+k),x=rev[k];if(!box.hidden){box.hidden=true;return}
+      const D=x.detail||{},row=(a,b2)=>`<span>${a}</span><b style="text-align:right">${b2}</b>`;
+      const plats=Object.entries(D.plats||{}).sort((a,b2)=>b2[1]-a[1]).map(([p,n])=>row(PLATN[p]||p,n)).join("");
+      const hrsArr=D.byHour,hmx=hrsArr?Math.max(1,...hrsArr):1;
+      const hourBars=hrsArr&&hrsArr.some(v=>v)?`<div style="margin-top:10px"><b>Time of day</b><div style="display:flex;align-items:flex-end;gap:2px;height:46px;margin-top:6px">${hrsArr.map((v,h)=>`<i title="${h}:00 · ${v} min" style="flex:1;background:var(--gold);opacity:${v?.85:.15};height:${Math.max(4,Math.round(v/hmx*100))}%;border-radius:2px"></i>`).join("")}</div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--soft)"><span>midnight</span><span>6am</span><span>noon</span><span>6pm</span><span>11pm</span></div></div>`:"";
+      const builds=Object.entries(D.builds||{}).sort((a,b2)=>b2[0]-a[0]).map(([v,n])=>`${n} on version ${v}`).join(", ");
+      box.innerHTML=`<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:4px 0 10px;font-size:14px"><div style="display:grid;grid-template-columns:1fr auto;gap:5px 12px">`+
+        row("Different phones and devices",x.people)+row("On the Android app (APK)",x.app+" · "+x.appHours+" h")+row("On the web",x.web+" · "+x.webHours+" h")+
+        (D.home?row("Web from a home-screen icon",D.home):"")+
+        (D.tracked?row("New (first time ever)",D.newPeople)+row("Coming back",D.returning):"")+
+        row("Average time each",(D.avgMin||0)+" min")+
+        (x.people?row("Quick look (under 5 min)",D.light||0)+row("Read a while (5 to 30 min)",D.regular||0)+row("Long session (30 min or more)",D.heavy||0):"")+
+        (D.topMin&&D.topMin.length?row("Longest on one device",D.topMin[0]+" min"):"")+`</div>`+
+        (plats?`<div style="margin-top:10px"><b>Type of device</b><div style="display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin-top:6px">${plats}</div></div>`:"")+hourBars+
+        (builds?`<p class="note" style="margin:10px 0 0">App versions: ${builds}.</p>`:"")+
+        (!D.tracked&&x.people?`<p class="note" style="margin:10px 0 0">Device types, new or returning, and time of day are counted from 29 December onwards.</p>`:"")+`</div>`;
+      box.hidden=false});}
   catch{el.textContent="Usage numbers aren't available right now."}}
 async function nvSay(text,run,sid){const NV=NVP();if(!NV||sid===null||!(NVOK||ls.get("nvBroken",0)!==APP_BUILD))return false;
   try{if(!NVREADY){toast("Getting your voice ready…");ls.set("nvLoading",APP_BUILD);await NV.init({lexicon:nvLex(sid)});ls.set("nvLoading",0);NVREADY=true}if(run!==speakRun)return true;
