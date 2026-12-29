@@ -587,6 +587,7 @@ body.bar-open #fab{display:none!important}
 .cband .cbs{display:inline-flex;align-items:center;gap:5px}.cband .cbs .ic{margin:0;color:currentColor}
 body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px + env(safe-area-inset-bottom))}body:has(.rplayer.show) #main{padding-bottom:180px}
 .ssb{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;margin:0 0 10px}.ssh{display:flex;align-items:center;justify-content:space-between;gap:8px}.ssh b{font:650 19px Literata,Georgia,serif}.ssv{font:700 12px/1 Inter,sans-serif;letter-spacing:.06em;padding:6px 10px;border-radius:999px;color:#0b0f1a;background:var(--vc)}.ssz{font:600 22px/1.2 Literata,Georgia,serif;color:var(--gold);margin:8px 0 2px}.ssl{opacity:.85;font-size:14.5px}.ssg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.ssg span{font-size:13px;line-height:1.35}.ssg small{display:block;font:600 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-bottom:2px}
+#jfBox{margin:0 0 18px}#jfBox>small{display:block;color:var(--acc);font:600 13px Inter,sans-serif;margin:0 2px 8px}#jfBox .jfcap{margin:6px 2px 0;font-size:13px;color:var(--soft)}
 #xvBox{margin:14px 0 18px}#xvBox>small{display:block;color:var(--acc);font:600 13px Inter,sans-serif;margin:0 2px 8px}#xvBox .xvcap{margin:8px 2px 0;font-size:14px;opacity:.8;line-height:1.45}
 #heavenBox{margin:0 0 18px}#heavenBox>small{display:block;color:var(--acc);font:600 13px Inter,sans-serif;margin:0 2px 8px}#heavenBox .item{margin-bottom:0}.player video{position:absolute;inset:0;width:100%;height:100%;background:#000}.hvctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.hvctl .lbtn{margin:0;opacity:.75}.hvctl .lbtn.on{opacity:1;background:color-mix(in srgb,var(--gold) 24%,transparent)}
 .arrbar{display:flex;gap:8px;justify-content:center;margin:14px 0 6px}.arrbar .lbtn{margin:0;display:inline-flex;align-items:center;gap:6px}.arrbar .ic{margin:0;color:currentColor}
@@ -741,6 +742,7 @@ body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px +
   <div class="sh"><div><h2>Today</h2><div id="todayDate" style="font:600 12.5px Inter,sans-serif;letter-spacing:.04em;color:var(--gold);margin-top:2px"></div></div><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="skyBox"></div>
   <div class="votd" id="votd"><canvas id="votdBg"></canvas><small>Verse of the day</small><p>Loading…</p><div class="vact"><button id="vRead">Read</button><button id="vImg">Picture</button><button id="vShare">Share</button><button id="vStudy">Study</button></div></div>
+  <div id="jfBox"></div>
   <div id="heavenBox"></div>
   <div class="go"><button class="micb" id="goMic" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><input id="goIn" placeholder="A topic, a verse, or John 3:16" autocomplete="off"><button id="goBtn" class="aib" aria-label="Go, search with AI"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" style="flex:none"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg><span>Go AI</span></button></div>
   <div id="homeBody"></div>
@@ -1344,7 +1346,7 @@ function paintPlayer(){const sl=typeof SLP!=="undefined"&&SLP.on;const p=$("#pla
   const b=$("#plPause");if(b)b.textContent=PAUSE.on?"Play":"Pause";const sb=$("#plSpd");if(sb)sb.textContent=spdLabel();const t=$("#plTxt");if(t)t.textContent=PAUSE.on?"Paused":"Reading aloud";
   const sp=$("#slPause");if(sp)sp.textContent=PAUSE.on?"Play":"Pause"}
 function stopSpeak(){speakRun++;try{kokCut()}catch{}try{nvFollowEnd()}catch{}{const N=NVP();if(N){try{N.stop()}catch{}}}speaking=false;if(PAUSE.on){PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}try{speechSynthesis.resume()}catch{}}setSpeakIcon(false);if(AIV.src){try{AIV.src.stop()}catch{}AIV.src=null}if(MUS.auto)stopMusic();const T=ttsNative();if(T){try{T.stop()}catch{}}if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch{}}}
-async function speakText(text){if(window.hvPause)hvPause();if(window.xvPause)xvPause();
+async function speakText(text){if(window.hvPause)hvPause();if(window.jfPause)jfPause();if(window.xvPause)xvPause();
   const run=++speakRun;speaking=true;if(PAUSE.on){PAUSE.on=false;try{MUS.ctx&&MUS.ctx.resume()}catch{}}setSpeakIcon(true);
   if(ls.get("musRead",true)&&!MUS.on&&!(typeof SLP!=="undefined"&&SLP.on))startMusic(true);
   const T=ttsNative();let nv=aiVoice();
@@ -1392,7 +1394,7 @@ $("#castBg").onclick=e=>{if(e.target.id==="castBg")closeCast()};
 $("#castTest").onclick=()=>{closeCast();if(speaking||PAUSE.on)stopSpeak();if(!MUS.on){startMusic(true)}speakText("Peace be with you. If you can hear this on your speaker, you're all set.")};
 $("#plStop").onclick=()=>{stopSpeak();toast("Stopped")};
 /* sheets */
-function openSheet(id){if(window.hvSheet)hvSheet(id);if(window.xvPause)xvPause();document.body.classList.toggle("any-sheet",!!id);document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={planSheet:"home",daySheet:"home",booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons",setSheet:"settings"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
+function openSheet(id){if(window.hvSheet)hvSheet(id);if(window.jfPause&&id!=="homeSheet")jfPause();if(window.xvPause)xvPause();document.body.classList.toggle("any-sheet",!!id);document.body.classList.toggle("sheet-open",!!id&&id!=="homeSheet");if(id!=="serSheet"&&typeof stopVideo==="function")stopVideo();$$(".sheet").forEach(s=>s.classList.toggle("open",s.id===id));const tab={planSheet:"home",daySheet:"home",booksSheet:"books",savedSheet:"saved",homeSheet:"home",helpSheet:"help",mkSheet:"none",serSheet:"sermons",setSheet:"settings"}[id]||"read";$$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function closeSheets(){openSheet(null)}
 $$("[data-close]").forEach(b=>b.onclick=closeSheets);
 $$("nav.tabs button").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t==="read")closeSheets();if(t==="books")showBooks();if(t==="saved")showSaved();if(t==="home")showHome();if(t==="help")showHelp();if(t==="sermons")showSermons();if(t==="settings"){if($("#setSheet").classList.contains("open"))closeSheets();else $("#aaBtn").click()}});
@@ -2727,6 +2729,7 @@ window.HVAPP={ls,PAUSE,MUS,get speaking(){return speaking}};/* used by heaven-pl
 }
 </script>
 <script src="heaven-player.js"></script>
+<script src="jesus-film.js"></script>
 <script src="sharepara.js"></script>
 </body>
 </html>
