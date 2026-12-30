@@ -2,7 +2,7 @@
    A sermon, scriptures, questions to look back and look forward, and a prayer for each day.
    Verses from the World English Bible (public domain), with "the LORD" for the divine name. */
 window.NYDAYS={
-"end":{label:"The last days of the year",title:"Don't forget all His benefits",ref:"PSA 103:2",refTxt:"Psalm 103:2-4",
+"end":{label:"The last days of {Y}",kick:"The last days of {Y}",title:"Don't forget all His benefits",ref:"PSA 103:2",refTxt:"Psalm 103:2-4",
  verse:"Praise the LORD, my soul, and don't forget all his benefits; who forgives all your sins; who heals all your diseases; who redeems your life from destruction; who crowns you with loving kindness and tender mercies.",
  refs:["Psalm 103:1-5","Luke 24:13-35","Psalm 65:11","Lamentations 3:22-23","1 Samuel 7:12"],
  p:["The year is nearly over. The decorations are still up, the days are short, and most of us find ourselves somewhere between Christmas and New Year's Eve, not quite sure what day it is. These quiet in-between days are a gift. Before the countdown and the fireworks, before the new diary and the new resolutions, God gives us a little space to stop and look back.",
@@ -22,7 +22,7 @@ window.NYDAYS={
   ["Bring the hard things too","Thanksgiving doesn't mean pretending. Bring the losses and unanswered prayers of this year to Jesus as well. He wept at Lazarus' grave (John 11:35). Ask Him to show you where He was with you in them."]],
  pray:"Father, thank You for this year. Thank You that every day of it was in Your hands. Thank You for forgiving all my sins through Jesus, for the times You protected me that I'll never know about, and for all the simple, beautiful gifts I so easily forget. Lord Jesus, thank You that You walked this earth for me, died for me and rose again, and that You have walked every road of this year beside me. Open my eyes to see You. Where this year has hurt, hold me and heal me. I don't want to forget Your goodness. In Jesus' name, Amen."},
 
-"12-31":{label:"New Year's Eve",title:"Hitherto the LORD has helped us",ref:"1SA 7:12",refTxt:"1 Samuel 7:12",
+"12-31":{label:"New Year's Eve",kick:"New Year's Eve · goodbye {Y}",title:"Hitherto the LORD has helped us",ref:"1SA 7:12",refTxt:"1 Samuel 7:12",
  verse:"Then Samuel took a stone, and set it between Mizpah and Shen, and called its name Ebenezer, saying, \"The LORD helped us until now.\"",
  refs:["1 Samuel 7:12","Lamentations 3:22-23","Psalm 121","Hebrews 13:8","Romans 8:28","Matthew 28:20"],
  p:["It's New Year's Eve. Tonight the clocks will strike midnight, people will count down, and there will be fireworks over towns and cities all over the world. It's a night of looking back and looking forward. And the Bible has a beautiful word for nights like this one. The word is Ebenezer.",
@@ -43,7 +43,7 @@ window.NYDAYS={
   ["Lay it down, take it up","Before midnight, name one thing you want to leave behind at the cross, and one promise of God you want to carry into the new year. Tell God both."]],
  pray:"Faithful God, hitherto You have helped me. Thank You for carrying me through this whole year, through every high and every low. Thank You that Your mercies have been new every single morning. Thank You, Lord Jesus, for the cross where my sins were paid for, and for the empty tomb that tells me You are alive tonight. I lay down the regrets and the hurts of this year at Your feet. As the new year comes, protect me and those I love. Keep our going out and our coming in. Walk with us, guide us, and help us grow closer to You every day. I trust You with all that's ahead. In Jesus' name, Amen."},
 
-"01-01":{label:"New Year's Day",title:"Behold, I will do a new thing",ref:"ISA 43:19",refTxt:"Isaiah 43:19",
+"01-01":{label:"New Year's Day",kick:"Welcome to {Y}",title:"Behold, I will do a new thing",ref:"ISA 43:19",refTxt:"Isaiah 43:19",
  verse:"Behold, I will do a new thing. It springs out now. Don't you know it? I will even make a way in the wilderness, and rivers in the desert.",
  refs:["Isaiah 43:18-19","Numbers 6:24-26","Joshua 1:9","2 Corinthians 5:17","Revelation 21:5","Philippians 1:6"],
  p:["Happy New Year. A new year has begun. The calendar is blank, the days are untouched, and nobody knows what this year will hold. For some people that feels exciting. For others it feels frightening. Either way, God has a word for you this morning.",
@@ -63,7 +63,7 @@ window.NYDAYS={
   ["One step for this year","Instead of a long list of resolutions, choose one simple step to walk closer with Jesus this year: a daily reading, a time to pray, a person to encourage. Ask Him to help you keep it."]],
  pray:"Lord God, thank You for a new year. I give it to You, every day of it. Thank You that Jesus lived on this earth, died for me and rose again, and that because of Him I am a new creation. Do a new thing in me this year. Make a way in my wilderness and rivers in my desert. Protect me and my family, keep us safe, and give us peace. The LORD bless us and keep us; make Your face shine on us and be gracious to us; lift up Your face toward us and give us peace. Help me walk with You one day at a time, and finish the good work You have begun in me. In Jesus' name, Amen."},
 
-"jan":{label:"The first days of the year",title:"With you wherever you go",ref:"JOS 1:9",refTxt:"Joshua 1:9",
+"jan":{label:"The first days of {Y}",kick:"The first days of {Y}",title:"With you wherever you go",ref:"JOS 1:9",refTxt:"Joshua 1:9",
  verse:"Haven't I commanded you? Be strong and courageous. Don't be afraid. Don't be dismayed, for the LORD your God is with you wherever you go.",
  refs:["Joshua 1:1-9","Psalm 23","Isaiah 41:10","Matthew 28:20","Philippians 1:6"],
  p:["The new year is a few days old now. The decorations are coming down, routines are starting again, and the excitement of New Year's Day is fading into ordinary life. That is exactly where faith is lived: not in the fireworks, but in the ordinary Tuesdays.",
@@ -79,4 +79,5 @@ window.NYDAYS={
 };
 /* which reading is showing: 27 to 30 December, New Year's Eve, New Year's Day, then 2 to 7 January */
 window.nyDay=function(d){d=d||new Date();const m=d.getMonth()+1,day=d.getDate(),N=window.NYDAYS;
-  if(m===12&&day>=27&&day<=30)return N.end;if(m===12&&day===31)return N["12-31"];if(m===1&&day===1)return N["01-01"];if(m===1&&day>=2&&day<=7)return N.jan;return null};
+  const x=(m===12&&day>=27&&day<=30)?N.end:(m===12&&day===31)?N["12-31"]:(m===1&&day===1)?N["01-01"]:(m===1&&day>=2&&day<=7)?N.jan:null;
+  if(!x)return null;const Y=String(d.getFullYear());return Object.assign({},x,{label:x.label.replace("{Y}",Y),kick:(x.kick||x.label).replace("{Y}",Y)})};
