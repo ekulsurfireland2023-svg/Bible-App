@@ -43,6 +43,7 @@ addEventListener("click",e=>{if(!forcedMute)return;if(e.target.closest&&e.target
 document.addEventListener("visibilitychange",()=>{if(document.hidden){const p=playing;hvPause();resume=p}else if(resume){resume=false;play()}});
 /* called whenever a page of the app opens: play on Today and in the section, pause everywhere else */
 window.hvSheet=function(id){if(!V)return;const sec=document.getElementById("hvSec");
+  if(id==="homeSheet"&&!homeHost()){if(playing)hvPause();return}
   if(id==="homeSheet"){const p=playing||resume;if(host!==homeHost()){mount(homeHost(),p);resume=false}else if(resume){resume=false;play()}}
   else if(id==="daySheet"&&sec){/* the section mounts its own player */}
   else if(playing){hvPause();resume=true}};
@@ -53,8 +54,8 @@ window.showHeaven=function(go){const p=playing||resume;showDev(HEAVENDEV,"rays",
   d.querySelector("#sfAll").insertAdjacentHTML("afterend",`<button class="lbtn" id="hvAsk" style="margin:10px 0 0">Ask AI about John's vision</button>`);
   d.querySelector("#hvAsk").onclick=()=>openAI("Explain John's vision of heaven in Revelation chapters 4, 5, 7, 21 and 22: what did he see, and what does it mean for me today?");
   if(V){wire(d);mount(document.getElementById("hvSec"),p||auto())}};
-box.innerHTML=`<small>John's vision of heaven</small>${V?`<div class="player" id="hvHome"></div>${ctl()}`:""}<button class="item" id="heavenCard"><b>${ic("star")}What John saw in heaven</b><p>The throne, the Lamb, the crowd no one could count and the holy city: what it all means, with the verses</p></button>`;
+box.innerHTML=`<small>John's vision of heaven</small><button class="item" id="heavenCard"><b>${ic("star")}What John saw in heaven</b><p>The film of John's vision, then the throne, the Lamb, the crowd no one could count and the holy city: what it all means, with the verses</p></button>`;
 document.getElementById("heavenCard").onclick=()=>showHeaven();
 try{artDecorate(box)}catch{}
-if(V){wire(box);mount(homeHost(),auto()&&document.getElementById("homeSheet").classList.contains("open"))}
+/* the video now lives inside the John's vision section only */
 })();
