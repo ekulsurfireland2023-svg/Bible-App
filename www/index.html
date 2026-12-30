@@ -804,6 +804,7 @@ body:has(.rplayer.show) .sheet,body.player-on .sheet{padding-bottom:calc(180px +
 <script src="surfstories.js"></script>
 <script src="cross.js"></script>
 <script src="christmasdays.js"></script>
+<script src="newyear.js"></script>
 <script src="votd-text.js"></script>
 <script src="xmas-video.js"></script>
 <script src="christmas.js"></script>
@@ -1456,6 +1457,7 @@ async function showHome(){{const e=$("#todayDate");if(e)e.textContent=new Date()
   const d=new Date(),day=dayNum(d);
   const [b,cv]=((window.xmasVotd&&xmasVotd(d))||VOTD[day%VOTD.length]).split(" "),[c,v]=cv.split(":").map(Number);
   try{const x=window.xmasDay&&xmasDay(d),old=$("#xdCard");if(old)old.remove();if(x){$("#homeSheet .go").insertAdjacentHTML("afterend",`<button class="item xdcard" id="xdCard"><b>${ic("star")}${esc(x.label)} · ${esc(x.title)}</b><p>The Christmas film, scriptures, a reading and a Bible study for ${esc(x.label)}</p></button>`);$("#xdCard").onclick=()=>showXmasDay()}if(window.xvMount)xvMount()}catch(e){console.warn(e)}
+  try{const y=window.nyDay&&nyDay(d),o2=$("#nyCard");if(o2)o2.remove();if(y){$("#homeSheet .go").insertAdjacentHTML("afterend",`<button class="item xdcard nycard" id="nyCard"><b>${ic("star")}${esc(y.label)} · ${esc(y.title)}</b><p>A sermon, scriptures, a time to look back on God's faithfulness and a prayer for the year ahead</p></button>`);$("#nyCard").onclick=()=>showNewYear()}}catch(e){console.warn(e)}
   const box=$("#votd p");
   const saved=(window.VOTDTXT||{})[`${S.tr}|${b} ${cv}`]||"";if(saved){box.textContent=saved;$("#votd small").textContent=`Verse of the day · ${bk(b)[1]} ${c}:${v}`}else if(!box.textContent.trim())box.textContent="Loading today's verse…";
   try{let vs=null;for(let k=0;k<3&&!vs;k++){try{vs=await getChapter(b,c,S.tr)}catch(e){if(saved)break;if(k<2)await new Promise(z=>setTimeout(z,6000*(k+1)))}}
@@ -1762,6 +1764,19 @@ document.addEventListener("click",e=>{const box=$("#homeBody");if(!box||!box.cla
   else if(k==="down"){let n=it.nextElementSibling;while(n&&!n.classList.contains("item"))n=n.nextElementSibling;if(n)box.insertBefore(n,it)}
   else if(k==="top"){const f=box.querySelector(".item");if(f&&f!==it)box.insertBefore(it,f)}
   saveHomeOrder();it.classList.add("arrmoved");setTimeout(()=>it.classList.remove("arrmoved"),350);it.scrollIntoView({block:"nearest",behavior:"smooth"})},true);
+window.showNewYear=function(){const x=nyDay();if(!x)return;PN={b:null,i:0,read:null};$("#pnTitle").textContent=x.label;
+  $("#pnBody").innerHTML=`<span class="chip">${esc(x.label)}</span><h2 class="t" style="font:650 27px/1.2 Literata,Georgia,serif;margin:2px 0 12px">${esc(x.title)}</h2>
+  <blockquote style="font:500 20px/1.6 Literata,Georgia,serif;margin:0 0 6px;padding:16px 18px;border-left:3px solid var(--gold);background:var(--card);border-radius:12px">${esc(x.verse)}<div style="font:600 13px Inter,sans-serif;letter-spacing:.06em;color:var(--gold);margin-top:8px;text-transform:uppercase">${esc(x.refTxt)}</div></blockquote>
+  <button class="big" id="nyHear" style="margin:12px 0 14px">${ic("spk",17)}Read it to me</button>
+  <h3 style="margin-top:8px">The sermon</h3>
+  ${x.p.map(t=>`<p style="font-family:Literata,Georgia,serif;font-size:1.06em;line-height:1.75">${esc(t)}</p>`).join("")}
+  <h3 style="margin-top:22px">Scriptures</h3><div style="display:flex;flex-wrap:wrap;gap:8px">${x.refs.map(r=>`<button class="lbtn" data-nr="${esc(r)}" style="margin:0">${esc(r)}</button>`).join("")}</div>
+  <h3 style="margin-top:24px">Look back, look forward</h3><div class="xds">${x.study.map(([h,t])=>`<h4>${esc(h)}</h4><p style="font-family:Literata,Georgia,serif;line-height:1.75">${esc(t)}</p>`).join("")}</div>
+  <h3 style="margin-top:22px">A prayer for the year ahead</h3><p style="font:italic 500 1.05em/1.75 Literata,Georgia,serif">${esc(x.pray)}</p>`;
+  openSheet("planSheet");$("#planSheet").scrollTop=0;
+  $$("#pnBody [data-nr]").forEach(b=>b.onclick=()=>{try{findVerse(b.dataset.nr)}catch{openAI("Show me "+b.dataset.nr)}});
+  const hear=()=>{if(speaking||PAUSE.on){stopSpeak();return}window.__fastStart=true;speakText(`${x.label}. ${x.title}. ... ${x.verse} ${spokenRef(x.refTxt)}. ... ${x.p.join(" ... ")} ... Look back, look forward. ... ${x.study.map(([h,t])=>h+". "+t).join(" ... ")} ... Let's pray. ${x.pray}`)};
+  PN.read=hear;$("#nyHear").onclick=hear};
 function showXmasDay(){const x=window.xmasDay&&xmasDay();if(!x)return;PN={b:null,i:0,read:null};$("#pnTitle").textContent=x.label;
   $("#pnBody").innerHTML=`<span class="chip">${esc(x.label)}</span><h2 class="t" style="font:650 27px/1.2 Literata,Georgia,serif;margin:2px 0 12px">${esc(x.title)}</h2>${window.xvHTML?xvHTML():""}
   <blockquote style="font:500 20px/1.6 Literata,Georgia,serif;margin:0 0 6px;padding:16px 18px;border-left:3px solid var(--gold);background:var(--card);border-radius:12px">${esc(x.verse)}<div style="font:600 13px Inter,sans-serif;letter-spacing:.06em;color:var(--gold);margin-top:8px;text-transform:uppercase">${esc(x.refTxt)}</div></blockquote>
