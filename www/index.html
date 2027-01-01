@@ -312,7 +312,7 @@ body.sel-open .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 .msga h4:first-child{margin-top:0}
 .msga p{margin:0 0 10px}.msga ul{margin:0 0 10px;padding-left:20px}
 .msga .say2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.msga .say2 button{min-height:44px;padding:0 16px;border-radius:999px;font:600 14px Inter,sans-serif;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent)}.msga .say2 button[data-say1]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1408;border:0;box-shadow:0 6px 20px -10px var(--glow)}
-.msga .acts2{display:flex;gap:8px;margin-top:8px}.msga .acts2 button{font:600 13px Inter,sans-serif;color:var(--soft);padding:6px 2px;min-height:34px}
+.msga .acts2{display:flex;gap:8px;margin-top:8px}.msga .acts2 button{font:600 13px Inter,sans-serif;color:var(--soft);padding:6px 2px;min-height:34px}.acts2 button.warn{color:#ff8f7e}
 .typing{display:inline-flex;gap:5px;padding:4px 0}.typing i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--glow);animation:blink 1.2s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 .composer{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:2;margin:14px -16px 0;padding:12px 16px;background:linear-gradient(180deg,transparent,var(--bg) 30%);display:flex;gap:8px;align-items:flex-end}
@@ -2352,7 +2352,7 @@ function aiView(){
    $("#keySave").onclick=()=>{const k=$("#keyIn").value.trim();if(k.length<20){toast("That key looks too short");return}ls.set("aikey",k);aiView()};return}
   const chips=["Find: loneliness","for God so loved the world","Go deeper on Psalm 23:1","What does it mean to be born again?","Explain John 14:27","How can I be sure I'm saved?","What does the Bible say about the sea?"];
   $("#aiBody").innerHTML=`<div class="ai-hero"><div class="ai-orb"></div><h3>Ask the Word</h3><p>Any verse, any question, answered from a born-again evangelical perspective.</p>${AI.log.length?"":`<div class="chips">${chips.map(c=>`<button data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div>`}</div>
-  <div id="aiLog">${AI.log.map(m=>m.r==="user"?`<div class="msgq">${esc(m.t)}</div>`:`<div class="msga"><div class="say2"><button data-say1>${ic("spk",17)}Read it to me</button>${/in simple words/i.test(m.t)?"<button data-say2>Just the simple summary</button>":""}</div>${mdLite(m.t)}<div class="acts2"><button data-copy>Copy</button><button data-share>Share</button><button data-say>Listen</button></div></div>`).join("")}</div>
+  <div id="aiLog">${AI.log.map((m,mi)=>m.r==="user"?`<div class="msgq">${esc(m.t)}</div>`:`<div class="msga" data-mi="${mi}"><div class="say2"><button data-say1>${ic("spk",17)}Read it to me</button>${/in simple words/i.test(m.t)?"<button data-say2>Just the simple summary</button>":""}</div>${mdLite(m.t)}<div class="acts2"><button data-copy>Copy</button><button data-share>Share</button><button data-say>Listen</button><button data-del>Delete</button></div></div>`).join("")}</div>
   <button class="lbtn" id="aiTalk" style="display:block;margin:14px auto 0">${ic("mic",17)}Talk it through (hands-free)</button>
   <div class="composer"><button class="micb" id="aiMic" aria-label="Speak instead of typing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><textarea id="aiIn" rows="1" placeholder="Ask anything…"></textarea><button id="aiFind" aria-label="Find this verse in the Bible" title="Find this verse" style="background:transparent;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button id="aiSend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   <div class="ai-foot"><button id="aiClear">${AI.log.length?"Start a new conversation":""}</button><button id="aiKey">Your AI key</button></div>
@@ -2366,15 +2366,22 @@ function aiView(){
   $("#aiIn").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(140,e.target.scrollHeight)+"px"});
   $("#aiClear").onclick=()=>{AI.log=[];ls.set("aiLog",[]);aiView()};
   $("#aiKey").onclick=()=>keyDialog();
-  $$("#aiLog .msga").forEach((el,i)=>{const msgs=AI.log.filter(m=>m.r!=="user");const t=(msgs[i]||{}).t||"";
+  $$("#aiLog .msga[data-mi]").forEach(el=>{const mi=+el.dataset.mi;const t=(AI.log[mi]||{}).t||"";const q=(AI.log[mi-1]&&AI.log[mi-1].r==="user")?AI.log[mi-1].t:"";
     el.querySelector("[data-copy]").onclick=async()=>{try{await navigator.clipboard.writeText(t);toast("Copied")}catch{toast("Couldn't copy")}};
-    el.querySelector("[data-share]").onclick=()=>shareText(t);
+    el.querySelector("[data-share]").onclick=()=>shareText((q?q+"\n\n":"")+t.replace(/\*\*|__|^#+\s*/gm,"")+"\n\nShared from The Surfer's Bible\nhttps://ekulsurfireland2023-svg.github.io/Bible-App/");
+    const del=el.querySelector("[data-del]");let armed=0;del.onclick=()=>{if(!armed){armed=1;del.textContent="Tap again to delete";del.classList.add("warn");setTimeout(()=>{armed=0;del.textContent="Delete";del.classList.remove("warn")},3500);return}
+      const from=q?mi-1:mi;AI.log.splice(from,mi-from+1);ls.set("aiLog",AI.log.slice(-20));const keep=$("#aiSheet").scrollTop;AI.scroll="stay";AI.keepTop=keep;aiView();toast("Study deleted")};
     const read=x=>{if(speaking||PAUSE.on)stopSpeak();speakText(sayClean(x))};
     el.querySelector("[data-say]").onclick=()=>read(t);
     el.querySelector("[data-say1]").onclick=()=>read(t);
     const s2=el.querySelector("[data-say2]");if(s2)s2.onclick=()=>{const m=t.split(/^.*in simple words.*$/im);read("In simple words. "+(m[m.length-1]||t))}});
-  const sh=$("#aiSheet");setTimeout(()=>{sh.scrollTop=sh.scrollHeight},30);
+  const sh=$("#aiSheet");setTimeout(()=>{const how=AI.scroll||"q";AI.scroll="";
+    if(how==="stay"){sh.scrollTop=AI.keepTop||0;return}
+    const qs=$$("#aiLog .msgq");if(!qs.length){sh.scrollTop=0;return}aiToQ(qs[qs.length-1])},30);
 }
+/* put a question at the top of the screen, just under the heading, so the answer reads down from it */
+function aiToQ(el){const sh=$("#aiSheet");if(!sh||!el)return;const hd=sh.querySelector(".sh");const off=(hd?hd.offsetHeight:0)+10;
+  sh.scrollTop+=el.getBoundingClientRect().top-sh.getBoundingClientRect().top-off}
 function sayClean(t){return t.replace(/```[\s\S]*?```/g,"").replace(/^#+\s*(.*)$/gm,"$1.").replace(/\*+|_{2,}|`/g,"").replace(/^\s*[-•]\s+/gm,"").replace(/^\s*\d+\.\s+/gm,"").replace(/\[(.*?)\]\(.*?\)/g,"$1").replace(/\n{2,}/g," ... ").replace(/\n/g," ").replace(/\.\.\s*$/,".")}
 const FIND_SYS=`You help people find Bible verses. The user types either (a) part of a Bible verse, which may be misremembered, paraphrased, misspelt, typed by voice, or from any translation, or (b) a topic, feeling, situation or question (for example "love", "loneliness", "feeling like a failure", "what does the Bible say about money").
 Reply ONLY with JSON: {"mode":"verse" or "topic","title":"short heading","matches":[{"ref":"Romans 8:28"}]}.
@@ -2515,21 +2522,21 @@ async function aiAsk(q){
   q=(q||"").trim();if(!q||AI.busy)return;AI.busy=true;
   AI.log.push({r:"user",t:q});ls.set("aiLog",AI.log.slice(-20));aiView();
   const logEl=$("#aiLog");logEl.insertAdjacentHTML("beforeend",`<div class="msga" id="aiWait"><span class="typing"><i></i><i></i><i></i></span></div>`);
-  $("#aiSheet").scrollTop=$("#aiSheet").scrollHeight;
+  setTimeout(()=>{const qs=$$("#aiLog .msgq");aiToQ(qs[qs.length-1])},40);
   try{
     let extra="";
     for(const ref of findRefs(q)){try{const t=await getPassage(ref,S.tr);extra+=`\n\nVerse text (${TRN[S.tr]}) — ${ref}: ${t}`}catch{}}
     const hist=AI.log.slice(-8,-1).map(m=>({role:m.r==="user"?"user":"model",parts:[{text:m.t}]}));
     hist.push({role:"user",parts:[{text:q+extra}]});
     const w=$("#aiWait");let lastPaint=0;
-    const a=await aiCall(hist,t=>{const now=Date.now();if(w&&now-lastPaint>120){lastPaint=now;w.innerHTML=mdLite(t);const sh=$("#aiSheet");if(sh.scrollHeight-sh.scrollTop-sh.clientHeight<260)sh.scrollTop=sh.scrollHeight}});
+    const a=await aiCall(hist,t=>{const now=Date.now();if(w&&now-lastPaint>120){lastPaint=now;w.innerHTML=mdLite(t)}});
     AI.log.push({r:"model",t:a});ls.set("aiLog",AI.log.slice(-20));
   }catch(e){
     const msg=/API key|permission|401|403/i.test(e.message)?"Your AI key didn't work: "+e.message+" Tap 'Change AI key' and paste it again.":/quota|429|exhausted/i.test(e.message)?"You've hit today's free AI limit. It resets at 8am.":/Failed to fetch|network/i.test(e.message)?"Couldn't connect. Check your signal and try again.":e.message;
-    if(/quota|429|exhausted|rate|Failed to fetch|network/i.test(e.message)){AI.busy=false;aiView();$("#aiLog").insertAdjacentHTML("beforeend",await offlineAnswer(q,/quota|429|exhausted|rate/i.test(e.message)));wireOffline();$("#aiSheet").scrollTop=$("#aiSheet").scrollHeight;return}
+    if(/quota|429|exhausted|rate|Failed to fetch|network/i.test(e.message)){AI.busy=false;aiView();$("#aiLog").insertAdjacentHTML("beforeend",await offlineAnswer(q,/quota|429|exhausted|rate/i.test(e.message)));wireOffline();return}
     AI.log.pop();ls.set("aiLog",AI.log);
     AI.busy=false;aiView();$("#aiIn").value=q;
-    $("#aiLog").insertAdjacentHTML("beforeend",`<div class="msga" style="border-color:rgba(255,120,100,.4)"><h4>Something went wrong</h4><p>${esc(msg)}</p></div>`);$("#aiSheet").scrollTop=$("#aiSheet").scrollHeight;return;
+    $("#aiLog").insertAdjacentHTML("beforeend",`<div class="msga" style="border-color:rgba(255,120,100,.4)"><h4>Something went wrong</h4><p>${esc(msg)}</p></div>`);return;
   }
   AI.busy=false;aiView();
 }
